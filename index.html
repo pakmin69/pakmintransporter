@@ -6,6 +6,7 @@
 <title>PAKMIN TRANSPORTER — Private Transport Kota Kinabalu</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
   :root {
     --navy: #0a2540;
@@ -56,7 +57,7 @@
     border-bottom: 1px solid #fde68a;
   }
 
-  .container { max-width: 520px; margin: 0 auto; padding: 14px; }
+  .container { max-width: 540px; margin: 0 auto; padding: 14px; }
 
   .card {
     background: var(--card);
@@ -137,7 +138,6 @@
     display: none;
   }
   .alert-danger { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; display: block; }
-  .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; display: block; }
 
   .rate-info {
     background: #f0f9ff;
@@ -160,7 +160,7 @@
     box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
   }
   .sticky-inner {
-    max-width: 520px;
+    max-width: 540px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -201,6 +201,7 @@
   .btn-driver { background: #0284c7; color: #fff; }
   .btn-reject { background: var(--danger); color: #fff; }
   .btn-done { background: #334155; color: #fff; }
+  .btn-excel { background: #15803d; color: #fff; }
 
   .status-pill {
     padding: 12px;
@@ -233,6 +234,48 @@
   }
   .booking-item h4 { font-size: 0.9rem; color: var(--navy); margin-bottom: 4px; }
   .booking-item p { font-size: 0.78rem; color: var(--text); margin-bottom: 3px; }
+
+  /* ADMIN REVENUE DASHBOARD */
+  .rev-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .rev-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .rev-box small { font-size: 0.7rem; color: var(--muted); display: block; font-weight: 600; }
+  .rev-box strong { font-size: 1.08rem; color: var(--navy); display: block; margin-top: 2px; }
+  .rev-box.green { background: #f0fdf4; border-color: #bbf7d0; }
+  .rev-box.green strong { color: #15803d; }
+  .rev-box.amber { background: #fffbeb; border-color: #fde68a; }
+  .rev-box.amber strong { color: #b45309; }
+
+  .admin-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #f1f5f9;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
 </style>
 </head>
 <body>
@@ -263,8 +306,8 @@
       <button type="button" class="btn-map gps" onclick="useMyGPS()">📍 GPS Saya</button>
     </div>
     <div class="route-summary">
-      <div class="route-row"><span>🔵 Koordinat Pick-Up:</span><strong id="txtPickCoord">6.9488, 116.0485</strong></div>
-      <div class="route-row"><span>🔴 Koordinat Drop-Off:</span><strong id="txtDropCoord">6.9780, 116.0730</strong></div>
+      <div class="route-row"><span>🔵 Koordinat Pick-Up:</span><strong id="txtPickCoord">5.94880, 116.04850</strong></div>
+      <div class="route-row"><span>🔴 Koordinat Drop-Off:</span><strong id="txtDropCoord">5.97800, 116.07300</strong></div>
       <div class="route-row"><span>📏 Anggaran Jarak Laluan:</span><strong id="txtDistance">4.2 km</strong></div>
       <div class="route-row"><span>💳 Kaedah Bayaran:</span><strong style="color:#15803d;">TUNAI SAHAJA</strong></div>
     </div>
@@ -274,7 +317,7 @@
     <div class="card-title"><span>2. Butiran Tempahan & Jadual</span></div>
     
     <label>Kategori Tempahan</label>
-    <select id="packageType" onchange="recalculate()">
+    <select id="packageType" onchange="recalculate(); checkScheduleConflict();">
       <option value="Semasa">Semasa (On-Demand)</option>
       <option value="Harian">Harian (1 Hari)</option>
       <option value="Mingguan">Mingguan (5 Hari Bekerja)</option>
@@ -284,7 +327,7 @@
     <div class="grid-2">
       <div>
         <label>Arah Perjalanan</label>
-        <select id="tripDirection" onchange="toggleReturnTime(); recalculate();">
+        <select id="tripDirection" onchange="toggleReturnTime(); recalculate(); checkScheduleConflict();">
           <option value="1">1 Hala Sahaja</option>
           <option value="2">2 Hala (Pergi & Balik)</option>
         </select>
@@ -377,10 +420,51 @@
       <span>🛡️ Panel Pengurusan PAKMIN TRANSPORTER</span>
       <button type="button" class="btn-map" style="width:auto; padding:4px 10px;" onclick="exitAdmin()">Tutup</button>
     </div>
-    <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
-      Luluskan tempahan dan tekan <strong>Hantar Tugasan ke Pemandu</strong> untuk menghantar pautan navigasi terus Google Maps (Pick-Up & Drop-Off) ke WhatsApp pemandu.
-    </p>
-    <div id="adminBookingList">Memuatkan senarai tempahan...</div>
+
+    <div class="admin-tabs">
+      <button type="button" class="tab-btn active" id="tabBtnOrders" onclick="switchAdminTab('orders')">📋 Senarai Tempahan</button>
+      <button type="button" class="tab-btn" id="tabBtnRevenue" onclick="switchAdminTab('revenue')">💰 Rekod Pendapatan</button>
+    </div>
+
+    <!-- TAB 1: SENARAI TEMPAHAN -->
+    <div id="adminTabOrders">
+      <div id="adminBookingList">Memuatkan senarai tempahan...</div>
+    </div>
+
+    <!-- TAB 2: REKOD PENDAPATAN -->
+    <div id="adminTabRevenue" class="hidden">
+      <div class="rev-grid">
+        <div class="rev-box green">
+          <small>Kutipan Tunai Selesai (Keseluruhan)</small>
+          <strong id="revTotalCompleted">RM 0.00</strong>
+        </div>
+        <div class="rev-box amber">
+          <small>Jangkaan Tunai (Approved / Belum Selesai)</small>
+          <strong id="revTotalPending">RM 0.00</strong>
+        </div>
+        <div class="rev-box">
+          <small>Pendapatan Hari Ini</small>
+          <strong id="revToday">RM 0.00</strong>
+        </div>
+        <div class="rev-box">
+          <small>Pendapatan Bulan Ini</small>
+          <strong id="revMonth">RM 0.00</strong>
+        </div>
+      </div>
+
+      <div class="route-summary" style="margin-bottom:12px;">
+        <div class="route-row"><span>Jumlah Trip Selesai:</span><strong id="revCountCompleted">0 trip</strong></div>
+        <div class="route-row"><span>Trip Aktif (Approved):</span><strong id="revCountApproved">0 trip</strong></div>
+        <div class="route-row"><span>Jumlah Jarak Dipandu (Selesai):</span><strong id="revTotalKm">0.0 km</strong></div>
+      </div>
+
+      <button type="button" class="btn-sm btn-excel" style="padding:11px; margin-bottom:12px;" onclick="exportRevenueToExcel()">
+        📥 Muat Turun Laporan Penuh ke Excel (.xlsx)
+      </button>
+
+      <div class="card-title" style="margin-top:8px;"><span>Sejarah Transaksi & Trip</span></div>
+      <div id="revenueHistoryList">Memuatkan rekod pendapatan...</div>
+    </div>
   </div>
 </div>
 
@@ -407,8 +491,8 @@ const DB_URL = "https://pakmin-transporter-default-rtdb.asia-southeast1.firebase
 const ADMIN_PHONE = "601176073820";
 const ADMIN_PIN = "3820";
 
-let pickLat = 5.9488, pickLng = 116.0485; // Tanjung Aru
-let dropLat = 5.9780, dropLng = 116.0730; // Bandar KK
+let pickLat = 5.9488, pickLng = 116.0485;
+let dropLat = 5.9780, dropLng = 116.0730;
 let pinMode = "pick";
 let distanceKm = 4.2;
 let totalFare = 6.30;
@@ -564,14 +648,12 @@ function recalculate() {
   let perDayPerPax = 0;
 
   if (dir === "1") {
-    // PILIHAN A (Tiered): 5 km pertama RM1.50/km, baki >5km RM1.10/km
     if (distanceKm <= 5) {
       perDayPerPax = distanceKm * 1.50;
     } else {
       perDayPerPax = (5 * 1.50) + ((distanceKm - 5) * 1.10);
     }
   } else {
-    // PILIHAN B (Flat Rate): <=5km RM2.80/km, >5km RM2.40/km rata keseluruhan
     if (distanceKm <= 5) {
       perDayPerPax = distanceKm * 2.80;
     } else {
@@ -596,17 +678,14 @@ function timeToMinutes(tStr) {
 function isSchoolLocked(dateStr, timeStr) {
   if (!dateStr || !timeStr) return false;
   const d = new Date(dateStr + "T00:00:00");
-  const day = d.getDay(); // 0=Ahad, 1=Isnin ... 5=Jumaat, 6=Sabtu
+  const day = d.getDay();
   const mins = timeToMinutes(timeStr);
 
   if (day >= 1 && day <= 5) {
-    // Isnin-Jumaat: 6:00 - 7:30 PG (360 - 450)
     if (mins >= 360 && mins <= 450) return "Jadual Charter Sekolah Pagi (Isnin–Jumaat, 6:00 PG – 7:30 PG)";
-    // Isnin-Jumaat: 11:30 PG - 1:00 PTG (690 - 780)
     if (mins >= 690 && mins <= 780) return "Jadual Charter Sekolah Tengahari (Isnin–Jumaat, 11:30 PG – 1:00 PTG)";
   }
   if (day === 3) {
-    // Setiap Rabu: 3:00 PTG - 3:30 PTG (900 - 930)
     if (mins >= 900 && mins <= 930) return "Jadual Charter Sekolah Petang (Setiap Rabu, 3:00 PTG – 3:30 PTG)";
   }
   return false;
@@ -652,7 +731,6 @@ async function checkScheduleConflict() {
 
   const reqDates = getPackageDates(dateStr, pkg);
 
-  // 1. Semak kunci charter sekolah
   for (const d of reqDates) {
     const lockGo = isSchoolLocked(d, timeGo);
     if (lockGo) {
@@ -674,7 +752,6 @@ async function checkScheduleConflict() {
     }
   }
 
-  // 2. Semak pertindihan 1 kenderaan dengan tempahan sedia ada (julat +/- 45 minit)
   const BUFFER_MINS = 45;
   const reqTimes = [timeToMinutes(timeGo)];
   if (dir === "2" && timeRet) reqTimes.push(timeToMinutes(timeRet));
@@ -891,6 +968,14 @@ function exitAdmin() {
   document.getElementById("stickyBar").classList.remove("hidden");
 }
 
+function switchAdminTab(tab) {
+  document.getElementById("tabBtnOrders").classList.toggle("active", tab === "orders");
+  document.getElementById("tabBtnRevenue").classList.toggle("active", tab === "revenue");
+  document.getElementById("adminTabOrders").classList.toggle("hidden", tab !== "orders");
+  document.getElementById("adminTabRevenue").classList.toggle("hidden", tab !== "revenue");
+  if (tab === "revenue") renderRevenueDashboard();
+}
+
 async function loadAdminBookings() {
   await fetchBookingsFromDB();
   const listEl = document.getElementById("adminBookingList");
@@ -898,29 +983,120 @@ async function loadAdminBookings() {
 
   if (items.length === 0) {
     listEl.innerHTML = "<p style='font-size:0.82rem; color:#64748b;'>Tiada rekod tempahan buat masa ini.</p>";
+  } else {
+    listEl.innerHTML = items.map(b => {
+      const dirTxt = b.direction === "1" ? "1 Hala" : `2 Hala (Balik ${b.returnTime})`;
+      return `
+        <div class="booking-item">
+          <h4>#${b.id} — ${b.name} (${b.phone})</h4>
+          <p><strong>Status:</strong> ${b.status} • <strong>Tambang Tunai:</strong> RM ${b.fare} (${b.distanceKm} km)</p>
+          <p><strong>Pakej:</strong> ${b.packageType} • ${dirTxt} • ${b.pax} Org</p>
+          <p><strong>Tarikh & Masa:</strong> ${b.date} @ ${b.time}</p>
+          <p><strong>Catatan:</strong> ${b.note || "-"}</p>
+          ${b.status === "PENDING" ? `
+            <button class="btn-sm btn-approve" onclick="approveBooking('${b.id}')">✅ Approve & Maklum Penumpang</button>
+            <button class="btn-sm btn-reject" onclick="rejectBooking('${b.id}')">❌ Tolak Permohonan</button>
+          ` : ""}
+          ${b.status === "APPROVED" ? `
+            <button class="btn-sm btn-driver" onclick="shareToDriver('${b.id}')">📲 Hantar Tugasan & Google Maps ke Pemandu</button>
+            <button class="btn-sm btn-done" onclick="completeBooking('${b.id}')">🏁 Tandakan Selesai (Rekod Tunai Masuk)</button>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+  renderRevenueDashboard();
+}
+
+function renderRevenueDashboard() {
+  const items = Object.values(allBookingsCache).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  const todayStr = new Date().toISOString().split("T")[0];
+  const monthPrefix = todayStr.slice(0, 7);
+
+  let totalCompleted = 0;
+  let totalApproved = 0;
+  let todaySum = 0;
+  let monthSum = 0;
+  let countCompleted = 0;
+  let countApproved = 0;
+  let totalKm = 0;
+
+  items.forEach(b => {
+    if (!b) return;
+    const fareVal = parseFloat(b.fare) || 0;
+    const kmVal = parseFloat(b.distanceKm) || 0;
+
+    if (b.status === "COMPLETED") {
+      totalCompleted += fareVal;
+      countCompleted++;
+      totalKm += kmVal;
+      if (b.date === todayStr) todaySum += fareVal;
+      if ((b.date || "").startsWith(monthPrefix)) monthSum += fareVal;
+    } else if (b.status === "APPROVED") {
+      totalApproved += fareVal;
+      countApproved++;
+    }
+  });
+
+  document.getElementById("revTotalCompleted").innerText = `RM ${totalCompleted.toFixed(2)}`;
+  document.getElementById("revTotalPending").innerText = `RM ${totalApproved.toFixed(2)}`;
+  document.getElementById("revToday").innerText = `RM ${todaySum.toFixed(2)}`;
+  document.getElementById("revMonth").innerText = `RM ${monthSum.toFixed(2)}`;
+  document.getElementById("revCountCompleted").innerText = `${countCompleted} trip`;
+  document.getElementById("revCountApproved").innerText = `${countApproved} trip`;
+  document.getElementById("revTotalKm").innerText = `${totalKm.toFixed(1)} km`;
+
+  const revItems = items.filter(b => b && (b.status === "COMPLETED" || b.status === "APPROVED"));
+  const histEl = document.getElementById("revenueHistoryList");
+  if (revItems.length === 0) {
+    histEl.innerHTML = "<p style='font-size:0.8rem; color:#64748b;'>Belum ada transaksi selesai atau diluluskan.</p>";
+  } else {
+    histEl.innerHTML = revItems.map(b => {
+      const badge = b.status === "COMPLETED"
+        ? `<span style="color:#15803d; font-weight:700;">[SELESAI • TUNAI DITERIMA]</span>`
+        : `<span style="color:#b45309; font-weight:700;">[APPROVED • MENUNGGU SELESAI]</span>`;
+      return `
+        <div class="booking-item" style="padding:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>#${b.id} • ${b.name}</strong>
+            <strong style="color:#0a2540;">RM ${b.fare}</strong>
+          </div>
+          <p style="margin-top:3px;">${badge}</p>
+          <p>${b.date} @ ${b.time} • ${b.packageType} (${b.direction === "1" ? "1 Hala" : "2 Hala"}) • ${b.distanceKm} km</p>
+        </div>
+      `;
+    }).join("");
+  }
+}
+
+function exportRevenueToExcel() {
+  const items = Object.values(allBookingsCache).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  if (items.length === 0) {
+    alert("Tiada data untuk dieksport.");
     return;
   }
 
-  listEl.innerHTML = items.map(b => {
-    const dirTxt = b.direction === "1" ? "1 Hala" : `2 Hala (Balik ${b.returnTime})`;
-    return `
-      <div class="booking-item">
-        <h4>#${b.id} — ${b.name} (${b.phone})</h4>
-        <p><strong>Status:</strong> ${b.status} • <strong>Tambang Tunai:</strong> RM ${b.fare} (${b.distanceKm} km)</p>
-        <p><strong>Pakej:</strong> ${b.packageType} • ${dirTxt} • ${b.pax} Org</p>
-        <p><strong>Tarikh & Masa:</strong> ${b.date} @ ${b.time}</p>
-        <p><strong>Catatan:</strong> ${b.note || "-"}</p>
-        ${b.status === "PENDING" ? `
-          <button class="btn-sm btn-approve" onclick="approveBooking('${b.id}')">✅ Approve & Maklum Penumpang</button>
-          <button class="btn-sm btn-reject" onclick="rejectBooking('${b.id}')">❌ Tolak Permohonan</button>
-        ` : ""}
-        ${b.status === "APPROVED" ? `
-          <button class="btn-sm btn-driver" onclick="shareToDriver('${b.id}')">📲 Hantar Tugasan & Google Maps ke Pemandu</button>
-          <button class="btn-sm btn-done" onclick="completeBooking('${b.id}')">🏁 Tandakan Selesai</button>
-        ` : ""}
-      </div>
-    `;
-  }).join("");
+  const rows = items.map(b => ({
+    "No. Rujukan": b.id,
+    "Tarikh Trip": b.date,
+    "Masa Pergi": b.time,
+    "Masa Balik": b.returnTime || "-",
+    "Nama Penumpang / Syarikat": b.name,
+    "No. Telefon": b.phone,
+    "Pakej": b.packageType,
+    "Arah": b.direction === "1" ? "1 Hala" : "2 Hala",
+    "Bil. Penumpang": Number(b.pax || 1),
+    "Jarak (KM)": Number(b.distanceKm || 0),
+    "Tambang Tunai (RM)": Number(b.fare || 0),
+    "Status": b.status,
+    "Catatan": b.note || "-"
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Rekod_Pakmin_Transporter");
+  const today = new Date().toISOString().split("T")[0];
+  XLSX.writeFile(wb, `Laporan_Pendapatan_Pakmin_Transporter_${today}.xlsx`);
 }
 
 async function approveBooking(id) {
