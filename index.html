@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0a2540">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pakmin Transporter">
 <title>PAKMIN TRANSPORTER | Private Transport KK</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -23,9 +26,9 @@ body{background:var(--bg);color:var(--t);max-width:480px;margin:auto;min-height:
 .btn-w{background:#25D366;color:#fff}
 .btn-o{background:#f8fafc;color:var(--b);border:1px solid #cbd5e1}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;font-size:13px;margin-top:4px;margin-bottom:10px;background:#fff}
+input,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;font-size:13px;margin-top:4px;margin-bottom:10px;background:#fff}
 label{font-size:12px;font-weight:700;color:#334155;display:block}
-.cover{background:linear-gradient(160deg,#06182c,#0d3b66 60%,#134e8e);color:#fff;padding:28px 18px;text-align:center;min-height:92vh;display:flex;flex-direction:column;justify-content:space-between}
+.cover{background:linear-gradient(160deg,#06182c,#0d3b66 60%,#134e8e);color:#fff;padding:24px 18px;text-align:center;min-height:92vh;display:flex;flex-direction:column;justify-content:space-between}
 .pill-cash{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:800;display:inline-block;margin:6px 0}
 .map-box{height:210px;border-radius:10px;overflow:hidden;border:1px solid #cbd5e1;margin:8px 0;z-index:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -49,6 +52,9 @@ input:checked+.slider:before{transform:translateX(20px)}
 .stat{background:#f8fafc;padding:10px;border-radius:9px;border:1px solid #e2e8f0;text-align:center}
 .stat b{font-size:16px;color:var(--b);display:block}
 .stat span{font-size:10px;color:#64748b}
+.phone-wrap{display:flex;align-items:center;margin-top:4px;margin-bottom:10px}
+.phone-pre{background:#e2e8f0;color:#0f172a;font-weight:800;padding:10px 12px;border:1px solid #cbd5e1;border-right:none;border-radius:9px 0 0 9px;font-size:13px}
+.phone-wrap input{margin:0;border-radius:0 9px 9px 0}
 </style>
 </head>
 <body>
@@ -61,7 +67,7 @@ input:checked+.slider:before{transform:translateX(20px)}
       <path d="M13 33c0-4.5 4-7 9-7s9 2.5 9 7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
       <path d="M12 43h38l-4-9H18l-6 9z" fill="#38bdf8"/>
       <circle cx="20" cy="45" r="4.5" fill="#fff"/><circle cx="42" cy="45" r="4.5" fill="#fff"/>
-      <text x="35" y="25" fill="#fde047" font-size="16" font-weight="900" font-family="sans-serif">PT</text>
+      <text x="35" y="25" fill="#fde047" font-size="16" font-weight="900">PT</text>
     </svg>
     <div class="logo-txt">
       <h1>PAKMIN TRANSPORTER</h1>
@@ -71,33 +77,35 @@ input:checked+.slider:before{transform:translateX(20px)}
   <div class="badge" id="activeCarBadge">🚘 0/3 Aktif</div>
 </header>
 
-<!-- 1. COVER & SIGN UP VIEW -->
 <section id="viewCover" class="cover">
   <div>
-    <div style="margin:10px auto;width:96px;height:96px;background:rgba(255,255,255,.08);border-radius:24px;display:flex;align-items:center;justify-content:center;border:2px solid #38bdf8">
-      <svg width="72" height="72" viewBox="0 0 64 64" fill="none">
+    <div style="margin:8px auto;width:90px;height:90px;background:rgba(255,255,255,.08);border-radius:22px;display:flex;align-items:center;justify-content:center;border:2px solid #38bdf8">
+      <svg width="68" height="68" viewBox="0 0 64 64" fill="none">
         <circle cx="22" cy="20" r="6.5" fill="#fff"/>
         <path d="M12 33c0-5 4.5-7.5 10-7.5s10 2.5 10 7.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
         <path d="M10 44h42l-4.5-10H16.5L10 44z" fill="#38bdf8"/>
         <circle cx="19" cy="46" r="5" fill="#fde047"/><circle cx="43" cy="46" r="5" fill="#fde047"/>
-        <text x="35" y="25" fill="#fde047" font-size="18" font-weight="900" font-family="sans-serif">PT</text>
+        <text x="35" y="25" fill="#fde047" font-size="18" font-weight="900">PT</text>
       </svg>
     </div>
-    <h2 style="font-size:22px;font-weight:900;letter-spacing:.5px">PAKMIN TRANSPORTER</h2>
-    <p style="font-size:12px;color:#bae6fd;margin-top:4px">ANGKUT SEMASA • HARIAN • MINGGUAN • BULANAN</p>
+    <h2 style="font-size:21px;font-weight:900">PAKMIN TRANSPORTER</h2>
+    <p style="font-size:11px;color:#bae6fd;margin-top:3px">ANGKUT SEMASA • HARIAN • MINGGUAN • BULANAN</p>
     <div class="pill-cash">💵 BAYARAN TUNAI SAHAJA (CASH ONLY)</div>
-    <div style="background:rgba(255,255,255,.1);padding:10px;border-radius:10px;margin:10px 0;font-size:12px">
+    <div style="background:rgba(255,255,255,.1);padding:8px;border-radius:10px;margin:8px 0;font-size:12px">
       Status Kenderaan Beroperasi: <b id="coverCarCount" style="color:#fde047">Memuatkan...</b>
     </div>
   </div>
 
   <div class="card" style="color:var(--t);text-align:left;margin:0">
     <h3 style="font-size:15px;margin-bottom:4px">Daftar Pengguna Baharu (Sign Up)</h3>
-    <p style="font-size:11px;color:#64748b;margin-bottom:10px">Lengkapkan maklumat untuk pengesahan keselamatan dalam masa 24 jam.</p>
+    <p style="font-size:11px;color:#64748b;margin-bottom:10px">Pengesahan keselamatan oleh Admin dalam masa 24 jam.</p>
     <label>Nama Penuh *</label>
     <input id="regName" placeholder="Contoh: Ahmad Bin Ali">
-    <label>No. Telefon Aktif (WhatsApp) *</label>
-    <input id="regPhone" type="tel" placeholder="Contoh: 0123456789">
+    <label>No. Telefon Aktif Malaysia (+60 Wajib) *</label>
+    <div class="phone-wrap">
+      <span class="phone-pre">+60</span>
+      <input id="regPhone" type="tel" placeholder="142115477 (Tanpa 0 di depan)">
+    </div>
     <label>Alamat Kediaman *</label>
     <input id="regAddr" placeholder="Contoh: Kg Tanjung Aru, Kota Kinabalu">
     <div class="grid2">
@@ -112,7 +120,7 @@ input:checked+.slider:before{transform:translateX(20px)}
       </div>
       <div>
         <label>6 Digit Terakhir *</label>
-        <input id="regIdLast6" maxlength="6" placeholder="Contoh: 123456">
+        <input id="regIdLast6" maxlength="6" placeholder="123456">
       </div>
     </div>
     <label>Muat Naik Foto Diri Sebagai Bukti *</label>
@@ -120,11 +128,9 @@ input:checked+.slider:before{transform:translateX(20px)}
     <input type="hidden" id="regPhotoData">
     <button class="btn btn-p" onclick="submitSignup()">📝 Daftar & Hantar ke WhatsApp Admin</button>
   </div>
-
-  <p style="font-size:10px;color:#93c5fd;margin-top:12px">Memastikan setiap angkutan tidak melanggar peraturan PAKMIN TRANSPORTER</p>
+  <p style="font-size:10px;color:#93c5fd;margin-top:10px">Memastikan setiap angkutan tidak melanggar peraturan PAKMIN TRANSPORTER</p>
 </section>
 
-<!-- 2. PENDING VERIFICATION VIEW -->
 <section id="viewPendingUser" class="hide">
   <div class="card" style="text-align:center">
     <img id="profPhotoPend" class="avatar" style="width:76px;height:76px;margin:auto">
@@ -132,14 +138,13 @@ input:checked+.slider:before{transform:translateX(20px)}
     <p id="profIdPend" style="font-size:12px;color:#64748b"></p>
     <div class="alert alert-y" style="margin-top:12px">
       ⏳ <b>Menunggu Kelulusan Pengurusan (Dalam Masa 24 Jam)</b><br>
-      <span style="font-weight:400;font-size:11px">Akaun anda sedang disemak oleh Admin. Akses tempahan akan dibuka sebaik sahaja disahkan.</span>
+      <span style="font-weight:400;font-size:11px">Akaun anda sedang disemak oleh Admin.</span>
     </div>
-    <button class="btn btn-w" onclick="notifyAdminSignupWhatsApp()">📲 Hantar Semula Info Pendaftaran ke WhatsApp Admin</button>
+    <button class="btn btn-w" onclick="notifyAdminSignupWhatsApp()">📲 Hantar Semula Info Pendaftaran ke Admin</button>
     <button class="btn btn-o" style="margin-top:8px" onclick="checkUserStatus()">🔄 Semak Status Kelulusan</button>
   </div>
 </section>
 
-<!-- 3. MAIN PASSENGER BOOKING & TRACKING VIEW -->
 <section id="viewPassenger" class="hide">
   <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px">
     <div style="display:flex;align-items:center;gap:10px">
@@ -153,7 +158,6 @@ input:checked+.slider:before{transform:translateX(20px)}
     <div class="pill-cash" style="font-size:10px;margin:0">💵 TUNAI SAHAJA</div>
   </div>
 
-  <!-- ACTIVE TRIP / TRACKING CARD -->
   <div id="activeTripCard" class="card hide">
     <div id="tripStatusBanner" class="alert alert-y">Menunggu Kelulusan Pengurusan...</div>
     <div id="driverAssignedBox" class="hide" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
@@ -170,7 +174,6 @@ input:checked+.slider:before{transform:translateX(20px)}
     <button id="btnNewBooking" class="btn btn-o hide" style="margin-top:8px" onclick="resetBookingUI()">➕ Buat Tempahan Baharu</button>
   </div>
 
-  <!-- BOOKING FORM -->
   <div id="bookingFormCard" class="card">
     <h3 style="font-size:15px;margin-bottom:8px">Tempahan Pengangkutan</h3>
     <div class="grid2">
@@ -191,7 +194,6 @@ input:checked+.slider:before{transform:translateX(20px)}
         </select>
       </div>
     </div>
-
     <div class="grid2">
       <div>
         <label>Tarikh Mula *</label>
@@ -202,17 +204,13 @@ input:checked+.slider:before{transform:translateX(20px)}
         <input type="time" id="bkTime" onchange="calcFareAndCheck()">
       </div>
     </div>
-
     <div id="returnTimeBox" class="hide">
       <label>Masa Balik (2 Hala) *</label>
       <input type="time" id="bkReturnTime" onchange="calcFareAndCheck()">
     </div>
-
     <div id="lockAlert" class="alert alert-r hide">Masa atau tarikh tidak tersedia. Sila pilih masa/tarikh lain.</div>
-
     <label>Bilangan Penumpang (Orang) *</label>
     <input type="number" id="bkPax" value="1" min="1" max="6" onchange="calcFareAndCheck()">
-
     <label>Tetapkan Pin Lokasi di Peta (Semua Hala) *</label>
     <p style="font-size:11px;color:#64748b">Seret pin <b>Biru (Pick-Up)</b> & <b>Merah (Drop-Off)</b> di peta.</p>
     <div class="grid2" style="margin:6px 0">
@@ -224,19 +222,16 @@ input:checked+.slider:before{transform:translateX(20px)}
       🔵 Pick-Up: <span id="lblPick">5.9485, 116.0475</span><br>
       🔴 Drop-Off: <span id="lblDrop">5.9788, 116.0753</span>
     </div>
-
     <div class="fare-box">
       <div style="font-size:11px;color:#1e40af;font-weight:700">Jarak: <span id="lblKm">0.0</span> km • <span id="lblRateDesc">1 Hala</span></div>
       <h2>RM <span id="lblFare">0.00</span></h2>
       <div style="font-size:10px;color:#475569">💵 Bayaran Tunai Sahaja kepada pemandu</div>
     </div>
-
     <button id="btnSubmitBooking" class="btn btn-p" onclick="submitBooking()">📲 Hantar Permohonan Tempahan</button>
     <p style="font-size:10px;color:#64748b;text-align:center;margin-top:8px">Memastikan setiap angkutan tidak melanggar peraturan PAKMIN TRANSPORTER</p>
   </div>
 </section>
 
-<!-- 4. DRIVER TASK VIEW (?driver=ID) -->
 <section id="viewDriver" class="hide">
   <div class="card">
     <h3 style="font-size:16px;color:var(--b)">🚘 Portal Tugasan Pemandu</h3>
@@ -253,24 +248,16 @@ input:checked+.slider:before{transform:translateX(20px)}
   </div>
 </section>
 
-<!-- 5. ADMIN DASHBOARD VIEW (?admin=1) -->
 <section id="viewAdmin" class="hide">
   <div class="tabs">
     <div class="tab active" onclick="switchAdminTab('bookings',this)">📋 Tempahan</div>
     <div class="tab" onclick="switchAdminTab('users',this)">👤 Pengguna & Pemandu</div>
     <div class="tab" onclick="switchAdminTab('finance',this)">💰 Pendapatan</div>
   </div>
-
-  <!-- TAB 1: BOOKINGS -->
-  <div id="admTabBookings">
-    <div id="admBookingsList"></div>
-  </div>
-
-  <!-- TAB 2: USERS & 3 DRIVER SLOTS -->
+  <div id="admTabBookings"><div id="admBookingsList"></div></div>
   <div id="admTabUsers" class="hide">
     <div class="card">
       <h3 style="font-size:14px;margin-bottom:8px">🚘 Pengurusan 3 Kekosongan Pemandu</h3>
-      <p style="font-size:11px;color:#64748b;margin-bottom:10px">Aktifkan suis ON/OFF mengikut status bayaran komisen 5% pemandu.</p>
       <div id="driverSlotsContainer"></div>
     </div>
     <div class="card">
@@ -278,8 +265,6 @@ input:checked+.slider:before{transform:translateX(20px)}
       <div id="admUsersList"></div>
     </div>
   </div>
-
-  <!-- TAB 3: FINANCE -->
   <div id="admTabFinance" class="hide">
     <div class="card">
       <h3 style="font-size:14px;margin-bottom:10px">💰 Rekod Pendapatan & Komisen 5%</h3>
@@ -305,12 +290,18 @@ let allBookings = {}, allUsers = {}, driverSlots = {1:{active:false,name:"",plat
 let pickMap, pickMarker, dropMarker, trackMap, carMarker, pickCoords=[5.9485,116.0475], dropCoords=[5.9788,116.0753];
 let logoTaps = 0, gpsWatchId = null;
 
-// API Helper
-async function fbGet(path){ const r = await fetch(`${DB_URL}/${path}.json`); return r.json(); }
-async function fbPut(path, data){ await fetch(`${DB_URL}/${path}.json`,{method:"PUT",body:JSON.stringify(data)}); }
-async function fbPatch(path, data){ await fetch(`${DB_URL}/${path}.json`,{method:"PATCH",body:JSON.stringify(data)}); }
+function formatMYPhone(raw){
+  let d = String(raw||"").replace(/\D/g,"");
+  if(d.startsWith("60")) return d;
+  if(d.startsWith("0")) return "60" + d.slice(1);
+  return "60" + d;
+}
 
-// Compress Image to Base64
+async function fbGet(p){ const r = await fetch(`${DB_URL}/${p}.json`); return r.json(); }
+async function fbPut(p, d){ await fetch(`${DB_URL}/${p}.json`,{method:"PUT",body:JSON.stringify(d)}); }
+async function fbPatch(p, d){ await fetch(`${DB_URL}/${p}.json`,{method:"PATCH",body:JSON.stringify(d)}); }
+async function fbDel(p){ await fetch(`${DB_URL}/${p}.json`,{method:"DELETE"}); }
+
 function compressImg(input, targetId){
   const file = input.files[0]; if(!file) return;
   const reader = new FileReader();
@@ -318,17 +309,16 @@ function compressImg(input, targetId){
     const img = new Image();
     img.onload = () => {
       const c = document.createElement("canvas");
-      const scale = 180 / img.width;
-      c.width = 180; c.height = img.height * scale;
+      const scale = 160 / img.width;
+      c.width = 160; c.height = img.height * scale;
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      document.getElementById(targetId).value = c.toDataURL("image/jpeg",0.65);
+      document.getElementById(targetId).value = c.toDataURL("image/jpeg",0.6);
     };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
 }
 
-// Init App
 async function init(){
   await syncAll();
   const params = new URLSearchParams(location.search);
@@ -336,12 +326,9 @@ async function init(){
   if(params.get("driver")) return openDriverView(params.get("driver"));
   if(params.get("id")){ currentBookingId = params.get("id"); localStorage.setItem("pt_booking_id",currentBookingId); }
 
-  if(!currentUser){
-    showView("viewCover");
-  } else {
-    await checkUserStatus();
-  }
-  setInterval(syncAll, 4000);
+  if(!currentUser) showView("viewCover");
+  else await checkUserStatus();
+  setInterval(syncAll, 4500);
 }
 
 async function syncAll(){
@@ -365,29 +352,36 @@ function showView(id){
   document.getElementById(id).classList.remove("hide");
 }
 
-function tapLogo(){
-  logoTaps++;
-  if(logoTaps>=5){ logoTaps=0; openAdminAuth(); }
-}
-
+function tapLogo(){ logoTaps++; if(logoTaps>=5){ logoTaps=0; openAdminAuth(); } }
 function openAdminAuth(){
   const p = prompt("Masukkan Kod Akses Pengurusan:");
   if(p === ADMIN_PASS){ showView("viewAdmin"); renderAdmin(); }
   else if(p !== null) alert("Kod akses tidak sah.");
 }
 
-// 1. SIGN UP
 async function submitSignup(){
   const name = document.getElementById("regName").value.trim();
-  const phone = document.getElementById("regPhone").value.trim();
+  const rawPhone = document.getElementById("regPhone").value.trim();
   const addr = document.getElementById("regAddr").value.trim();
   const idType = document.getElementById("regIdType").value;
   const idLast6 = document.getElementById("regIdLast6").value.trim();
   const photo = document.getElementById("regPhotoData").value;
 
-  if(!name || !phone || !addr || idLast6.length!==6 || !photo){
-    return alert("Sila lengkapkan semua maklumat, 6 digit terakhir identiti, dan muat naik foto bukti.");
+  if(!name || !rawPhone || !addr || idLast6.length!==6 || !photo){
+    return alert("Sila lengkapkan semua maklumat, nombor telefon (+60), 6 digit terakhir identiti, dan muat naik foto bukti.");
   }
+  const phone = formatMYPhone(rawPhone);
+  if(phone.length < 11) return alert("Sila masukkan nombor telefon Malaysia yang sah selepas +60.");
+
+  // Check duplicate registration
+  const existing = Object.values(allUsers).find(u => formatMYPhone(u.phone)===phone || u.idLast6===idLast6);
+  if(existing){
+    currentUser = existing;
+    localStorage.setItem("pt_user", JSON.stringify(existing));
+    alert("Nombor telefon atau identiti ini sudah didaftarkan. Memuatkan profil anda...");
+    return checkUserStatus();
+  }
+
   const uid = "USR" + Date.now().toString().slice(-6);
   const userObj = {uid, name, phone, addr, idType, idLast6, photo, status:"PENDING", createdAt:new Date().toISOString()};
   await fbPut(`users/${uid}`, userObj);
@@ -404,7 +398,7 @@ function notifyAdminSignupWhatsApp(){
 
 ID: ${currentUser.uid}
 Nama: ${currentUser.name}
-No Tel: ${currentUser.phone}
+No Tel: +${formatMYPhone(currentUser.phone)}
 Alamat: ${currentUser.addr}
 Identiti: ${currentUser.idType} (******${currentUser.idLast6})
 
@@ -417,12 +411,16 @@ function showPendingUserUI(){
   showView("viewPendingUser");
   document.getElementById("profPhotoPend").src = currentUser.photo;
   document.getElementById("profNamePend").innerText = currentUser.name;
-  document.getElementById("profIdPend").innerText = `${currentUser.idType}: ******${currentUser.idLast6} • ${currentUser.phone}`;
+  document.getElementById("profIdPend").innerText = `${currentUser.idType}: ******${currentUser.idLast6} • +${formatMYPhone(currentUser.phone)}`;
 }
 
 async function checkUserStatus(){
   const fresh = await fbGet(`users/${currentUser.uid}`);
-  if(fresh){ currentUser = fresh; localStorage.setItem("pt_user", JSON.stringify(fresh)); }
+  if(!fresh){
+    localStorage.removeItem("pt_user"); currentUser = null;
+    return showView("viewCover");
+  }
+  currentUser = fresh; localStorage.setItem("pt_user", JSON.stringify(fresh));
   if(currentUser.status === "VERIFIED"){
     showView("viewPassenger");
     document.getElementById("profPhoto").src = currentUser.photo;
@@ -435,7 +433,6 @@ async function checkUserStatus(){
   }
 }
 
-// 2. BOOKING & FARE CALCULATION
 function initPickMap(){
   if(pickMap) return;
   document.getElementById("bkDate").valueAsDate = new Date();
@@ -463,8 +460,7 @@ function resetPins(){
 }
 
 function toggleReturnTime(){
-  const dir = document.getElementById("bkDir").value;
-  document.getElementById("returnTimeBox").classList.toggle("hide", dir!=="2");
+  document.getElementById("returnTimeBox").classList.toggle("hide", document.getElementById("bkDir").value!=="2");
 }
 
 function haversineKm(c1,c2){
@@ -476,17 +472,14 @@ function haversineKm(c1,c2){
 function isTimeLocked(dateStr, timeStr){
   if(!dateStr || !timeStr) return false;
   const d = new Date(dateStr+"T00:00:00");
-  const day = d.getDay(); // 0=Sun, 1=Mon..5=Fri
+  const day = d.getDay();
   const [hh,mm] = timeStr.split(":").map(Number);
   const mins = hh*60 + mm;
-  // Mon-Fri: 6:00-7:30 (360-450) & 11:30-13:00 (690-780)
   if(day>=1 && day<=5){
     if((mins>=360 && mins<=450) || (mins>=690 && mins<=780)) return true;
   }
-  // Wed (3): 15:00-15:30 (900-930)
   if(day===3 && mins>=900 && mins<=930) return true;
 
-  // Check overlap with existing bookings (45 min window)
   for(const k in allBookings){
     const b = allBookings[k];
     if((b.status==="PENDING" || b.status==="APPROVED") && b.date===dateStr){
@@ -512,11 +505,9 @@ function calcFareAndCheck(){
 
   let perPaxTrip = 0;
   if(dir==="1"){
-    // Pilihan A: 5km pertama RM1.50, selebihnya RM1.10
     perPaxTrip = km<=5 ? km*1.50 : (5*1.50)+((km-5)*1.10);
     document.getElementById("lblRateDesc").innerText = `1 Hala (${days} Hari)`;
   } else {
-    // Pilihan B: >5km rata RM2.40, <=5km RM2.80
     perPaxTrip = km>5 ? km*2.40 : km*2.80;
     document.getElementById("lblRateDesc").innerText = `2 Hala (${days} Hari)`;
   }
@@ -535,13 +526,22 @@ function calcFareAndCheck(){
 }
 
 async function submitBooking(){
+  // Reject new booking if user still has an unfinished booking (PENDING or APPROVED)
+  const unfinished = Object.values(allBookings).find(b => b.uid===currentUser.uid && (b.status==="PENDING" || b.status==="APPROVED"));
+  if(unfinished){
+    currentBookingId = unfinished.id;
+    localStorage.setItem("pt_booking_id", unfinished.id);
+    renderActiveTrip();
+    return alert(`Tempahan baharu tidak dibenarkan kerana tempahan terdahulu (${unfinished.id}) masih belum diselesaikan.`);
+  }
+
   const info = calcFareAndCheck();
   if(!info.dateVal || !info.timeVal) return alert("Sila pilih tarikh dan masa perjalanan.");
   if(info.dir==="2" && !info.retVal) return alert("Sila pilih masa balik untuk 2 hala.");
 
   const id = "PT" + Math.floor(1000 + Math.random()*9000);
   const booking = {
-    id, uid: currentUser.uid, userName: currentUser.name, userPhone: currentUser.phone,
+    id, uid: currentUser.uid, userName: currentUser.name, userPhone: formatMYPhone(currentUser.phone),
     pkg: info.pkg, dir: info.dir, pax: info.pax, date: info.dateVal, time: info.timeVal, returnTime: info.retVal||"",
     pick: pickCoords, drop: dropCoords, km: info.km, fare: info.total,
     status: "PENDING", driverName:"", driverPlate:"", driverPhoto:"", driverPos: pickCoords,
@@ -555,7 +555,7 @@ async function submitBooking(){
 
   const adminUrl = `${location.origin}${location.pathname}?admin=1`;
   const msg = `*PERMOHONAN TEMPAHAN BAHARU (${id})*
-Penumpang: ${booking.userName} (${booking.userPhone})
+Penumpang: ${booking.userName} (+${booking.userPhone})
 Pakej: ${booking.pkg} (${booking.dir} Hala) | ${booking.pax} Org
 Tarikh/Masa: ${booking.date} @ ${booking.time}${booking.returnTime?' (Balik: '+booking.returnTime+')':''}
 Jarak: ${booking.km} km | Tambang Tunai: *RM ${booking.fare.toFixed(2)}*
@@ -576,9 +576,11 @@ function renderActiveTrip(){
   const btnRec = document.getElementById("btnShareReceipt");
   const btnNew = document.getElementById("btnNewBooking");
 
+  btnRec.classList.add("hide"); btnNew.classList.add("hide"); drvBox.classList.add("hide");
+
   if(b.status==="PENDING"){
     banner.className = "alert alert-y";
-    banner.innerHTML = `⏳ <b>MENUNGGU KELULUSAN PENGURUSAN (${b.id})</b><br><span style="font-size:11px;font-weight:400">Sila tunggu pengesahan daripada Admin.</span>`;
+    banner.innerHTML = `⏳ <b>MENUNGGU KELULUSAN PENGURUSAN (${b.id})</b><br><span style="font-size:11px;font-weight:400">Tempahan baharu tidak dibenarkan sehingga tempahan ini selesai.</span>`;
   } else if(b.status==="APPROVED"){
     banner.className = "alert alert-g";
     banner.innerHTML = `✅ <b>TEMPAHAN DILULUSKAN (${b.id})</b><br><span style="font-size:11px;font-weight:400">Kenderaan sedang menuju ke lokasi anda. Bayaran tunai sahaja.</span>`;
@@ -622,12 +624,13 @@ Terima kasih menggunakan perkhidmatan kami.`;
 }
 
 function resetBookingUI(){
+  const unfinished = Object.values(allBookings).find(b => b.uid===currentUser.uid && (b.status==="PENDING" || b.status==="APPROVED"));
+  if(unfinished) return alert(`Sila selesaikan tempahan aktif (${unfinished.id}) terlebih dahulu.`);
   localStorage.removeItem("pt_booking_id"); currentBookingId="";
   document.getElementById("activeTripCard").classList.add("hide");
   document.getElementById("bookingFormCard").classList.remove("hide");
 }
 
-// 3. DRIVER VIEW (?driver=ID)
 async function openDriverView(id){
   showView("viewDriver");
   const b = await fbGet(`bookings/${id}`);
@@ -635,7 +638,7 @@ async function openDriverView(id){
   window.activeDrvBooking = b;
   document.getElementById("drvTaskInfo").innerHTML = `
     <b>No. Rujukan:</b> ${b.id}<br>
-    <b>Penumpang:</b> ${b.userName} (${b.userPhone})<br>
+    <b>Penumpang:</b> ${b.userName} (+${formatMYPhone(b.userPhone)})<br>
     <b>Pakej:</b> ${b.pkg} (${b.dir} Hala) • ${b.pax} Orang<br>
     <b>Masa:</b> ${b.date} @ ${b.time}<br>
     <b>Kutip Tunai:</b> <span style="color:#059669;font-weight:800">RM ${Number(b.fare).toFixed(2)}</span>
@@ -687,7 +690,6 @@ _(Bayaran 5% perlu dijelaskan untuk mengelakkan sekatan tugasan)_`;
   window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
-// 4. ADMIN DASHBOARD
 function switchAdminTab(tab, el){
   document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
   el.classList.add("active");
@@ -696,7 +698,6 @@ function switchAdminTab(tab, el){
 }
 
 function renderAdmin(){
-  // 1. Render Bookings
   const bList = document.getElementById("admBookingsList");
   const keys = Object.keys(allBookings).reverse();
   let totalDone=0, countDone=0;
@@ -730,20 +731,18 @@ function renderAdmin(){
         <div style="font-size:11px;color:#334155">Pemandu: <b>${b.driverName||'-'} (${b.driverPlate||'-'})</b></div>
         <div class="grid2" style="margin-top:6px">
           <button class="btn btn-w" style="font-size:11px;padding:8px" onclick="shareToDriverWA('${b.id}')">📲 Kongsi Maps ke Pemandu</button>
-          ${b.status==="APPROVED" ? `<button class="btn btn-o" style="font-size:11px;padding:8px" onclick="adminMarkDone('${b.id}')">🏁 Selesai (5%)</button>` : ``}
+          ${b.status==="APPROVED" ? `<button class="btn btn-o" style="font-size:11px;padding:8px" onclick="adminMarkDone('${b.id}')">🏁 Selesai (5%)</button>` : `<button class="btn btn-r" style="font-size:11px;padding:8px" onclick="deleteBooking('${b.id}')">🗑️ Padam Rekod</button>`}
         </div>
       `}
     </div>`;
   });
 
-  // Finance Stats
   const admin5 = +(totalDone * 0.05).toFixed(2);
   document.getElementById("finTotal").innerText = `RM ${totalDone.toFixed(2)}`;
   document.getElementById("finAdmin5").innerText = `RM ${admin5.toFixed(2)}`;
   document.getElementById("finDriver95").innerText = `RM ${(totalDone-admin5).toFixed(2)}`;
   document.getElementById("finTrips").innerText = countDone;
 
-  // 2. Render 3 Driver Slots
   const dCont = document.getElementById("driverSlotsContainer");
   dCont.innerHTML = "";
   [1,2,3].forEach(i=>{
@@ -767,21 +766,24 @@ function renderAdmin(){
     </div>`;
   });
 
-  // 3. Render Users Verification
   const uList = document.getElementById("admUsersList");
   const uKeys = Object.keys(allUsers).reverse();
   uList.innerHTML = uKeys.length ? "" : "<p style='font-size:12px;color:#64748b'>Tiada pendaftaran pengguna.</p>";
   uKeys.forEach(uid=>{
     const u = allUsers[uid];
+    const fmtPhone = formatMYPhone(u.phone);
     uList.innerHTML += `
-    <div style="border-bottom:1px solid #e2e8f0;padding:8px 0;display:flex;gap:10px;align-items:center">
+    <div style="border-bottom:1px solid #e2e8f0;padding:8px 0;display:flex;gap:8px;align-items:center">
       <img src="${u.photo}" class="avatar">
       <div style="flex:1;font-size:11px">
-        <b>${u.name}</b> (${u.phone})<br>
+        <b>${u.name}</b> (+${fmtPhone})<br>
         ${u.idType}: ******${u.idLast6} • ${u.addr}<br>
         Status: <b style="color:${u.status==='VERIFIED'?'#059669':'#d97706'}">${u.status}</b>
       </div>
-      ${u.status!=='VERIFIED' ? `<button class="btn btn-g" style="width:auto;padding:6px 10px;font-size:11px" onclick="verifyUser('${uid}')">✅ Approve</button>` : ``}
+      <div style="display:flex;flex-direction:column;gap:4px">
+        ${u.status!=='VERIFIED' ? `<button class="btn btn-g" style="width:auto;padding:5px 8px;font-size:10px" onclick="verifyUser('${uid}')">✅ Approve</button>` : ``}
+        <button class="btn btn-r" style="width:auto;padding:5px 8px;font-size:10px" onclick="deleteUser('${uid}')">🗑️ Padam</button>
+      </div>
     </div>`;
   });
 }
@@ -802,6 +804,7 @@ async function approveBooking(bid){
   await fbPatch(`bookings/${bid}`, {status:"APPROVED", driverName:dName, driverPlate:dPlate, driverPhoto:dPhoto});
   await syncAll();
   const b = allBookings[bid];
+  const waNum = formatMYPhone(b.userPhone);
   const trackUrl = `${location.origin}${location.pathname}?id=${bid}`;
   const msg = `*TEMPAHAN DILULUSKAN (APPROVED) - PAKMIN TRANSPORTER*
 No. Rujukan: *${bid}*
@@ -811,13 +814,19 @@ Jumlah Tunai: *RM ${Number(b.fare).toFixed(2)}*
 
 Klik untuk lihat lokasi kenderaan:
 ${trackUrl}`;
-  window.open(`https://wa.me/6${b.userPhone.replace(/^0/,'')}?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
 async function rejectBooking(bid){
-  const reason = prompt("Masukkan sebab penolakan (contoh: Jadual penuh):", "Masa atau tarikh tidak tersedia.");
+  const reason = prompt("Masukkan sebab penolakan:", "Masa atau tarikh tidak tersedia.");
   if(reason===null) return;
   await fbPatch(`bookings/${bid}`, {status:"REJECTED", rejectReason:reason});
+  await syncAll();
+}
+
+async function deleteBooking(bid){
+  if(!confirm(`Padam rekod tempahan ${bid} daripada pangkalan data?`)) return;
+  await fbDel(`bookings/${bid}`);
   await syncAll();
 }
 
@@ -828,7 +837,7 @@ function shareToDriverWA(bid){
   const navDrop = `https://www.google.com/maps/dir/?api=1&origin=${b.pick[0]},${b.pick[1]}&destination=${b.drop[0]},${b.drop[1]}`;
   const msg = `*TUGASAN PEMANDU - PAKMIN TRANSPORTER*
 No. Rujukan: *${bid}*
-Penumpang: ${b.userName} (${b.userPhone})
+Penumpang: ${b.userName} (+${formatMYPhone(b.userPhone)})
 Masa: ${b.date} @ ${b.time}
 Kutip Tunai: *RM ${Number(b.fare).toFixed(2)}*
 
@@ -869,13 +878,20 @@ async function verifyUser(uid){
   await fbPatch(`users/${uid}`, {status:"VERIFIED"});
   await syncAll();
   const u = allUsers[uid];
+  const waNum = formatMYPhone(u.phone);
   const appUrl = `${location.origin}${location.pathname}`;
   const msg = `*AKAUN DISAHKAN - PAKMIN TRANSPORTER*
 Tahniah ${u.name}, pendaftaran anda telah diluluskan.
 
 Sila buka aplikasi untuk mula membuat tempahan:
 ${appUrl}`;
-  window.open(`https://wa.me/6${u.phone.replace(/^0/,'')}?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+async function deleteUser(uid){
+  if(!confirm("Padam pengguna ini daripada senarai pendaftaran?")) return;
+  await fbDel(`users/${uid}`);
+  await syncAll();
 }
 
 function exportCSV(){
@@ -884,7 +900,7 @@ function exportCSV(){
     const f = Number(b.fare||0);
     const c5 = (f*0.05).toFixed(2);
     const d95 = (f-c5).toFixed(2);
-    csv += `${b.id},${b.date},${b.time},"${b.userName}",${b.userPhone},${b.pkg},${b.dir},${b.km},${f.toFixed(2)},${c5},${d95},${b.status},"${b.driverName||''}",${b.driverPlate||''}\n`;
+    csv += `${b.id},${b.date},${b.time},"${b.userName}",+${formatMYPhone(b.userPhone)},${b.pkg},${b.dir},${b.km},${f.toFixed(2)},${c5},${d95},${b.status},"${b.driverName||''}",${b.driverPlate||''}\n`;
   });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
