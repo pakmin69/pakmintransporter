@@ -1,718 +1,1271 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PAKMIN TRANSPORTER — Aplikasi Live Tracking &amp; Tempahan</title>
-  <!-- Leaflet Map CSS & JS (100% Percuma Tanpa API Key) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>
-    :root {
-      --navy-dark: #041222;
-      --navy: #0a2540;
-      --ocean: #0077b6;
-      --ocean-bright: #00b4d8;
-      --bg: #f0f4f8;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --whatsapp: #25D366;
-      --whatsapp-dark: #128C7E;
-      --green: #16a34a;
-      --amber: #d97706;
-      --red: #dc2626;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PAKMIN TRANSPORTER — Private Transport Kota Kinabalu</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --navy: #0a2540;
+    --blue: #0052cc;
+    --sky: #0077b6;
+    --light-bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--light-bg); color: var(--text); padding-bottom: 95px; }
+  
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--sky));
+    color: #fff;
+    padding: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; }
+  .brand p { font-size: 0.72rem; opacity: 0.9; margin-top: 2px; }
+  .badge-live {
+    background: rgba(22, 163, 74, 0.25);
+    border: 1px solid #4ade80;
+    color: #bbf7d0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
 
-    /* Header */
-    .app-header {
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--ocean) 100%);
-      color: #fff;
-      padding: 14px 16px;
-      border-bottom-left-radius: 20px;
-      border-bottom-right-radius: 20px;
-      box-shadow: 0 6px 18px rgba(10, 37, 64, 0.25);
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
-    .header-top {
-      display: flex; align-items: center; justify-content: space-between;
-      max-width: 580px; margin: 0 auto;
-    }
-    .brand-box { display: flex; align-items: center; gap: 10px; }
-    .logo-badge {
-      width: 38px; height: 38px; background: rgba(255,255,255,0.12);
-      border: 1.5px solid var(--ocean-bright); border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .brand-title h1 { margin: 0; font-size: 1.05rem; font-weight: 800; }
-    .brand-title span { font-size: 0.72rem; color: #bae6fd; display: block; }
-    .admin-toggle {
-      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
-      color: #fff; font-size: 0.72rem; font-weight: 700; padding: 6px 10px;
-      border-radius: 20px; cursor: pointer;
-    }
+  .cash-banner {
+    background: #fef3c7;
+    color: #92400e;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 8px;
+    border-bottom: 1px solid #fde68a;
+  }
 
-    .app-container { max-width: 580px; margin: 0 auto; padding: 14px 16px; }
+  .container { max-width: 540px; margin: 0 auto; padding: 14px; }
 
-    /* Cards & Controls */
-    .card {
-      background: var(--card); border-radius: 16px; padding: 16px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); margin-bottom: 14px;
-    }
-    .section-title { font-size: 0.94rem; font-weight: 800; color: var(--navy); margin: 0 0 12px; }
-    .field-group { margin-bottom: 12px; }
-    .field-group label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
-    select, input {
-      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
-      border-radius: 10px; font-size: 0.9rem; background: #fff; color: var(--text);
-    }
-    select:focus, input:focus { outline: none; border-color: var(--ocean); }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(10,37,64,0.06);
+  }
+  .card-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 
-    .btn-map {
-      display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px;
-      border-radius: 8px; font-size: 0.76rem; font-weight: 700;
-      border: 1px solid #bae6fd; background: #e0f2fe; color: var(--navy);
-      cursor: pointer; margin-top: 6px;
-    }
-    .btn-map.gps { background: #dcfce7; border-color: #86efac; color: #166534; }
+  #map, #trackMap {
+    width: 100%;
+    height: 270px;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    z-index: 1;
+  }
 
-    /* Service Pills */
-    .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .srv-option {
-      border: 1.5px solid var(--border); border-radius: 10px; padding: 9px;
-      cursor: pointer; background: #fff;
-    }
-    .srv-option.selected { border-color: var(--ocean); background: #e0f2fe; }
-    .srv-option strong { display: block; font-size: 0.84rem; color: var(--navy); }
-    .srv-option small { font-size: 0.7rem; color: var(--muted); }
+  .map-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .btn-map {
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .btn-map.active-pick { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
+  .btn-map.active-drop { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+  .btn-map.gps { background: #f0fdf4; border-color: #16a34a; color: #15803d; }
 
-    /* Live Map Box */
-    #liveMap, #adminMap {
-      width: 100%;
-      height: 290px;
-      border-radius: 14px;
-      border: 2px solid #bae6fd;
-      z-index: 1;
-    }
+  .route-summary {
+    margin-top: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+  }
+  .route-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .route-row:last-child { margin-bottom: 0; }
 
-    /* Status Banners */
-    .status-box {
-      padding: 14px; border-radius: 12px; margin-bottom: 12px;
-      font-size: 0.85rem; line-height: 1.45;
-    }
-    .st-pending { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
-    .st-approved { background: #dcfce7; border: 1px solid #22c55e; color: #14532d; }
-    .st-rejected { background: #fee2e2; border: 1px solid #ef4444; color: #7f1d1d; }
+  label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--navy); margin-bottom: 5px; margin-top: 10px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--sky); }
 
-    /* Buttons */
-    .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 12px;
-      font-size: 0.92rem; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .btn-primary { background: linear-gradient(135deg, var(--navy), var(--ocean)); color: #fff; }
-    .btn-wa { background: linear-gradient(135deg, var(--whatsapp), var(--whatsapp-dark)); color: #fff; margin-top: 8px; }
-    .btn-approve { background: var(--green); color: #fff; padding: 10px; font-size: 0.84rem; }
-    .btn-stop { background: var(--red); color: #fff; padding: 10px; font-size: 0.84rem; }
-    .btn-outline { background: #e2e8f0; color: var(--navy); padding: 9px; font-size: 0.82rem; margin-top: 8px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Admin Booking Item */
-    .booking-item {
-      border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px;
-      margin-bottom: 12px; background: #f8fafc;
-    }
-    .booking-item header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 6px;
-    }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; }
-    .bg-pend { background: #fef3c7; color: #92400e; }
-    .bg-appr { background: #dcfce7; color: #166534; }
-    .bg-done { background: #e2e8f0; color: #475569; }
+  .alert-box {
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 10px;
+    display: none;
+  }
+  .alert-danger { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; display: block; }
 
-    .hidden { display: none !important; }
-    .car-icon-marker {
-      font-size: 28px;
-      text-align: center;
-      line-height: 32px;
-      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4));
-    }
-  </style>
+  .rate-info {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.75rem;
+    color: #0369a1;
+    margin-top: 10px;
+    line-height: 1.45;
+  }
+
+  .sticky-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    padding: 12px 16px;
+    z-index: 1000;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+  }
+  .sticky-inner {
+    max-width: 540px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .fare-display small { display: block; font-size: 0.7rem; color: var(--muted); }
+  .fare-display strong { font-size: 1.25rem; color: var(--navy); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue), var(--sky));
+    color: #fff;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 1;
+    text-align: center;
+  }
+  .btn-primary:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  .btn-sm {
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .btn-approve { background: var(--success); color: #fff; }
+  .btn-driver { background: #0284c7; color: #fff; }
+  .btn-reject { background: var(--danger); color: #fff; }
+  .btn-done { background: #334155; color: #fff; }
+  .btn-excel { background: #15803d; color: #fff; }
+
+  .status-pill {
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .st-pending { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .st-approved { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .st-rejected { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .st-completed { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding: 10px 14px;
+    line-height: 1.4;
+  }
+
+  .hidden { display: none !important; }
+  .booking-item {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .booking-item h4 { font-size: 0.9rem; color: var(--navy); margin-bottom: 4px; }
+  .booking-item p { font-size: 0.78rem; color: var(--text); margin-bottom: 3px; }
+
+  /* ADMIN REVENUE DASHBOARD */
+  .rev-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .rev-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .rev-box small { font-size: 0.7rem; color: var(--muted); display: block; font-weight: 600; }
+  .rev-box strong { font-size: 1.08rem; color: var(--navy); display: block; margin-top: 2px; }
+  .rev-box.green { background: #f0fdf4; border-color: #bbf7d0; }
+  .rev-box.green strong { color: #15803d; }
+  .rev-box.amber { background: #fffbeb; border-color: #fde68a; }
+  .rev-box.amber strong { color: #b45309; }
+
+  .admin-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #f1f5f9;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+</style>
 </head>
 <body>
 
-  <header class="app-header">
-    <div class="header-top">
-      <div class="brand-box">
-        <div class="logo-badge">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
-            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
-            <circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
-          </svg>
-        </div>
-        <div class="brand-title">
-          <h1>PAKMIN TRANSPORTER</h1>
-          <span>Kaunter @ Tanjung Aru, Kota Kinabalu</span>
-        </div>
-      </div>
-      <button class="admin-toggle" id="modeBtn" onclick="toggleAdminLogin()">Mod Pemandu / Admin</button>
+<header>
+  <div class="brand" id="brandTap">
+    <h1>PAKMIN TRANSPORTER</h1>
+    <p>Kaunter @ Tanjung Aru, Kota Kinabalu</p>
+  </div>
+  <div class="badge-live" id="headerBadge">● SEDIA</div>
+</header>
+
+<div class="cash-banner">
+  💵 BAYARAN TUNAI SAHAJA (CASH ONLY) • ANGKUTAN PERSENDIRIAN
+</div>
+
+<!-- MOD PELANGGAN: BORANG & PETA PIN -->
+<div class="container" id="customerView">
+  <div class="card">
+    <div class="card-title">
+      <span>1. Tetapkan Pin Pick-Up & Drop-Off</span>
+      <span style="font-size:0.72rem; color:var(--sky);" id="activePinLabel">Mod: Pin Pick-Up (Biru)</span>
     </div>
-  </header>
+    <div id="map"></div>
+    <div class="map-controls">
+      <button type="button" class="btn-map active-pick" id="btnSetPick" onclick="setPinMode('pick')">🔵 Pin Pick-Up</button>
+      <button type="button" class="btn-map" id="btnSetDrop" onclick="setPinMode('drop')">🔴 Pin Drop-Off</button>
+      <button type="button" class="btn-map gps" onclick="useMyGPS()">📍 GPS Saya</button>
+    </div>
+    <div class="route-summary">
+      <div class="route-row"><span>🔵 Koordinat Pick-Up:</span><strong id="txtPickCoord">5.94880, 116.04850</strong></div>
+      <div class="route-row"><span>🔴 Koordinat Drop-Off:</span><strong id="txtDropCoord">5.97800, 116.07300</strong></div>
+      <div class="route-row"><span>📏 Anggaran Jarak Laluan:</span><strong id="txtDistance">4.2 km</strong></div>
+      <div class="route-row"><span>💳 Kaedah Bayaran:</span><strong style="color:#15803d;">TUNAI SAHAJA</strong></div>
+    </div>
+  </div>
 
-  <main class="app-container">
+  <div class="card">
+    <div class="card-title"><span>2. Butiran Tempahan & Jadual</span></div>
+    
+    <label>Kategori Tempahan</label>
+    <select id="packageType" onchange="recalculate(); checkScheduleConflict();">
+      <option value="Semasa">Semasa (On-Demand)</option>
+      <option value="Harian">Harian (1 Hari)</option>
+      <option value="Mingguan">Mingguan (5 Hari Bekerja)</option>
+      <option value="Bulanan">Bulanan (22 Hari Bekerja)</option>
+    </select>
 
-    <!-- ========================================================= -->
-    <!-- BAHAGIAN A: PAPARAN PELANGGAN (BORANG & LIVE TRACKING)    -->
-    <!-- ========================================================= -->
-    <div id="customerSection">
-
-      <!-- 1. Borang Permohonan (Dipaparkan jika belum hantar tempahan) -->
-      <div id="bookingFormCard" class="card">
-        <h2 class="section-title">Permohonan Tempahan &amp; Live Tracking</h2>
-        <div class="status-box st-pending" style="font-size:0.78rem;">
-          <strong>Aliran Perjalanan:</strong> Hantar permohonan &rarr; Pengurusan sahkan (<em>Approved</em>) &rarr; Anda akan nampak <strong>ikon kenderaan bergerak secara langsung</strong> di atas peta.
-        </div>
-
-        <div class="service-grid">
-          <div class="srv-option selected" onclick="selectService(this, 'Angkut Semasa')">
-            <strong>Angkut Semasa</strong><small>Ikut kekosongan semasa</small>
-          </div>
-          <div class="srv-option" onclick="selectService(this, 'Angkut Harian')">
-            <strong>Angkut Harian</strong><small>Urusan harian</small>
-          </div>
-          <div class="srv-option" onclick="selectService(this, 'Angkut Berjadual')">
-            <strong>Angkut Berjadual</strong><small>Tempahan awal</small>
-          </div>
-          <div class="srv-option" onclick="selectService(this, 'Angkut Tetap')">
-            <strong>Angkut Tetap</strong><small>Jadual berkala</small>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label>Nama Penumpang / Syarikat *</label>
-          <input type="text" id="custName" placeholder="Contoh: Ahmad / Syarikat Maju" />
-        </div>
-
-        <div class="two-col">
-          <div class="field-group">
-            <label>Tarikh Angkut</label>
-            <input type="date" id="tripDate" />
-          </div>
-          <div class="field-group">
-            <label>Masa Angkut</label>
-            <input type="time" id="tripTime" />
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label>Lokasi Ambil (Berada dalam kawasan Kota Kinabalu) *</label>
-          <select id="pickupSelect" onchange="updateFareCalc()">
-            <option value="Kaunter Tanjung Aru, Kota Kinabalu" data-lat="5.9485" data-lng="116.0488">Kaunter @ Tanjung Aru, KK</option>
-            <option value="Lapangan Terbang KKIA (T1)" data-lat="5.9239" data-lng="116.0507">Lapangan Terbang KKIA (T1)</option>
-            <option value="Sembulan / Sutera Harbour" data-lat="5.9668" data-lng="116.0645">Sembulan / Sutera Harbour</option>
-            <option value="Pusat Bandar KK (Suria / Gaya St / Imago)" data-lat="5.9804" data-lng="116.0735">Pusat Bandar KK (Suria / Gaya St / Imago)</option>
-            <option value="Karamunsing / Api-Api Centre" data-lat="5.9742" data-lng="116.0718">Karamunsing / Api-Api Centre</option>
-            <option value="Likas / Damai / Luyang" data-lat="5.9845" data-lng="116.0942">Likas / Damai / Luyang</option>
-            <option value="Lokasi GPS Semasa Penumpang" data-lat="5.9485" data-lng="116.0488">Guna Lokasi GPS Semasa Saya</option>
-          </select>
-          <input type="text" id="pickupDetail" placeholder="Butiran spesifik lokasi ambil (Blok / Pintu Utama)" style="margin-top:6px;" />
-          <button type="button" class="btn-map gps" onclick="captureGPS()">📍 Pin Lokasi GPS Saya</button>
-          <span id="gpsMsg" style="font-size:0.74rem; color:#15803d; font-weight:700; margin-left:6px;"></span>
-        </div>
-
-        <div class="field-group">
-          <label>Destinasi Drop-off (Dalam Kawasan Bandar KK &amp; Bandar Putatan) *</label>
-          <select id="dropSelect" onchange="updateFareCalc()">
-            <option value="Pusat Bandar KK" data-lat="5.9804" data-lng="116.0735">Pusat Bandar KK (Suria / Imago / Times Square)</option>
-            <option value="Tanjung Aru, Kota Kinabalu" data-lat="5.9485" data-lng="116.0488">Tanjung Aru / Pantai Tanjung Aru</option>
-            <option value="Lapangan Terbang KKIA" data-lat="5.9239" data-lng="116.0507">Lapangan Terbang KKIA</option>
-            <option value="Bandar Putatan" data-lat="5.8931" data-lng="116.0484">Bandar Putatan (Servay / One Place Mall)</option>
-            <option value="Petagas, Putatan" data-lat="5.9122" data-lng="116.0478">Petagas / Sri Tanjung Putatan</option>
-            <option value="Hospital Queen Elizabeth (HQE)" data-lat="5.9576" data-lng="116.0762">Hospital Queen Elizabeth (HQE 1 / HQE 2)</option>
-          </select>
-          <input type="text" id="dropDetail" placeholder="Alamat tepat / nama kedai drop-off" style="margin-top:6px;" />
-        </div>
-
-        <div class="field-group">
-          <label>Catatan Tambahan</label>
-          <input type="text" id="custNotes" placeholder="Contoh: 2 penumpang, 1 beg pakaian" />
-        </div>
-
-        <div style="background:#e0f2fe; padding:10px 14px; border-radius:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.8rem; font-weight:700; color:var(--navy);">Anggaran Tambang Awal:</span>
-          <strong id="farePreview" style="font-size:1.15rem; color:var(--ocean);">RM 12.00</strong>
-        </div>
-
-        <button type="button" class="btn btn-primary" onclick="createLiveBooking()">
-          Hantar Permohonan &amp; Buka Skrin Tracking
-        </button>
+    <div class="grid-2">
+      <div>
+        <label>Arah Perjalanan</label>
+        <select id="tripDirection" onchange="toggleReturnTime(); recalculate(); checkScheduleConflict();">
+          <option value="1">1 Hala Sahaja</option>
+          <option value="2">2 Hala (Pergi & Balik)</option>
+        </select>
       </div>
-
-      <!-- 2. Skrin Menunggu Kelulusan & Peta Live Kenderaan -->
-      <div id="trackingCard" class="card hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h2 class="section-title" style="margin:0;">Status Perjalanan: <span id="trackRef" style="color:var(--ocean);">#PT-000</span></h2>
-          <button type="button" onclick="resetCustomerView()" style="background:none; border:none; color:var(--ocean); font-size:0.78rem; font-weight:700; cursor:pointer;">+ Tempahan Baharu</button>
-        </div>
-
-        <div id="trackStatusBanner" class="status-box st-pending">
-          <strong>⏳ MENUNGGU KELULUSAN PENGURUSAN (PENDING)</strong>
-          Sila klik butang hijau di bawah untuk menghantar pautan tempahan ini ke WhatsApp pengurusan supaya diluluskan.
-        </div>
-
-        <!-- Peta Live -->
-        <div id="liveMap"></div>
-        <div id="liveEtaBox" style="background:#0a2540; color:#fff; padding:10px 14px; border-radius:10px; margin-top:10px; font-size:0.82rem; display:flex; justify-content:space-between;">
-          <span id="driverStatusText">Pemandu: Menunggu pengesahan jadual...</span>
-          <strong id="liveFareText" style="color:#38bdf8;">RM 12.00</strong>
-        </div>
-
-        <button type="button" id="waNotifyBtn" class="btn btn-wa" onclick="sendWhatsAppWithTrackingLink()">
-          Hantar Link Tracking ke WhatsApp Pengurusan
-        </button>
+      <div>
+        <label>Bilangan Penumpang</label>
+        <input type="number" id="paxCount" min="1" max="6" value="1" oninput="recalculate()">
       </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- BAHAGIAN B: PANEL PENGURUSAN / PEMANDU (APPROVE & GPS)    -->
-    <!-- ========================================================= -->
-    <div id="adminSection" class="hidden">
-      <div class="card">
-        <h2 class="section-title">Panel Pengurusan &amp; Pemandu PAKMIN TRANSPORTER</h2>
-        <p style="font-size:0.8rem; color:var(--muted); margin-top:-6px;">
-          Tekan <strong>Approve &amp; Mula Live GPS</strong> pada tempahan pelanggan untuk mengaktifkan ikon kenderaan bergerak pada peta pelanggan.
-        </p>
-
-        <div id="activeDriverControl" class="status-box st-approved hidden">
-          <strong>📡 GPS PEMANDU SEDANG AKTIF DIHANTAR</strong>
-          <div id="activeTripInfo" style="margin:4px 0 8px;"></div>
-          <button type="button" class="btn btn-stop" onclick="completeActiveTrip()">Selesai Trip &amp; Hentikan GPS</button>
-        </div>
-
-        <div id="adminBookingList"></div>
+    <div class="grid-2">
+      <div>
+        <label>Tarikh Mula</label>
+        <input type="date" id="tripDate" onchange="checkScheduleConflict()">
       </div>
-
-      <!-- Tetapan Firebase (Untuk Sync Antara Telefon Berbeza) -->
-      <div class="card">
-        <h2 class="section-title">⚙️ Sambungan Pangkalan Data Masa Nyata (Firebase)</h2>
-        <p style="font-size:0.78rem; color:var(--muted); line-height:1.4;">
-          Secara lalai, aplikasi berjalan dalam mod ujian setempat. Untuk membolehkan <strong>telefon pelanggan dan telefon pemandu berhubung secara langsung di internet</strong>, tampal URL <em>Firebase Realtime Database</em> percuma anda di bawah:
-        </p>
-        <div class="field-group">
-          <label>Firebase Database URL (Contoh: https://pakmin-kk-default-rtdb.asia-southeast1.firebasedatabase.app)</label>
-          <input type="text" id="firebaseUrlInput" placeholder="https://nama-projek-anda.firebasedatabase.app" />
-        </div>
-        <button type="button" class="btn btn-primary" onclick="saveFirebaseConfig()">Simpan Tetapan Firebase</button>
+      <div>
+        <label>Masa Pick-Up (Pergi)</label>
+        <input type="time" id="tripTime" value="08:30" onchange="checkScheduleConflict()">
       </div>
     </div>
 
-    <p style="text-align:center; font-size:0.75rem; color:var(--muted); margin-top:12px;">
-      <strong>Memastikan setiap angkutan tidak melanggar peraturan PAKMIN TRANSPORTER.</strong><br/>
-      Kaunter @ Tanjung Aru, Kota Kinabalu &bull; Pengurusan: 6011-7607 3820
-    </p>
-  </main>
+    <div id="returnTimeWrap" class="hidden">
+      <label>Masa Pick-Up Balik (Untuk 2 Hala)</label>
+      <input type="time" id="returnTime" value="17:00" onchange="checkScheduleConflict()">
+    </div>
 
-  <script>
-    // =========================================================================
-    // KONFIGURASI & PENYIMPANAN DATA (FIREBASE REST API / LOCAL FALLBACK)
-    // =========================================================================
-    const ADMIN_PIN = "3820"; // Kata laluan lalai admin (4 digit akhir nombor telefon anda)
-    let FIREBASE_URL = localStorage.getItem("pakmin_fb_url") || "";
-    document.getElementById("firebaseUrlInput").value = FIREBASE_URL;
+    <div id="scheduleAlert" class="alert-box"></div>
 
-    let selectedService = "Angkut Semasa";
-    let userLat = 5.9485;
-    let userLng = 116.0488;
-    let hasCustomGPS = false;
+    <div class="rate-info">
+      <strong>Kadar Tambang (Tunai Sahaja):</strong><br>
+      • <strong>1 Hala:</strong> 5 km pertama RM 1.50/km/org • Lebih 5 km: RM 1.10/km/org.<br>
+      • <strong>2 Hala (Pergi & Balik):</strong> Hingga 5 km: RM 2.80/km/org • Lebih 5 km: kadar rata RM 2.40/km/org.<br>
+      <em>*Jadual Charter Sekolah dikunci automatik: Isn–Jum (6:00–7:30 PG & 11:30 PG–1:00 PTG) & Rabu (3:00–3:30 PTG).</em>
+    </div>
 
-    let currentBookingId = new URLSearchParams(window.location.search).get("id") || null;
-    let map = null;
-    let pickupMarker = null;
-    let dropMarker = null;
-    let carMarker = null;
-    let pollTimer = null;
-    let gpsWatchId = null;
-    let activeAdminTripId = null;
+    <label>Nama Penumpang / Syarikat</label>
+    <input type="text" id="custName" placeholder="Contoh: Ahmad / Syarikat Maju">
 
-    // Set tarikh & masa semasa
-    const now = new Date();
-    document.getElementById("tripDate").value = now.toISOString().split("T")[0];
-    document.getElementById("tripTime").value = now.toTimeString().slice(0, 5);
+    <label>No. WhatsApp Penumpang</label>
+    <input type="tel" id="custPhone" placeholder="Contoh: 0123456789">
 
-    // Ikon Kereta untuk Peta
-    const carDivIcon = L.divIcon({
-      className: "car-icon-marker",
-      html: "🚘",
-      iconSize: [34, 34],
-      iconAnchor: [17, 17]
+    <label>Catatan Lokasi (Mercu Tanda Pick-Up & Drop-Off)</label>
+    <input type="text" id="custNote" placeholder="Contoh: Tunggu depan lobi hotel / blok A">
+  </div>
+
+  <div class="footer-note">
+    Memastikan setiap angkutan tidak melanggar peraturan <strong>PAKMIN TRANSPORTER</strong>.<br>
+    Sessi pertanyaan jadual angkut: <strong>6011-7607 3820</strong> (Kaunter @ Tanjung Aru, Kota Kinabalu)
+  </div>
+</div>
+
+<!-- STICKY BAR BAWAH -->
+<div class="sticky-bar" id="stickyBar">
+  <div class="sticky-inner">
+    <div class="fare-display">
+      <small id="fareBreakdown">1 Hala • 4.2 km • 1 Org</small>
+      <strong id="totalFareText">RM 6.30</strong>
+    </div>
+    <button type="button" class="btn-primary" id="btnSubmitBooking" onclick="submitBooking()">
+      Hantar Permohonan
+    </button>
+  </div>
+</div>
+
+<!-- MOD PELANGGAN: SKRIN LIVE TRACKING -->
+<div class="container hidden" id="trackingView">
+  <div class="card">
+    <div id="trackStatusPill" class="status-pill st-pending">
+      ⏳ MENUNGGU KELULUSAN PENGURUSAN
+    </div>
+    <div id="trackMap"></div>
+    <div class="route-summary" style="margin-top:12px;">
+      <div class="route-row"><span>ID Tempahan:</span><strong id="trId">-</strong></div>
+      <div class="route-row"><span>Nama / Syarikat:</span><strong id="trName">-</strong></div>
+      <div class="route-row"><span>Pakej & Arah:</span><strong id="trPkg">-</strong></div>
+      <div class="route-row"><span>Tarikh & Masa:</span><strong id="trDateTime">-</strong></div>
+      <div class="route-row"><span>Jarak & Tambang (Tunai):</span><strong id="trFare">-</strong></div>
+      <div class="route-row" id="trReasonRow" style="display:none;"><span>Nota Pengurusan:</span><strong id="trReason" style="color:#b91c1c;">-</strong></div>
+    </div>
+    <button type="button" class="btn-map" style="width:100%; margin-top:12px;" onclick="backToBooking()">
+      ← Buat Tempahan Baharu
+    </button>
+  </div>
+</div>
+
+<!-- MOD ADMIN / PENGURUSAN -->
+<div class="container hidden" id="adminView">
+  <div class="card">
+    <div class="card-title">
+      <span>🛡️ Panel Pengurusan PAKMIN TRANSPORTER</span>
+      <button type="button" class="btn-map" style="width:auto; padding:4px 10px;" onclick="exitAdmin()">Tutup</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button type="button" class="tab-btn active" id="tabBtnOrders" onclick="switchAdminTab('orders')">📋 Senarai Tempahan</button>
+      <button type="button" class="tab-btn" id="tabBtnRevenue" onclick="switchAdminTab('revenue')">💰 Rekod Pendapatan</button>
+    </div>
+
+    <!-- TAB 1: SENARAI TEMPAHAN -->
+    <div id="adminTabOrders">
+      <div id="adminBookingList">Memuatkan senarai tempahan...</div>
+    </div>
+
+    <!-- TAB 2: REKOD PENDAPATAN -->
+    <div id="adminTabRevenue" class="hidden">
+      <div class="rev-grid">
+        <div class="rev-box green">
+          <small>Kutipan Tunai Selesai (Keseluruhan)</small>
+          <strong id="revTotalCompleted">RM 0.00</strong>
+        </div>
+        <div class="rev-box amber">
+          <small>Jangkaan Tunai (Approved / Belum Selesai)</small>
+          <strong id="revTotalPending">RM 0.00</strong>
+        </div>
+        <div class="rev-box">
+          <small>Pendapatan Hari Ini</small>
+          <strong id="revToday">RM 0.00</strong>
+        </div>
+        <div class="rev-box">
+          <small>Pendapatan Bulan Ini</small>
+          <strong id="revMonth">RM 0.00</strong>
+        </div>
+      </div>
+
+      <div class="route-summary" style="margin-bottom:12px;">
+        <div class="route-row"><span>Jumlah Trip Selesai:</span><strong id="revCountCompleted">0 trip</strong></div>
+        <div class="route-row"><span>Trip Aktif (Approved):</span><strong id="revCountApproved">0 trip</strong></div>
+        <div class="route-row"><span>Jumlah Jarak Dipandu (Selesai):</span><strong id="revTotalKm">0.0 km</strong></div>
+      </div>
+
+      <button type="button" class="btn-sm btn-excel" style="padding:11px; margin-bottom:12px;" onclick="exportRevenueToExcel()">
+        📥 Muat Turun Laporan Penuh ke Excel (.xlsx)
+      </button>
+
+      <div class="card-title" style="margin-top:8px;"><span>Sejarah Transaksi & Trip</span></div>
+      <div id="revenueHistoryList">Memuatkan rekod pendapatan...</div>
+    </div>
+  </div>
+</div>
+
+<!-- MOD PEMANDU RINGKAS (JIKA DIBUKA MELALUI PAUTAN PEMANDU) -->
+<div class="container hidden" id="driverView">
+  <div class="card">
+    <div class="card-title"><span>🚘 Mod Tugasan Pemandu</span></div>
+    <div id="driverJobDetails" class="route-summary">Memuatkan butiran tugasan...</div>
+    <button type="button" class="btn-sm btn-driver" id="btnDriverNavPick" style="margin-top:12px; padding:12px;">
+      1️⃣ Buka Google Maps: Navigasi ke PICK-UP
+    </button>
+    <button type="button" class="btn-sm btn-approve" id="btnDriverNavDrop" style="margin-top:8px; padding:12px;">
+      2️⃣ Buka Google Maps: Navigasi ke DROP-OFF
+    </button>
+    <button type="button" class="btn-sm btn-done" id="btnDriverGPS" style="margin-top:8px; padding:12px;" onclick="toggleDriverGPS()">
+      📡 Hidupkan Kongsi GPS Live ke Pelanggan
+    </button>
+    <p id="driverGpsStatus" style="font-size:0.75rem; color:var(--muted); text-align:center; margin-top:8px;"></p>
+  </div>
+</div>
+
+<script>
+const DB_URL = "https://pakmin-transporter-default-rtdb.asia-southeast1.firebasedatabase.app";
+const ADMIN_PHONE = "601176073820";
+const ADMIN_PIN = "3820";
+
+let pickLat = 5.9488, pickLng = 116.0485;
+let dropLat = 5.9780, dropLng = 116.0730;
+let pinMode = "pick";
+let distanceKm = 4.2;
+let totalFare = 6.30;
+let isScheduleBlocked = false;
+let allBookingsCache = {};
+
+let map, pickMarker, dropMarker, routeLine;
+let trackMap, carMarker, trackPickMarker, trackDropMarker;
+let trackingInterval = null;
+let gpsWatchId = null;
+
+window.onload = function() {
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("tripDate").value = today;
+
+  initBookingMap();
+  fetchBookingsFromDB().then(() => {
+    recalculate();
+    checkScheduleConflict();
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("admin") === "1") {
+    promptAdminLogin();
+  } else if (params.get("driver")) {
+    openDriverMode(params.get("driver"));
+  } else if (params.get("id")) {
+    openTrackingScreen(params.get("id"));
+  }
+
+  let tapCount = 0;
+  document.getElementById("brandTap").addEventListener("click", () => {
+    tapCount++;
+    if (tapCount >= 5) {
+      tapCount = 0;
+      promptAdminLogin();
+    }
+    setTimeout(() => { tapCount = 0; }, 2000);
+  });
+};
+
+function initBookingMap() {
+  map = L.map("map").setView([pickLat, pickLng], 13);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap"
+  }).addTo(map);
+
+  const blueIcon = L.divIcon({ html: '<div style="font-size:24px;">🔵</div>', className: '', iconSize: [24, 24], iconAnchor: [12, 12] });
+  const redIcon = L.divIcon({ html: '<div style="font-size:24px;">🔴</div>', className: '', iconSize: [24, 24], iconAnchor: [12, 12] });
+
+  pickMarker = L.marker([pickLat, pickLng], { draggable: true, icon: blueIcon }).addTo(map);
+  dropMarker = L.marker([dropLat, dropLng], { draggable: true, icon: redIcon }).addTo(map);
+
+  pickMarker.on("dragend", () => {
+    const pos = pickMarker.getLatLng();
+    pickLat = pos.lat; pickLng = pos.lng;
+    updateRouteAndDistance();
+  });
+
+  dropMarker.on("dragend", () => {
+    const pos = dropMarker.getLatLng();
+    dropLat = pos.lat; dropLng = pos.lng;
+    updateRouteAndDistance();
+  });
+
+  map.on("click", (e) => {
+    if (pinMode === "pick") {
+      pickLat = e.latlng.lat; pickLng = e.latlng.lng;
+      pickMarker.setLatLng([pickLat, pickLng]);
+    } else {
+      dropLat = e.latlng.lat; dropLng = e.latlng.lng;
+      dropMarker.setLatLng([dropLat, dropLng]);
+    }
+    updateRouteAndDistance();
+  });
+
+  updateRouteAndDistance();
+}
+
+function setPinMode(mode) {
+  pinMode = mode;
+  document.getElementById("btnSetPick").classList.toggle("active-pick", mode === "pick");
+  document.getElementById("btnSetDrop").classList.toggle("active-drop", mode === "drop");
+  document.getElementById("activePinLabel").innerText = mode === "pick" ? "Mod: Pin Pick-Up (Biru)" : "Mod: Pin Drop-Off (Merah)";
+}
+
+function useMyGPS() {
+  if (!navigator.geolocation) {
+    alert("Peranti tidak menyokong GPS.");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition((pos) => {
+    pickLat = pos.coords.latitude;
+    pickLng = pos.coords.longitude;
+    pickMarker.setLatLng([pickLat, pickLng]);
+    map.setView([pickLat, pickLng], 15);
+    updateRouteAndDistance();
+  }, () => {
+    alert("Sila benarkan akses lokasi (GPS) pada pelayar anda.");
+  });
+}
+
+async function updateRouteAndDistance() {
+  document.getElementById("txtPickCoord").innerText = `${pickLat.toFixed(5)}, ${pickLng.toFixed(5)}`;
+  document.getElementById("txtDropCoord").innerText = `${dropLat.toFixed(5)}, ${dropLng.toFixed(5)}`;
+
+  if (routeLine) map.removeLayer(routeLine);
+
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${pickLng},${pickLat};${dropLng},${dropLat}?overview=full&geometries=geojson`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.routes && data.routes.length > 0) {
+      const meters = data.routes[0].distance;
+      distanceKm = Math.max(1.0, parseFloat((meters / 1000).toFixed(1)));
+      const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+      routeLine = L.polyline(coords, { color: "#0052cc", weight: 5 }).addTo(map);
+    } else {
+      throw new Error("Fallback");
+    }
+  } catch (e) {
+    const straightKm = calcHaversine(pickLat, pickLng, dropLat, dropLng) * 1.25;
+    distanceKm = Math.max(1.0, parseFloat(straightKm.toFixed(1)));
+    routeLine = L.polyline([[pickLat, pickLng], [dropLat, dropLng]], { color: "#0052cc", weight: 4, dashArray: "6,6" }).addTo(map);
+  }
+
+  document.getElementById("txtDistance").innerText = `${distanceKm.toFixed(1)} km`;
+  recalculate();
+}
+
+function calcHaversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function toggleReturnTime() {
+  const dir = document.getElementById("tripDirection").value;
+  document.getElementById("returnTimeWrap").classList.toggle("hidden", dir !== "2");
+}
+
+function recalculate() {
+  const pkg = document.getElementById("packageType").value;
+  const dir = document.getElementById("tripDirection").value;
+  const pax = Math.max(1, parseInt(document.getElementById("paxCount").value) || 1);
+
+  let daysMultiplier = 1;
+  if (pkg === "Mingguan") daysMultiplier = 5;
+  if (pkg === "Bulanan") daysMultiplier = 22;
+
+  let perDayPerPax = 0;
+
+  if (dir === "1") {
+    if (distanceKm <= 5) {
+      perDayPerPax = distanceKm * 1.50;
+    } else {
+      perDayPerPax = (5 * 1.50) + ((distanceKm - 5) * 1.10);
+    }
+  } else {
+    if (distanceKm <= 5) {
+      perDayPerPax = distanceKm * 2.80;
+    } else {
+      perDayPerPax = distanceKm * 2.40;
+    }
+  }
+
+  totalFare = perDayPerPax * pax * daysMultiplier;
+
+  const dirLabel = dir === "1" ? "1 Hala" : "2 Hala";
+  const dayLabel = daysMultiplier > 1 ? ` • ${daysMultiplier} Hari` : "";
+  document.getElementById("fareBreakdown").innerText = `${pkg} (${dirLabel}) • ${distanceKm.toFixed(1)} km • ${pax} Org${dayLabel}`;
+  document.getElementById("totalFareText").innerText = `RM ${totalFare.toFixed(2)}`;
+}
+
+function timeToMinutes(tStr) {
+  if (!tStr) return -1;
+  const [h, m] = tStr.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function isSchoolLocked(dateStr, timeStr) {
+  if (!dateStr || !timeStr) return false;
+  const d = new Date(dateStr + "T00:00:00");
+  const day = d.getDay();
+  const mins = timeToMinutes(timeStr);
+
+  if (day >= 1 && day <= 5) {
+    if (mins >= 360 && mins <= 450) return "Jadual Charter Sekolah Pagi (Isnin–Jumaat, 6:00 PG – 7:30 PG)";
+    if (mins >= 690 && mins <= 780) return "Jadual Charter Sekolah Tengahari (Isnin–Jumaat, 11:30 PG – 1:00 PTG)";
+  }
+  if (day === 3) {
+    if (mins >= 900 && mins <= 930) return "Jadual Charter Sekolah Petang (Setiap Rabu, 3:00 PTG – 3:30 PTG)";
+  }
+  return false;
+}
+
+async function fetchBookingsFromDB() {
+  try {
+    const res = await fetch(`${DB_URL}/bookings.json`);
+    const data = await res.json();
+    allBookingsCache = data || {};
+  } catch (e) {
+    allBookingsCache = {};
+  }
+}
+
+function getPackageDates(startDateStr, pkg) {
+  const dates = [];
+  let count = 1;
+  if (pkg === "Mingguan") count = 5;
+  if (pkg === "Bulanan") count = 22;
+
+  let cur = new Date(startDateStr + "T00:00:00");
+  while (dates.length < count) {
+    const day = cur.getDay();
+    if (pkg === "Semasa" || pkg === "Harian" || (day >= 1 && day <= 5)) {
+      dates.push(cur.toISOString().split("T")[0]);
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+  return dates;
+}
+
+async function checkScheduleConflict() {
+  await fetchBookingsFromDB();
+  const dateStr = document.getElementById("tripDate").value;
+  const timeGo = document.getElementById("tripTime").value;
+  const dir = document.getElementById("tripDirection").value;
+  const timeRet = dir === "2" ? document.getElementById("returnTime").value : "";
+  const pkg = document.getElementById("packageType").value;
+
+  const alertBox = document.getElementById("scheduleAlert");
+  const btn = document.getElementById("btnSubmitBooking");
+
+  const reqDates = getPackageDates(dateStr, pkg);
+
+  for (const d of reqDates) {
+    const lockGo = isSchoolLocked(d, timeGo);
+    if (lockGo) {
+      alertBox.className = "alert-box alert-danger";
+      alertBox.innerHTML = `⛔ <strong>Masa Tidak Tersedia:</strong> Bertindih dengan ${lockGo}. Sila pilih masa lain.`;
+      btn.disabled = true;
+      isScheduleBlocked = true;
+      return;
+    }
+    if (dir === "2" && timeRet) {
+      const lockRet = isSchoolLocked(d, timeRet);
+      if (lockRet) {
+        alertBox.className = "alert-box alert-danger";
+        alertBox.innerHTML = `⛔ <strong>Masa Balik Tidak Tersedia:</strong> Bertindih dengan ${lockRet}. Sila pilih masa balik lain.`;
+        btn.disabled = true;
+        isScheduleBlocked = true;
+        return;
+      }
+    }
+  }
+
+  const BUFFER_MINS = 45;
+  const reqTimes = [timeToMinutes(timeGo)];
+  if (dir === "2" && timeRet) reqTimes.push(timeToMinutes(timeRet));
+
+  for (const id in allBookingsCache) {
+    const b = allBookingsCache[id];
+    if (!b || (b.status !== "PENDING" && b.status !== "APPROVED")) continue;
+
+    const bDates = b.activeDates || [b.date];
+    const bTimes = [timeToMinutes(b.time)];
+    if (b.direction === "2" && b.returnTime) bTimes.push(timeToMinutes(b.returnTime));
+
+    for (const rd of reqDates) {
+      if (bDates.includes(rd)) {
+        for (const rt of reqTimes) {
+          for (const bt of bTimes) {
+            if (Math.abs(rt - bt) < BUFFER_MINS) {
+              alertBox.className = "alert-box alert-danger";
+              alertBox.innerHTML = `⛔ <strong>Slot Masa Tidak Tersedia:</strong> Kenderaan sudah ditempah pada tarikh <strong>${rd}</strong> sekitar jam tersebut. Sila pilih tarikh atau masa lain.`;
+              btn.disabled = true;
+              isScheduleBlocked = true;
+              return;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  alertBox.className = "alert-box";
+  alertBox.innerHTML = "";
+  btn.disabled = false;
+  isScheduleBlocked = false;
+}
+
+async function submitBooking() {
+  await checkScheduleConflict();
+  if (isScheduleBlocked) return;
+
+  const name = document.getElementById("custName").value.trim();
+  const phone = document.getElementById("custPhone").value.trim();
+  const note = document.getElementById("custNote").value.trim();
+  const pkg = document.getElementById("packageType").value;
+  const dir = document.getElementById("tripDirection").value;
+  const pax = document.getElementById("paxCount").value;
+  const dateStr = document.getElementById("tripDate").value;
+  const timeGo = document.getElementById("tripTime").value;
+  const timeRet = dir === "2" ? document.getElementById("returnTime").value : "-";
+
+  if (!name || !phone || !dateStr || !timeGo) {
+    alert("Sila lengkapkan Nama, No. WhatsApp, Tarikh dan Masa.");
+    return;
+  }
+
+  const bookingId = "PT" + Math.floor(1000 + Math.random() * 9000);
+  const activeDates = getPackageDates(dateStr, pkg);
+
+  const payload = {
+    id: bookingId,
+    name,
+    phone,
+    note,
+    packageType: pkg,
+    direction: dir,
+    pax,
+    date: dateStr,
+    time: timeGo,
+    returnTime: timeRet,
+    activeDates,
+    pickLat,
+    pickLng,
+    dropLat,
+    dropLng,
+    distanceKm: distanceKm.toFixed(1),
+    fare: totalFare.toFixed(2),
+    status: "PENDING",
+    driverLat: pickLat,
+    driverLng: pickLng,
+    createdAt: new Date().toISOString()
+  };
+
+  try {
+    await fetch(`${DB_URL}/bookings/${bookingId}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
     });
+  } catch (e) {
+    alert("Ralat sambungan pangkalan data. Sila cuba semula.");
+    return;
+  }
 
-    // Helper Simpan/Baca Data (Guna Firebase jika diisi, jika tidak guna LocalStorage)
-    async function dbSet(path, data) {
-      if (FIREBASE_URL) {
-        const cleanUrl = FIREBASE_URL.replace(/\/$/, "");
-        await fetch(`${cleanUrl}/${path}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
-        });
-      }
-      // Simpan juga salinan tempatan untuk paparan pantas
-      let localDb = JSON.parse(localStorage.getItem("pakmin_live_db") || "{}");
-      const parts = path.split("/");
-      if (parts.length === 2) {
-        if (!localDb[parts[0]]) localDb[parts[0]] = {};
-        localDb[parts[0]][parts[1]] = data;
-      } else if (parts.length === 3) {
-        if (!localDb[parts[0]]) localDb[parts[0]] = {};
-        if (!localDb[parts[0]][parts[1]]) localDb[parts[0]][parts[1]] = {};
-        localDb[parts[0]][parts[1]][parts[2]] = data;
-      }
-      localStorage.setItem("pakmin_live_db", JSON.stringify(localDb));
-    }
+  const baseUrl = window.location.href.split("?")[0];
+  const adminLink = `${baseUrl}?admin=1`;
+  const mapsPick = `https://www.google.com/maps/search/?api=1&query=${pickLat},${pickLng}`;
+  const mapsDrop = `https://www.google.com/maps/search/?api=1&query=${dropLat},${dropLng}`;
 
-    async function dbGet(path) {
-      if (FIREBASE_URL) {
-        try {
-          const cleanUrl = FIREBASE_URL.replace(/\/$/, "");
-          const res = await fetch(`${cleanUrl}/${path}.json`);
-          return await res.json();
-        } catch (e) {
-          console.error(e);
-        }
-      }
-      let localDb = JSON.parse(localStorage.getItem("pakmin_live_db") || "{}");
-      const parts = path.split("/");
-      if (parts.length === 1) return localDb[parts[0]] || null;
-      if (parts.length === 2) return (localDb[parts[0]] && localDb[parts[0]][parts[1]]) || null;
-      return null;
-    }
+  const dirText = dir === "1" ? "1 Hala" : `2 Hala (Balik: ${timeRet})`;
+  const waMsg = `*PERMOHONAN TEMPAHAN BAHARU — PAKMIN TRANSPORTER*
+` +
+    `ID: *#${bookingId}* (TUNAI SAHAJA)
+` +
+    `Nama/Syarikat: ${name}
+` +
+    `No. Tel: ${phone}
+` +
+    `Pakej: ${pkg} (${dirText}) • ${pax} Org
+` +
+    `Tarikh & Masa: ${dateStr} @ ${timeGo}
+` +
+    `Jarak & Anggaran Tambang: ${distanceKm.toFixed(1)} km (RM ${totalFare.toFixed(2)})
+` +
+    `Catatan: ${note || "-"}
 
-    // =========================================================================
-    // FUNGSI PELANGGAN
-    // =========================================================================
-    function selectService(el, name) {
-      document.querySelectorAll(".srv-option").forEach(o => o.classList.remove("selected"));
-      el.classList.add("selected");
-      selectedService = name;
-    }
+` +
+    `🔵 Pick-Up: ${mapsPick}
+` +
+    `🔴 Drop-Off: ${mapsDrop}
 
-    function captureGPS() {
-      const msg = document.getElementById("gpsMsg");
-      msg.textContent = "Mencari GPS...";
-      if (!navigator.geolocation) {
-        msg.textContent = "GPS tidak disokong.";
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          userLat = pos.coords.latitude;
-          userLng = pos.coords.longitude;
-          hasCustomGPS = true;
-          document.getElementById("pickupSelect").value = "Lokasi GPS Semasa Penumpang";
-          msg.textContent = `✓ Pin GPS Dikunci (${userLat.toFixed(4)}, ${userLng.toFixed(4)})`;
-        },
-        () => { msg.textContent = "Sila benarkan akses lokasi di telefon."; },
-        { enableHighAccuracy: true }
-      );
-    }
+` +
+    `🛡️ *Panel Pengurusan (Approve/Tolak):*
+${adminLink}`;
 
-    function updateFareCalc() {
-      const p = document.getElementById("pickupSelect").value;
-      const d = document.getElementById("dropSelect").value;
-      let fare = 15;
-      if (p.includes("Tanjung Aru") && d.includes("KKIA")) fare = 10;
-      else if (p.includes("Tanjung Aru") && d.includes("Pusat Bandar")) fare = 12;
-      else if (p.includes("Tanjung Aru") && d.includes("Putatan")) fare = 15;
-      else if (p.includes("Bandar") && d.includes("Putatan")) fare = 20;
-      else if (p.includes("Likas") && d.includes("Putatan")) fare = 25;
-      document.getElementById("farePreview").textContent = "RM " + fare.toFixed(2);
-      return fare;
-    }
+  openTrackingScreen(bookingId);
+  window.open(`https://wa.me/${ADMIN_PHONE}?text=${encodeURIComponent(waMsg)}`, "_blank");
+}
 
-    async function createLiveBooking() {
-      const name = document.getElementById("custName").value.trim();
-      if (!name) {
-        alert("Sila masukkan Nama Penumpang / Syarikat.");
-        return;
+function openTrackingScreen(bookingId) {
+  document.getElementById("customerView").classList.add("hidden");
+  document.getElementById("stickyBar").classList.add("hidden");
+  document.getElementById("trackingView").classList.remove("hidden");
+
+  if (!trackMap) {
+    trackMap = L.map("trackMap").setView([pickLat, pickLng], 14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(trackMap);
+  }
+
+  const pollStatus = async () => {
+    try {
+      const res = await fetch(`${DB_URL}/bookings/${bookingId}.json`);
+      const b = await res.json();
+      if (!b) return;
+
+      document.getElementById("trId").innerText = `#${b.id}`;
+      document.getElementById("trName").innerText = b.name;
+      document.getElementById("trPkg").innerText = `${b.packageType} (${b.direction === "1" ? "1 Hala" : "2 Hala"})`;
+      document.getElementById("trDateTime").innerText = `${b.date} @ ${b.time}`;
+      document.getElementById("trFare").innerText = `${b.distanceKm} km • RM ${b.fare} (TUNAI)`;
+
+      const pill = document.getElementById("trackStatusPill");
+      const reasonRow = document.getElementById("trReasonRow");
+
+      if (b.status === "PENDING") {
+        pill.className = "status-pill st-pending";
+        pill.innerText = "⏳ MENUNGGU KELULUSAN PENGURUSAN";
+        reasonRow.style.display = "none";
+      } else if (b.status === "APPROVED") {
+        pill.className = "status-pill st-approved";
+        pill.innerText = "✅ TEMPAHAN DILULUSKAN — KENDERAAN DALAM PERJALANAN";
+        reasonRow.style.display = "none";
+      } else if (b.status === "REJECTED") {
+        pill.className = "status-pill st-rejected";
+        pill.innerText = "❌ PERMOHONAN TIDAK DAPAT DIPENUHI / DITOLAK";
+        reasonRow.style.display = "flex";
+        document.getElementById("trReason").innerText = b.rejectReason || "Jadual penuh";
+      } else if (b.status === "COMPLETED") {
+        pill.className = "status-pill st-completed";
+        pill.innerText = "🏁 PERJALANAN SELESAI — TERIMA KASIH";
       }
 
-      const pSel = document.getElementById("pickupSelect");
-      const dSel = document.getElementById("dropSelect");
-      const pOpt = pSel.options[pSel.selectedIndex];
-      const dOpt = dSel.options[dSel.selectedIndex];
-
-      const pLat = (pSel.value === "Lokasi GPS Semasa Penumpang" && hasCustomGPS) ? userLat : parseFloat(pOpt.dataset.lat);
-      const pLng = (pSel.value === "Lokasi GPS Semasa Penumpang" && hasCustomGPS) ? userLng : parseFloat(pOpt.dataset.lng);
-      const dLat = parseFloat(dOpt.dataset.lat);
-      const dLng = parseFloat(dOpt.dataset.lng);
-
-      const bookingId = "PT" + Math.floor(1000 + Math.random() * 9000);
-      const fare = updateFareCalc();
-
-      const bookingData = {
-        id: bookingId,
-        name: name,
-        service: selectedService,
-        date: document.getElementById("tripDate").value,
-        time: document.getElementById("tripTime").value,
-        pickup: pSel.value + (document.getElementById("pickupDetail").value ? ` (${document.getElementById("pickupDetail").value})` : ""),
-        drop: dSel.value + (document.getElementById("dropDetail").value ? ` (${document.getElementById("dropDetail").value})` : ""),
-        pLat: pLat,
-        pLng: pLng,
-        dLat: dLat,
-        dLng: dLng,
-        fare: fare,
-        notes: document.getElementById("custNotes").value || "-",
-        status: "PENDING", // PENDING -> APPROVED -> COMPLETED
-        driverLat: 5.9485, // Bermula dari Kaunter Tanjung Aru
-        driverLng: 116.0488,
-        updatedAt: Date.now()
-      };
-
-      await dbSet(`bookings/${bookingId}`, bookingData);
-      currentBookingId = bookingId;
-
-      // Kemas kini URL tanpa reload supaya pelanggan boleh bookmark / kongsi
-      const newUrl = `${window.location.pathname}?id=${bookingId}`;
-      window.history.pushState({}, "", newUrl);
-
-      openTrackingScreen(bookingData);
-      sendWhatsAppWithTrackingLink(bookingData);
-    }
-
-    function openTrackingScreen(data) {
-      document.getElementById("bookingFormCard").classList.add("hidden");
-      document.getElementById("trackingCard").classList.remove("hidden");
-      document.getElementById("trackRef").textContent = "#" + data.id;
-      document.getElementById("liveFareText").textContent = "RM " + Number(data.fare).toFixed(2);
-
-      // Mulakan Peta Leaflet
-      setTimeout(() => {
-        if (!map) {
-          map = L.map("liveMap").setView([data.pLat, data.pLng], 14);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; OpenStreetMap"
-          }).addTo(map);
-        } else {
-          map.setView([data.pLat, data.pLng], 14);
-        }
-
-        if (pickupMarker) map.removeLayer(pickupMarker);
-        if (dropMarker) map.removeLayer(dropMarker);
-
-        pickupMarker = L.marker([data.pLat, data.pLng]).addTo(map).bindPopup("📍 Lokasi Ambil: " + data.pickup).openPopup();
-        dropMarker = L.marker([data.dLat, data.dLng]).addTo(map).bindPopup("🏁 Destinasi: " + data.drop);
-
-        refreshTrackingState();
-        if (pollTimer) clearInterval(pollTimer);
-        pollTimer = setInterval(refreshTrackingState, 3000); // Semak setiap 3 saat
-      }, 150);
-    }
-
-    async function refreshTrackingState() {
-      if (!currentBookingId) return;
-      const data = await dbGet(`bookings/${currentBookingId}`);
-      if (!data) return;
-
-      const banner = document.getElementById("trackStatusBanner");
-      const statusText = document.getElementById("driverStatusText");
-
-      if (data.status === "PENDING") {
-        banner.className = "status-box st-pending";
-        banner.innerHTML = `<strong>⏳ MENUNGGU KELULUSAN PENGURUSAN</strong>
-          Permohonan anda sedang disemak. Sebaik sahaja pengurusan menekan <em>Approve</em>, ikon kenderaan akan muncul bergerak di peta ini.`;
-        statusText.textContent = "Status: Menunggu kelulusan jadual...";
-      } else if (data.status === "APPROVED") {
-        banner.className = "status-box st-approved";
-        banner.innerHTML = `<strong>✅ TEMPAHAN DILULUSKAN (APPROVED) — KENDERAAN DALAM PERJALANAN</strong>
-          Pemandu PAKMIN TRANSPORTER sedang menuju ke lokasi ambil anda. Pantau ikon 🚘 di bawah secara langsung.`;
-        statusText.textContent = "🚘 Pemandu sedang bergerak (Live GPS Aktif)";
-
-        // Kemas kini posisi ikon kereta secara langsung
-        if (!carMarker) {
-          carMarker = L.marker([data.driverLat, data.driverLng], { icon: carDivIcon }).addTo(map).bindPopup("🚘 Pemandu PAKMIN TRANSPORTER");
-        } else {
-          carMarker.setLatLng([data.driverLat, data.driverLng]);
-        }
-        map.panTo([data.driverLat, data.driverLng]);
-      } else if (data.status === "COMPLETED") {
-        banner.className = "status-box st-approved";
-        banner.innerHTML = `<strong>🏁 PERJALANAN SELESAI</strong>Terima kasih kerana menggunakan perkhidmatan PAKMIN TRANSPORTER.`;
-        statusText.textContent = "Status: Perjalanan Selesai";
-        if (pollTimer) clearInterval(pollTimer);
+      if (!trackPickMarker) {
+        const blueIcon = L.divIcon({ html: '<div style="font-size:22px;">🔵</div>', className: '' });
+        const redIcon = L.divIcon({ html: '<div style="font-size:22px;">🔴</div>', className: '' });
+        const carIcon = L.divIcon({ html: '<div style="font-size:28px;">🚘</div>', className: '' });
+        trackPickMarker = L.marker([b.pickLat, b.pickLng], { icon: blueIcon }).addTo(trackMap);
+        trackDropMarker = L.marker([b.dropLat, b.dropLng], { icon: redIcon }).addTo(trackMap);
+        carMarker = L.marker([b.driverLat || b.pickLat, b.driverLng || b.pickLng], { icon: carIcon }).addTo(trackMap);
+        trackMap.fitBounds([[b.pickLat, b.pickLng], [b.dropLat, b.dropLng]], { padding: [30, 30] });
+      } else if (b.driverLat && b.driverLng) {
+        carMarker.setLatLng([b.driverLat, b.driverLng]);
       }
+    } catch (e) {}
+  };
+
+  pollStatus();
+  if (trackingInterval) clearInterval(trackingInterval);
+  trackingInterval = setInterval(pollStatus, 3000);
+}
+
+function backToBooking() {
+  if (trackingInterval) clearInterval(trackingInterval);
+  document.getElementById("trackingView").classList.add("hidden");
+  document.getElementById("customerView").classList.remove("hidden");
+  document.getElementById("stickyBar").classList.remove("hidden");
+  setTimeout(() => map.invalidateSize(), 200);
+}
+
+function promptAdminLogin() {
+  const pin = prompt("Masukkan Kod Akses Pengurusan:");
+  if (pin === ADMIN_PIN) {
+    document.getElementById("customerView").classList.add("hidden");
+    document.getElementById("stickyBar").classList.add("hidden");
+    document.getElementById("trackingView").classList.add("hidden");
+    document.getElementById("adminView").classList.remove("hidden");
+    loadAdminBookings();
+  } else if (pin !== null) {
+    alert("Kod akses tidak sah.");
+  }
+}
+
+function exitAdmin() {
+  document.getElementById("adminView").classList.add("hidden");
+  document.getElementById("customerView").classList.remove("hidden");
+  document.getElementById("stickyBar").classList.remove("hidden");
+}
+
+function switchAdminTab(tab) {
+  document.getElementById("tabBtnOrders").classList.toggle("active", tab === "orders");
+  document.getElementById("tabBtnRevenue").classList.toggle("active", tab === "revenue");
+  document.getElementById("adminTabOrders").classList.toggle("hidden", tab !== "orders");
+  document.getElementById("adminTabRevenue").classList.toggle("hidden", tab !== "revenue");
+  if (tab === "revenue") renderRevenueDashboard();
+}
+
+async function loadAdminBookings() {
+  await fetchBookingsFromDB();
+  const listEl = document.getElementById("adminBookingList");
+  const items = Object.values(allBookingsCache).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+
+  if (items.length === 0) {
+    listEl.innerHTML = "<p style='font-size:0.82rem; color:#64748b;'>Tiada rekod tempahan buat masa ini.</p>";
+  } else {
+    listEl.innerHTML = items.map(b => {
+      const dirTxt = b.direction === "1" ? "1 Hala" : `2 Hala (Balik ${b.returnTime})`;
+      return `
+        <div class="booking-item">
+          <h4>#${b.id} — ${b.name} (${b.phone})</h4>
+          <p><strong>Status:</strong> ${b.status} • <strong>Tambang Tunai:</strong> RM ${b.fare} (${b.distanceKm} km)</p>
+          <p><strong>Pakej:</strong> ${b.packageType} • ${dirTxt} • ${b.pax} Org</p>
+          <p><strong>Tarikh & Masa:</strong> ${b.date} @ ${b.time}</p>
+          <p><strong>Catatan:</strong> ${b.note || "-"}</p>
+          ${b.status === "PENDING" ? `
+            <button class="btn-sm btn-approve" onclick="approveBooking('${b.id}')">✅ Approve & Maklum Penumpang</button>
+            <button class="btn-sm btn-reject" onclick="rejectBooking('${b.id}')">❌ Tolak Permohonan</button>
+          ` : ""}
+          ${b.status === "APPROVED" ? `
+            <button class="btn-sm btn-driver" onclick="shareToDriver('${b.id}')">📲 Hantar Tugasan & Google Maps ke Pemandu</button>
+            <button class="btn-sm btn-done" onclick="completeBooking('${b.id}')">🏁 Tandakan Selesai (Rekod Tunai Masuk)</button>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+  renderRevenueDashboard();
+}
+
+function renderRevenueDashboard() {
+  const items = Object.values(allBookingsCache).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  const todayStr = new Date().toISOString().split("T")[0];
+  const monthPrefix = todayStr.slice(0, 7);
+
+  let totalCompleted = 0;
+  let totalApproved = 0;
+  let todaySum = 0;
+  let monthSum = 0;
+  let countCompleted = 0;
+  let countApproved = 0;
+  let totalKm = 0;
+
+  items.forEach(b => {
+    if (!b) return;
+    const fareVal = parseFloat(b.fare) || 0;
+    const kmVal = parseFloat(b.distanceKm) || 0;
+
+    if (b.status === "COMPLETED") {
+      totalCompleted += fareVal;
+      countCompleted++;
+      totalKm += kmVal;
+      if (b.date === todayStr) todaySum += fareVal;
+      if ((b.date || "").startsWith(monthPrefix)) monthSum += fareVal;
+    } else if (b.status === "APPROVED") {
+      totalApproved += fareVal;
+      countApproved++;
     }
+  });
 
-    async function sendWhatsAppWithTrackingLink(passedData) {
-      const data = passedData || (await dbGet(`bookings/${currentBookingId}`));
-      if (!data) return;
+  document.getElementById("revTotalCompleted").innerText = `RM ${totalCompleted.toFixed(2)}`;
+  document.getElementById("revTotalPending").innerText = `RM ${totalApproved.toFixed(2)}`;
+  document.getElementById("revToday").innerText = `RM ${todaySum.toFixed(2)}`;
+  document.getElementById("revMonth").innerText = `RM ${monthSum.toFixed(2)}`;
+  document.getElementById("revCountCompleted").innerText = `${countCompleted} trip`;
+  document.getElementById("revCountApproved").innerText = `${countApproved} trip`;
+  document.getElementById("revTotalKm").innerText = `${totalKm.toFixed(1)} km`;
 
-      const trackLink = `${window.location.origin}${window.location.pathname}?id=${data.id}`;
-      const pickupGmap = `https://www.google.com/maps?q=${data.pLat},${data.pLng}`;
-      const dropGmap = `https://www.google.com/maps?q=${data.dLat},${data.dLng}`;
-
-      const msg = `*PERMOHONAN TEMPAHAN #${data.id} — PAKMIN TRANSPORTER*
-*(Status: MENUNGGU APPROVAL PENGURUSAN)*
-================================
-*Penumpang / Syarikat:* ${data.name}
-*Jenis Angkutan:* ${data.service}
-*Tarikh & Masa:* ${data.date} | ${data.time}
-
-*Lokasi Ambil (KK):* ${data.pickup}
-📍 Peta Ambil: ${pickupGmap}
-
-*Destinasi Drop-off:* ${data.drop}
-📍 Peta Drop-off: ${dropGmap}
-
-*Anggaran Tambang:* RM ${Number(data.fare).toFixed(2)}
-*Catatan:* ${data.notes}
-
-*PAUTAN LIVE TRACKING PELANGGAN:*
-${trackLink}
-================================
-_Pengurusan: Sila buka aplikasi dalam Mod Admin untuk Approve & aktifkan Live GPS kenderaan._`;
-
-      window.open("https://wa.me/601176073820?text=" + encodeURIComponent(msg), "_blank");
-    }
-
-    function resetCustomerView() {
-      if (pollTimer) clearInterval(pollTimer);
-      currentBookingId = null;
-      window.history.pushState({}, "", window.location.pathname);
-      document.getElementById("trackingCard").classList.add("hidden");
-      document.getElementById("bookingFormCard").classList.remove("hidden");
-    }
-
-    // =========================================================================
-    // FUNGSI ADMIN / PEMANDU (APPROVE & HANTAR LIVE GPS)
-    // =========================================================================
-    function toggleAdminLogin() {
-      const adminSec = document.getElementById("adminSection");
-      const custSec = document.getElementById("customerSection");
-      const btn = document.getElementById("modeBtn");
-
-      if (adminSec.classList.contains("hidden")) {
-        const pin = prompt("Masukkan Kata Laluan Pengurusan / Pemandu (Laluan: 3820):");
-        if (pin !== ADMIN_PIN) {
-          alert("Kata laluan salah.");
-          return;
-        }
-        custSec.classList.add("hidden");
-        adminSec.classList.remove("hidden");
-        btn.textContent = "Kembali ke Mod Pelanggan";
-        loadAdminBookings();
-      } else {
-        adminSec.classList.add("hidden");
-        custSec.classList.remove("hidden");
-        btn.textContent = "Mod Pemandu / Admin";
-      }
-    }
-
-    async function loadAdminBookings() {
-      const listEl = document.getElementById("adminBookingList");
-      listEl.innerHTML = "<p style='font-size:0.84rem; color:#64748b;'>Memuatkan senarai tempahan...</p>";
-
-      const bookings = await dbGet("bookings");
-      if (!bookings) {
-        listEl.innerHTML = "<p style='font-size:0.84rem; color:#64748b;'>Tiada permohonan tempahan buat masa ini.</p>";
-        return;
-      }
-
-      const arr = Object.values(bookings).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      listEl.innerHTML = "";
-
-      arr.forEach(b => {
-        const badgeClass = b.status === "APPROVED" ? "bg-appr" : (b.status === "COMPLETED" ? "bg-done" : "bg-pend");
-        const div = document.createElement("div");
-        div.className = "booking-item";
-        div.innerHTML = `
-          <header>
-            <strong>#${b.id} — ${b.name}</strong>
-            <span class="badge ${badgeClass}">${b.status}</span>
-          </header>
-          <div style="font-size:0.82rem; color:#334155; line-height:1.45; margin-bottom:8px;">
-            <div><strong>Perkhidmatan:</strong> ${b.service} (${b.date} ${b.time})</div>
-            <div><strong>Ambil:</strong> ${b.pickup}</div>
-            <div><strong>Drop-off:</strong> ${b.drop}</div>
-            <div><strong>Anggaran Tambang:</strong> RM ${Number(b.fare).toFixed(2)}</div>
+  const revItems = items.filter(b => b && (b.status === "COMPLETED" || b.status === "APPROVED"));
+  const histEl = document.getElementById("revenueHistoryList");
+  if (revItems.length === 0) {
+    histEl.innerHTML = "<p style='font-size:0.8rem; color:#64748b;'>Belum ada transaksi selesai atau diluluskan.</p>";
+  } else {
+    histEl.innerHTML = revItems.map(b => {
+      const badge = b.status === "COMPLETED"
+        ? `<span style="color:#15803d; font-weight:700;">[SELESAI • TUNAI DITERIMA]</span>`
+        : `<span style="color:#b45309; font-weight:700;">[APPROVED • MENUNGGU SELESAI]</span>`;
+      return `
+        <div class="booking-item" style="padding:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>#${b.id} • ${b.name}</strong>
+            <strong style="color:#0a2540;">RM ${b.fare}</strong>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${b.status !== "COMPLETED" ? `<button class="btn btn-approve" style="flex:1;" onclick="approveAndStartGPS('${b.id}')">✅ Approve &amp; Mula Live GPS</button>` : ""}
-            <a href="https://www.google.com/maps/dir/?api=1&origin=${b.pLat},${b.pLng}&destination=${b.dLat},${b.dLng}" target="_blank" class="btn btn-outline" style="flex:1; text-align:center; text-decoration:none;">🗺️ Buka Navigasi Google Maps</a>
-          </div>
-        `;
-        listEl.appendChild(div);
-      });
-    }
+          <p style="margin-top:3px;">${badge}</p>
+          <p>${b.date} @ ${b.time} • ${b.packageType} (${b.direction === "1" ? "1 Hala" : "2 Hala"}) • ${b.distanceKm} km</p>
+        </div>
+      `;
+    }).join("");
+  }
+}
 
-    async function approveAndStartGPS(bookingId) {
-      const booking = await dbGet(`bookings/${bookingId}`);
-      if (!booking) return;
+function exportRevenueToExcel() {
+  const items = Object.values(allBookingsCache).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  if (items.length === 0) {
+    alert("Tiada data untuk dieksport.");
+    return;
+  }
 
-      booking.status = "APPROVED";
-      booking.updatedAt = Date.now();
-      await dbSet(`bookings/${bookingId}`, booking);
+  const rows = items.map(b => ({
+    "No. Rujukan": b.id,
+    "Tarikh Trip": b.date,
+    "Masa Pergi": b.time,
+    "Masa Balik": b.returnTime || "-",
+    "Nama Penumpang / Syarikat": b.name,
+    "No. Telefon": b.phone,
+    "Pakej": b.packageType,
+    "Arah": b.direction === "1" ? "1 Hala" : "2 Hala",
+    "Bil. Penumpang": Number(b.pax || 1),
+    "Jarak (KM)": Number(b.distanceKm || 0),
+    "Tambang Tunai (RM)": Number(b.fare || 0),
+    "Status": b.status,
+    "Catatan": b.note || "-"
+  }));
 
-      activeAdminTripId = bookingId;
-      document.getElementById("activeDriverControl").classList.remove("hidden");
-      document.getElementById("activeTripInfo").textContent = `Trip #${booking.id} (${booking.name}) — Menghantar koordinat GPS pemandu secara langsung...`;
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Rekod_Pakmin_Transporter");
+  const today = new Date().toISOString().split("T")[0];
+  XLSX.writeFile(wb, `Laporan_Pendapatan_Pakmin_Transporter_${today}.xlsx`);
+}
 
-      loadAdminBookings();
+async function approveBooking(id) {
+  const b = allBookingsCache[id];
+  if (!b) return;
 
-      // Mula hantar GPS sebenar telefon pemandu ke pangkalan data
-      if (navigator.geolocation) {
-        if (gpsWatchId) navigator.geolocation.clearWatch(gpsWatchId);
-        gpsWatchId = navigator.geolocation.watchPosition(
-          async (pos) => {
-            if (!activeAdminTripId) return;
-            await dbSet(`bookings/${activeAdminTripId}/driverLat`, pos.coords.latitude);
-            await dbSet(`bookings/${activeAdminTripId}/driverLng`, pos.coords.longitude);
-          },
-          (err) => console.warn("GPS Watch error:", err),
-          { enableHighAccuracy: true, maximumAge: 2000 }
-        );
-      }
+  await fetch(`${DB_URL}/bookings/${id}.json`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: "APPROVED" })
+  });
 
-      alert(`Tempahan #${bookingId} telah DILULUSKAN (APPROVED)! GPS pemandu kini aktif dipancarkan ke skrin pelanggan.`);
-    }
+  const baseUrl = window.location.href.split("?")[0];
+  const trackUrl = `${baseUrl}?id=${id}`;
+  let cleanPhone = b.phone.replace(/[^0-9]/g, "");
+  if (cleanPhone.startsWith("0")) cleanPhone = "6" + cleanPhone;
 
-    async function completeActiveTrip() {
-      if (!activeAdminTripId) return;
-      const booking = await dbGet(`bookings/${activeAdminTripId}`);
-      if (booking) {
-        booking.status = "COMPLETED";
-        await dbSet(`bookings/${activeAdminTripId}`, booking);
-      }
-      if (gpsWatchId) navigator.geolocation.clearWatch(gpsWatchId);
-      activeAdminTripId = null;
-      document.getElementById("activeDriverControl").classList.add("hidden");
-      loadAdminBookings();
-    }
+  const msg = `*TEMPAHAN DILULUSKAN (APPROVED) — PAKMIN TRANSPORTER*
 
-    function saveFirebaseConfig() {
-      const url = document.getElementById("firebaseUrlInput").value.trim();
-      FIREBASE_URL = url;
-      localStorage.setItem("pakmin_fb_url", url);
-      alert("Tetapan pangkalan data Firebase berjaya disimpan!");
-      loadAdminBookings();
-    }
+` +
+    `Salam *${b.name}*, tempahan anda telah diluluskan.
+` +
+    `• ID Tempahan: *#${id}*
+` +
+    `• Tarikh & Masa: ${b.date} @ ${b.time}
+` +
+    `• Jumlah Bayaran (TUNAI SAHAJA): *RM ${b.fare}*
 
-    // Auto-buka skrin tracking jika pelanggan klik pautan ?id=PTXXXX
-    (async function init() {
-      if (currentBookingId) {
-        const existing = await dbGet(`bookings/${currentBookingId}`);
-        if (existing) {
-          openTrackingScreen(existing);
-        }
-      }
-    })();
-  </script>
+` +
+    `Sila klik pautan di bawah untuk melihat pergerakan kenderaan secara langsung:
+${trackUrl}`;
+
+  window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+  loadAdminBookings();
+}
+
+function shareToDriver(id) {
+  const b = allBookingsCache[id];
+  if (!b) return;
+
+  const baseUrl = window.location.href.split("?")[0];
+  const driverAppLink = `${baseUrl}?driver=${id}`;
+  const navToPickup = `https://www.google.com/maps/dir/?api=1&destination=${b.pickLat},${b.pickLng}&travelmode=driving`;
+  const navPickupToDrop = `https://www.google.com/maps/dir/?api=1&origin=${b.pickLat},${b.pickLng}&destination=${b.dropLat},${b.dropLng}&travelmode=driving`;
+
+  const dirTxt = b.direction === "1" ? "1 Hala" : `2 Hala (Balik ${b.returnTime})`;
+  const msg = `*TUGASAN PEMANDU — PAKMIN TRANSPORTER*
+` +
+    `ID: *#${id}*
+` +
+    `Penumpang: *${b.name}* (${b.phone})
+` +
+    `Tarikh & Masa: ${b.date} @ ${b.time}
+` +
+    `Pakej: ${b.packageType} (${dirTxt}) • ${b.pax} Org
+` +
+    `Kutip Tunai: *RM ${b.fare}*
+` +
+    `Catatan: ${b.note || "-"}
+
+` +
+    `1️⃣ *Terus ke Lokasi PICK-UP (Google Maps):*
+${navToPickup}
+
+` +
+    `2️⃣ *Laluan PICK-UP ke DROP-OFF (Google Maps):*
+${navPickupToDrop}
+
+` +
+    `📡 *Panel Pemandu (Kongsi GPS Live):*
+${driverAppLink}`;
+
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+async function rejectBooking(id) {
+  const b = allBookingsCache[id];
+  if (!b) return;
+  const reason = prompt("Masukkan sebab penolakan (contoh: Jadual penuh):", "Jadual penuh pada waktu tersebut");
+  if (reason === null) return;
+
+  await fetch(`${DB_URL}/bookings/${id}.json`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: "REJECTED", rejectReason: reason })
+  });
+
+  let cleanPhone = b.phone.replace(/[^0-9]/g, "");
+  if (cleanPhone.startsWith("0")) cleanPhone = "6" + cleanPhone;
+
+  const msg = `*MAKLUMAN TEMPAHAN — PAKMIN TRANSPORTER*
+
+` +
+    `Salam *${b.name}*, mohon maaf permohonan tempahan *#${id}* tidak dapat dipenuhi buat masa ini.
+` +
+    `Sebab: *${reason}*
+
+` +
+    `Sila hubungi pengurusan di 6011-7607 3820 atau Kaunter @ Tanjung Aru untuk pilihan waktu lain.`;
+
+  window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+  loadAdminBookings();
+}
+
+async function completeBooking(id) {
+  await fetch(`${DB_URL}/bookings/${id}.json`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: "COMPLETED" })
+  });
+  loadAdminBookings();
+}
+
+async function openDriverMode(id) {
+  document.getElementById("customerView").classList.add("hidden");
+  document.getElementById("stickyBar").classList.add("hidden");
+  document.getElementById("driverView").classList.remove("hidden");
+
+  const res = await fetch(`${DB_URL}/bookings/${id}.json`);
+  const b = await res.json();
+  if (!b) {
+    document.getElementById("driverJobDetails").innerText = "Tugasan tidak dijumpai.";
+    return;
+  }
+
+  document.getElementById("driverJobDetails").innerHTML = `
+    <div class="route-row"><span>ID Tugasan:</span><strong>#${b.id}</strong></div>
+    <div class="route-row"><span>Penumpang:</span><strong>${b.name} (${b.phone})</strong></div>
+    <div class="route-row"><span>Tarikh & Masa:</span><strong>${b.date} @ ${b.time}</strong></div>
+    <div class="route-row"><span>Kutip Tunai:</span><strong style="color:#15803d;">RM ${b.fare}</strong></div>
+    <div class="route-row"><span>Catatan:</span><strong>${b.note || "-"}</strong></div>
+  `;
+
+  document.getElementById("btnDriverNavPick").onclick = () => {
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${b.pickLat},${b.pickLng}&travelmode=driving`, "_blank");
+  };
+  document.getElementById("btnDriverNavDrop").onclick = () => {
+    window.open(`https://www.google.com/maps/dir/?api=1&origin=${b.pickLat},${b.pickLng}&destination=${b.dropLat},${b.dropLng}&travelmode=driving`, "_blank");
+  };
+  window.activeDriverJobId = id;
+}
+
+function toggleDriverGPS() {
+  const statusEl = document.getElementById("driverGpsStatus");
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+    statusEl.innerText = "Perkongsian GPS dihentikan.";
+    return;
+  }
+  if (!navigator.geolocation) {
+    alert("GPS tidak disokong pada peranti ini.");
+    return;
+  }
+  statusEl.innerText = "📡 Menghantar lokasi GPS secara langsung ke peta penumpang...";
+  gpsWatchId = navigator.geolocation.watchPosition(async (pos) => {
+    if (!window.activeDriverJobId) return;
+    await fetch(`${DB_URL}/bookings/${window.activeDriverJobId}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        driverLat: pos.coords.latitude,
+        driverLng: pos.coords.longitude
+      })
+    });
+  }, () => {
+    statusEl.innerText = "Gagal membaca GPS. Pastikan lokasi peranti dihidupkan.";
+  }, { enableHighAccuracy: true });
+}
+</script>
 </body>
 </html>
