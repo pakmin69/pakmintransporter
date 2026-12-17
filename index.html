@@ -89,7 +89,8 @@ input:checked+.slider:before{transform:translateX(20px)}
     <div class="highlight-box" style="background:rgba(255,255,255,.95);color:#0f172a">
       <b>📢 Perlukan Charter Mingguan atau Bulanan?</b><br>
       <span style="font-size:11px;color:#334155">Untuk tempahan kontrak mingguan atau bulanan, sila berurusan terus dengan pengurusan:</span>
-      <a href="https://wa.me." target="_blank" class="btn btn-w" style="margin-top:6px;padding:8px;font-size:12px;text-decoration:none">📞 Hubungi 011-76073820 (WhatsApp)</a>
+      <a href="#" onclick="contactAdminCharter(); return false;" class="btn btn-w" style="margin-top:6px;padding:8px;font-size:12px;text-decoration:none">📞 Hubungi 011-76073820 (WhatsApp)</a>
+
     </div>
   </div>
 
@@ -178,7 +179,8 @@ input:checked+.slider:before{transform:translateX(20px)}
     <div class="highlight-box">
       <b>📢 Perlukan Charter Mingguan / Bulanan?</b><br>
       <span style="font-size:11px">Sila berurusan terus melalui talian pengurusan untuk pakej khas:</span>
-      <a href="https://wa.me." target="_blank" class="btn btn-w" style="margin-top:6px;padding:7px;font-size:11px;text-decoration:none">📞 Klik Hubungi 011-76073820</a>
+      <a href="#" onclick="contactAdminCharter(); return false;" class="btn btn-w" style="margin-top:6px;padding:7px;font-size:11px;text-decoration:none">📞 Klik Hubungi 011-76073820</a>
+
     </div>
 
     <div class="grid2">
@@ -821,6 +823,9 @@ function exportCSV(){
   a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
   a.download = "Rekod_Pendapatan_Pakmin_Transporter.csv";
   a.click();
+}
+function contactAdminCharter(){
+  window.open(waUrl(ADMIN_WA, "Salam Pakmin Transporter, saya ingin bertanya tentang Charter Mingguan/Bulanan."), "_blank");
 }
 
 init();
