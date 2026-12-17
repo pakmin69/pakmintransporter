@@ -433,9 +433,14 @@ async function syncAll(){
 }
 
 function showView(id){
-  ["viewCover","viewPendingUser","viewPassenger","viewDriver","viewAdmin"].forEach(v=>document.getElementById(v).classList.add("hide"));
-  document.getElementById(id).classList.remove("hide");
+  ["viewCover","viewPendingUser","viewPassenger","viewDriver","viewAdmin"].forEach(v=>{
+    const el = document.getElementById(v);
+    if(el) el.classList.add("hide");
+  });
+  const target = document.getElementById(id);
+  if(target) target.classList.remove("hide");
 }
+
 
 function toggleAdminMode(forceAdmin){
   const btn = document.getElementById("btnModeSwitch");
