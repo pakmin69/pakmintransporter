@@ -389,6 +389,7 @@ input:checked+.slider:before{transform:translateX(20px)}
   
 const DB_URL = ["https://", "pakmin-transporter-default-rtdb", ".asia-southeast1.firebasedatabase.app"].join("");
 const ADMIN_WA = "601176073820";
+const TRIP_WA = "601149606977";
 const _k = atob("MzgyMA==");
 
 let currentUser = JSON.parse(localStorage.getItem("pt_user") || "null");
@@ -826,7 +827,7 @@ async function submitBooking(){
     const adminUrl = location.origin + location.pathname + "?admin=1";
   const vehIcon = info.veh === "Motosikal" ? "🏍️ Motosikal" : "🚗 Kereta";
   const msg = "*PERMOHONAN TEMPAHAN BAHARU (" + id + ")*\nZon: *" + zoneName + "*\nKenderaan: *" + vehIcon + " (" + info.dir + " Hala)* | " + booking.pax + " Org\nPenumpang: " + booking.userName + " (" + booking.userPhone + ")\nTarikh/Masa: " + booking.date + " @ " + booking.time + "\nJarak: " + booking.km + " km\nBayaran (" + booking.payMethod + "): *RM " + booking.fare.toFixed(2) + "*\n\nLuluskan di Panel Admin:\n" + adminUrl;
-  window.open(waUrl(ADMIN_WA, msg), "_blank");
+  window.open(waUrl(TRIP_WA, msg), "_blank");
 }
 
 function renderActiveTrip(){
@@ -884,7 +885,7 @@ async function sharePassengerReceipt(){
   }
   const proofNote = proofImg ? "\n📸 *Bukti Foto Resit telah dimuat naik ke sistem Admin.*" : "";
   const msg = "*RESIT / BUKTI BAYARAN - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + b.id + "*\nPenumpang: " + b.userName + " (" + b.userPhone + ")\nStatus: " + b.status + "\nKaedah Bayaran: *" + (b.payMethod || "Tunai") + "*\nJumlah: *RM " + Number(b.fare).toFixed(2) + "*" + proofNote;
-  window.open(waUrl(ADMIN_WA, msg), "_blank");
+  window.open(waUrl(TRIP_WA, msg), "_blank");
 }
 
 function resetBookingUI(){
