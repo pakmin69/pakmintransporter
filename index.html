@@ -330,17 +330,57 @@ input:checked+.slider:before{transform:translateX(20px)}
 
 <section id="viewDriver" class="hide">
   <div class="card">
-    <h3 style="font-size:16px;color:var(--b)">🚘 Portal Tugasan Pemandu</h3>
-    <p style="font-size:11px;color:#64748b;margin-bottom:10px">PAKMIN TRANSPORTER • Bayaran: QR / Transfer / Tunai</p>
+    <h3 style="font-size:16px;color:var(--b)">🚘 Portal Tugasan &amp; Pendapatan Pemandu</h3>
+    <p style="font-size:11px;color:#64748b;margin-bottom:10px">PAKMIN TRANSPORTER (Penguin Go) • Bayaran: QR / Transfer / Tunai</p>
     <div id="drvTaskInfo" style="font-size:13px;line-height:1.6;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0">Memuatkan tugasan...</div>
     <div class="grid2" style="margin-top:10px">
       <a id="drvNavPick" target="_blank" class="btn btn-p" style="text-decoration:none;font-size:12px">🗺️ Maps Pick-Up</a>
       <a id="drvNavDrop" target="_blank" class="btn btn-o" style="text-decoration:none;font-size:12px">🏁 Maps Drop-Off</a>
     </div>
     <button id="btnStartGPS" class="btn btn-p" style="margin-top:8px" onclick="startDriverLiveGPS()">📡 Hidupkan Live GPS Perjalanan</button>
-    <button id="btnCompleteTrip" class="btn btn-g" style="margin-top:8px" onclick="completeTripByDriver()">🏁 TUGASAN LENGKAP & SAHKAN BAYARAN</button>
+    <button id="btnCompleteTrip" class="btn btn-g" style="margin-top:8px" onclick="completeTripByDriver()">🏁 TUGASAN LENGKAP &amp; SAHKAN BAYARAN</button>
     <div id="drvCommissionBox" class="alert alert-y hide" style="margin-top:10px"></div>
-    <button id="btnDrvPayAdmin" class="btn btn-w hide" style="margin-top:8px" onclick="sendCommissionWhatsApp()">📲 Hantar Laporan & Caj Admin</button>
+    <button id="btnDrvPayAdmin" class="btn btn-w hide" style="margin-top:8px" onclick="sendCommissionWhatsApp()">📲 Hantar Laporan &amp; Caj Admin ke Admin</button>
+  </div>
+
+  <div class="card">
+    <h3 style="font-size:15px;color:var(--b)">💼 Dashboard Pendapatan Pemandu</h3>
+    <p style="font-size:11px;color:#64748b;margin-bottom:8px">Pilih tarikh untuk semak rekod Harian, Mingguan, Bulanan &amp; Tahunan</p>
+
+    <label>Pilih Tarikh Rujukan *</label>
+    <input type="date" id="drvFilterDate" onchange="renderDriverDashboard()">
+
+    <div class="grid2" style="margin-top:6px">
+      <div class="stat" style="text-align:left;padding:10px">
+        <span style="font-weight:700;color:#0284c7">📅 HARIAN (<span id="lblDayDate">-</span>)</span>
+        <b id="drvDayNet" style="font-size:17px;color:#059669;margin:2px 0">RM 0.00</b>
+        <span id="drvDaySub">Kasar: RM 0.00 | Caj: RM 0.00 (0 Trip)</span>
+      </div>
+      <div class="stat" style="text-align:left;padding:10px">
+        <span style="font-weight:700;color:#7c3aed">📆 MINGGUAN (7 Hari)</span>
+        <b id="drvWeekNet" style="font-size:17px;color:#059669;margin:2px 0">RM 0.00</b>
+        <span id="drvWeekSub">Kasar: RM 0.00 | Caj: RM 0.00 (0 Trip)</span>
+      </div>
+      <div class="stat" style="text-align:left;padding:10px">
+        <span style="font-weight:700;color:#d97706">🗓️ BULANAN (<span id="lblMonthName">-</span>)</span>
+        <b id="drvMonthNet" style="font-size:17px;color:#059669;margin:2px 0">RM 0.00</b>
+        <span id="drvMonthSub">Kasar: RM 0.00 | Caj: RM 0.00 (0 Trip)</span>
+      </div>
+      <div class="stat" style="text-align:left;padding:10px">
+        <span style="font-weight:700;color:#0f172a">📊 TAHUNAN (<span id="lblYearName">-</span>)</span>
+        <b id="drvYearNet" style="font-size:17px;color:#059669;margin:2px 0">RM 0.00</b>
+        <span id="drvYearSub">Kasar: RM 0.00 | Caj: RM 0.00 (0 Trip)</span>
+      </div>
+    </div>
+
+    <button class="btn btn-p" style="margin-top:12px;background:linear-gradient(135deg,#0a2540,#1e40af)" onclick="downloadDriverPayslipPDF()">
+      📄 Muat Turun Payslip Statement Bulanan (PDF)
+    </button>
+
+    <div style="margin-top:14px">
+      <h4 style="font-size:13px;color:var(--b);margin-bottom:6px">📋 Rekod Aktiviti Trip Bulan Dipilih</h4>
+      <div id="drvActivityList" style="font-size:11px;max-height:260px;overflow-y:auto">Tiada rekod perjalanan selesai.</div>
+    </div>
   </div>
 </section>
 
