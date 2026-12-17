@@ -394,7 +394,109 @@ async function init(){
   else await checkUserStatus();
   setInterval(syncAll, 4000);
 }
+async function syncAll(){
+  try{
+    const [b, u, d] = await Promise.all([fbGet("bookings"), fbGet("users"), fbGet("drivers")]);
+    allBookings = b || {};
+    allUsers = u || {};
+    if(d){
+      for(let i=1; i<=10; i++){
+        if(d[i]) driverSlots[i] = {...driverSlots[i], ...d[i]};
+      }
+    }
+    const activeCount = Object.values(driverSlots).filter(s=>s && s.active).length;
+    document.getElementById("activeCarBadge").innerText = "🚘 " + activeCount + "/10";
+    const cov = document.getElementById("coverCarCount");
+    if(cov) cov.innerText = activeCount + " daripada 10 Kereta Sedang Beroperasi";
+    if(!document.getElementById("viewAdmin").classList.contains("hide")) renderAdmin();
+    if(!document.getElementById("viewPassenger").classList.contains("hide")){
+      if(currentBookingId) renderActiveTrip();
+      renderUserHistory();
+    }
+  }catch(e){}
+}
 
+function showView(id){
+  ["viewCover","viewPendingUser","viewPassenger","viewDriver","viewAdmin"].forEach(v=>document.getElementById(v).classList.add("hide"));
+  document.getElementById(id).classList.remove("hide");
+}
+
+function toggleAdminMode(forceAdmin){
+  const btn = document.getElementById("btnModeSwitch");
+  if(!isAdminMode || forceAdmin === true){
+    const p = prompt("Masukkan Kata Laluan Pengurusan:");
+    if(p === _k){
+      isAdminMode = true;
+      btn.innerText = "👤 Pengguna";
+      showView("viewAdmin");
+      renderAdmin();
+    } else if(p !== null) {
+      alert("Kata laluan tidak sah.");
+    }
+  } else {
+    isAdminMode = false;
+    btn.innerText = "⚙️ Admin";
+    if(!currentUser) showView("viewCover");
+    else checkUserStatus();
+  }
+}
+
+async function submitSignup(){
+  const name = document.getElementById("regName").value.trim();
+  const phone = document.getElementById("regPhone").value.trim();
+  const addr = document.getElementById("regAddr").value.trim();
+  const idType = document.getElementById("regIdType").value;
+  const idLast6 = document.getElementById("regIdLast6").value.trim();
+  const photo = document.getElementById("regPhotoData").value;
+  if(!name || !phone || !addr || idLast6.length!==6 || !photo){
+    return alert("Sila lengkapkan semua maklumat, 6 digit terakhir identiti, dan muat naik foto bukti.");
+  }
+  const uid = "USR" + Date.now().toString().slice(-6);
+  const userObj = {uid, name, phone, addr, idType, idLast6, photo, status:"PENDING", createdAt:new Date().toISOString()};
+  await fbPut("users/" + uid, userObj);
+  currentUser = userObj;
+  localStorage.setItem("pt_user", JSON.stringify(userObj));
+  notifyAdminSignupWhatsApp();
+  showPendingUserUI();
+}
+
+function notifyAdminSignupWhatsApp(){
+  if(!currentUser) return;
+  const link = location.origin + location.pathname + "?admin=1";
+  const msg = "*PENDAFTARAN PENGGUNA BAHARU - PAKMIN TRANSPORTER*\n\nID: " + currentUser.uid + "\nNama: " + currentUser.name + "\nNo Tel: " + currentUser.phone + "\nAlamat: " + currentUser.addr + "\nIdentiti: " + currentUser.idType + " (******" + currentUser.idLast6 + ")\n\nSila semak foto bukti & sahkan dalam masa 24 jam di Panel Admin:\n" + link;
+  window.open(waUrl(ADMIN_WA, msg), "_blank");
+}
+
+function showPendingUserUI(){
+  showView("viewPendingUser");
+  document.getElementById("profPhotoPend").src = currentUser.photo;
+  document.getElementById("profNamePend").innerText = currentUser.name;
+  document.getElementById("profIdPend").innerText = currentUser.idType + ": ******" + currentUser.idLast6 + " • " + currentUser.phone;
+}
+
+async function checkUserStatus(){
+  const fresh = await fbGet("users/" + currentUser.uid);
+  if(!fresh){
+    localStorage.removeItem("pt_user");
+    localStorage.removeItem("pt_booking_id");
+    currentUser = null;
+    return showView("viewCover");
+  }
+  currentUser = fresh;
+  localStorage.setItem("pt_user", JSON.stringify(fresh));
+  if(currentUser.status === "VERIFIED"){
+    showView("viewPassenger");
+    document.getElementById("profPhoto").src = currentUser.photo;
+    document.getElementById("profName").innerText = currentUser.name;
+    document.getElementById("profSub").innerText = currentUser.idType + " (******" + currentUser.idLast6 + ")";
+    initPickMap();
+    renderUserHistory();
+    if(currentBookingId && allBookings[currentBookingId]) renderActiveTrip();
+  } else {
+    showPendingUserUI();
+  }
+}
+  
 const ZONES = {
   KK:  {name:"Kota Kinabalu", pick:[5.9485,116.0475], drop:[5.9788,116.0753]},
   PEN: {name:"Penampang",     pick:[5.9125,116.1035], drop:[5.9320,116.0850]},
