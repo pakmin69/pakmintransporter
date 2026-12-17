@@ -735,8 +735,9 @@ function renderAdmin(){
   uKeys.forEach(uid=>{
     const u = allUsers[uid];
     const uCol = u.status==="VERIFIED"?"#059669":"#d97706";
-    const appBtn = u.status!=="VERIFIED" ? "<button class='btn btn-g' style='width:auto;padding:6px 10px;font-size:11px' onclick='verifyUser(\"" + uid + "\")'>✅ Approve</button>" : "";
-    uList.innerHTML += "<div style='border-bottom:1px solid #e2e8f0;padding:8px 0;display:flex;gap:10px;align-items:center'><img src='" + u.photo + "' class='avatar'><div style='flex:1;font-size:11px'><b>" + u.name + "</b> (" + u.phone + ")<br>" + u.idType + ": ******" + u.idLast6 + " • " + u.addr + "<br>Status: <b style='color:" + uCol + "'>" + u.status + "</b></div>" + appBtn + "</div>";
+        const appBtn = u.status!=="VERIFIED" ? "<button class='btn btn-g' style='width:auto;padding:6px 10px;font-size:11px' onclick='verifyUser(\"" + uid + "\")'>✅ Approve</button>" : "";
+    const delBtn = "<button class='btn btn-r' style='width:auto;padding:6px 10px;font-size:11px' onclick='deleteUser(\"" + uid + "\")'>🗑️ Padam</button>";
+    uList.innerHTML += "<div style='border-bottom:1px solid #e2e8f0;padding:8px 0;display:flex;gap:10px;align-items:center'><img src='" + u.photo + "' class='avatar'><div style='flex:1;font-size:11px'><b>" + u.name + "</b> (" + u.phone + ")<br>" + u.idType + ": ******" + u.idLast6 + " • " + u.addr + "<br>Status: <b style='color:" + uCol + "'>" + u.status + "</b></div><div style='display:flex;flex-direction:column;gap:4px'>" + appBtn + delBtn + "</div></div>";
   });
 }
 
@@ -807,7 +808,12 @@ async function verifyUser(uid){
   const msg = "*AKAUN DISAHKAN - PAKMIN TRANSPORTER*\nTahniah " + u.name + ", pendaftaran anda telah diluluskan.\n\nSila buka aplikasi untuk mula membuat tempahan:\n" + appUrl;
   window.open(waUrl(u.phone, msg), "_blank");
 }
-
+async function deleteUser(uid){
+  if(!confirm("Adakah anda pasti mahu memadam rekod pengguna ini secara kekal?")) return;
+  await fetch(DB_URL + "/users/" + uid + ".json", {method:"DELETE"});
+  await syncAll();
+}
+  
 function exportCSV(){
   let csv = "No Rujukan,Tarikh,Masa,Penumpang,Telefon,Perkhidmatan,Jarak KM,Kaedah Bayaran,Jumlah RM,Komisen Admin 5%,Pemandu 95%,Status,Pemandu,No Plat\n";
   Object.values(allBookings).forEach(b=>{
