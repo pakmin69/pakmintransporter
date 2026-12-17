@@ -1327,9 +1327,14 @@ function renderAdmin(){
       "<div class='grid2'><input id='manName_" + b.id + "' placeholder='Nama Pemandu'><input id='manPlate_" + b.id + "' placeholder='No. Plat Kenderaan'></div>" +
       "<div class='grid2'><button class='btn' style='background:#f59e0b;color:#fff;font-size:12px' onclick='approveBooking(\"" + b.id + "\")'>⏳ Approve (Pending)</button><button class='btn btn-r' style='font-size:12px' onclick='rejectBooking(\"" + b.id + "\")'>❌ Tolak</button></div>" + delBkBtn;
     } else {
-      const doneBtn = b.status === "APPROVED" ? "<button class='btn btn-o' style='font-size:11px;padding:8px' onclick='adminMarkDone(\"" + b.id + "\")'>🏁 Selesai (" + (isMoto?"3%":"5%") + ")</button>" : "";
+            const doneBtn = b.status === "APPROVED" ? "<button class='btn btn-o' style='font-size:11px;padding:8px' onclick='adminMarkDone(\"" + b.id + "\")'>🏁 Selesai (" + (isMoto?"3%":"5%") + ")</button>" : "";
+      const verifyRecBtn = (b.status === "COMPLETED")
+        ? (b.receiptVerified
+            ? "<button class='btn btn-g' style='font-size:11px;padding:8px;margin-top:6px' disabled>✅ Resit PDF Pelanggan Sah</button>"
+            : "<button class='btn' style='background:#f59e0b;color:#fff;font-size:11px;padding:8px;margin-top:6px' onclick='verifyCustomerReceipt(\"" + b.id + "\")'>🔓 Sahkan Resit PDF Pelanggan</button>")
+        : "";
       actionHTML = "<div style='font-size:11px;color:#334155'>Pemandu: <b>" + (b.driverName||"-") + " (" + (b.driverPlate||"-") + ")</b></div>" +
-      "<div class='grid2' style='margin-top:6px'><button class='btn btn-w' style='font-size:11px;padding:8px' onclick='shareToDriverWA(\"" + b.id + "\")'>📲 Kongsi Tugasan Pemandu</button>" + doneBtn + "</div>" + delBkBtn;
+      "<div class='grid2' style='margin-top:6px'><button class='btn btn-w' style='font-size:11px;padding:8px' onclick='shareToDriverWA(\"" + b.id + "\")'>📲 Kongsi Tugasan Pemandu</button>" + doneBtn + "</div>" + verifyRecBtn + delBkBtn;
     }
 
     const statusCol = b.status==="COMPLETED"?"#059669":(b.status==="APPROVED"?"#0284c7":"#d97706");
@@ -1357,9 +1362,11 @@ function renderAdmin(){
   uKeys.forEach(uid=>{
     const u = allUsers[uid];
     const uCol = u.status==="VERIFIED"?"#059669":"#d97706";
-    const appBtn = u.status!=="VERIFIED" ? "<button class='btn btn-g' style='width:auto;padding:6px 10px;font-size:11px' onclick='verifyUser(\"" + uid + "\")'>✅ Approve</button>" : "";
+        const appBtn = u.status!=="VERIFIED" ? "<button class='btn btn-g' style='width:auto;padding:6px 10px;font-size:11px' onclick='verifyUser(\"" + uid + "\")'>✅ Approve</button>" : "";
+    const pendingRec = Object.values(allBookings).find(bk => (bk.uid === uid || bk.userPhone === u.phone) && bk.status === "COMPLETED" && !bk.receiptVerified);
+    const recUserBtn = pendingRec ? "<button class='btn' style='background:#f59e0b;color:#fff;width:auto;padding:6px 10px;font-size:10px' onclick='verifyCustomerReceipt(\"" + pendingRec.id + "\")'>🔓 Sah Resit (" + pendingRec.id + ")</button>" : "";
     const delBtn = "<button class='btn btn-r' style='width:auto;padding:6px 10px;font-size:11px' onclick='deleteUser(\"" + uid + "\")'>🗑️ Padam</button>";
-    uList.innerHTML += "<div style='border-bottom:1px solid #e2e8f0;padding:8px 0;display:flex;gap:10px;align-items:center'><img src='" + u.photo + "' class='avatar'><div style='flex:1;font-size:11px'><b>" + u.name + "</b> (" + u.phone + ")<br>" + u.idType + ": ******" + u.idLast6 + " • " + u.addr + "<br>Status: <b style='color:" + uCol + "'>" + u.status + "</b></div><div style='display:flex;flex-direction:column;gap:4px'>" + appBtn + delBtn + "</div></div>";
+    uList.innerHTML += "<div style='border-bottom:1px solid #e2e8f0;padding:8px 0;display:flex;gap:10px;align-items:center'><img src='" + u.photo + "' class='avatar'><div style='flex:1;font-size:11px'><b>" + u.name + "</b> (" + u.phone + ")<br>ID: " + uid + " • " + u.addr + "<br>Status: <b style='color:" + uCol + "'>" + u.status + "</b></div><div style='display:flex;flex-direction:column;gap:4px'>" + appBtn + recUserBtn + delBtn + "</div></div>";
   });
 }
 
@@ -1429,6 +1436,13 @@ async function verifyUser(uid){
   const msg = "*AKAUN DISAHKAN - PAKMIN TRANSPORTER*\nTahniah " + u.name + ", pendaftaran anda telah diluluskan.\n\nSila buka aplikasi untuk mula membuat tempahan:\n" + appUrl;
   window.open(waUrl(u.phone, msg), "_blank");
 }
+  async function verifyCustomerReceipt(bid){
+  if(!confirm("Sahkan bayaran dan buka akses muat turun Resit PDF untuk tempahan " + bid + "?")) return;
+  await fbPatch("bookings/" + bid, {receiptVerified: true});
+  await syncAll();
+  alert("Resit PDF untuk " + bid + " telah disahkan! Butang muat turun pelanggan kini bertukar hijau.");
+}
+
 async function deleteBooking(bid){
   if(!confirm("Adakah anda pasti mahu memadam rekod tempahan " + bid + " ini secara kekal?")) return;
   await fetch(DB_URL + "/bookings/" + bid + ".json", {method:"DELETE"});
