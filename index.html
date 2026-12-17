@@ -164,18 +164,52 @@ input:checked+.slider:before{transform:translateX(20px)}
     </div>
     <div id="trackMap" class="map-box"></div>
     <div id="tripReceiptBox" style="font-size:12px;line-height:1.6;background:#f8fafc;padding:10px;border-radius:8px;margin-top:8px"></div>
-    <button id="btnShareReceipt" class="btn btn-w hide" style="margin-top:8px" onclick="sharePassengerReceipt()">📲 Simpan / Hantar Resit Selesai ke WhatsApp</button>
+
+    <div id="payProofBox" style="background:#f0fdf4;border:1px solid #86efac;border-radius:9px;padding:10px;margin-top:8px">
+      <label style="font-size:11px;color:#166534">📸 Muat Naik Foto Resit / Bukti Bayaran (Pilihan):</label>
+      <input type="file" accept="image/*" onchange="compressImg(this,'payProofData')" style="font-size:11px;margin:4px 0">
+      <input type="hidden" id="payProofData">
+      <button id="btnShareReceipt" class="btn btn-w" style="margin-top:4px;font-size:12px" onclick="sharePassengerReceipt()">📲 Hantar Resit / Bukti Bayaran ke Admin</button>
+    </div>
+
     <button id="btnNewBooking" class="btn btn-o hide" style="margin-top:8px" onclick="resetBookingUI()">➕ Buat Tempahan Baharu</button>
   </div>
 
-  <div id="bookingFormCard" class="card">
-    <h3 style="font-size:15px;margin-bottom:4px">Tempahan Angkut Semasa (1 Hala)</h3>
+   <div id="bookingFormCard" class="card">
+    <h3 style="font-size:15px;margin-bottom:4px">Tempahan Angkut Semasa</h3>
     <p style="font-size:11px;color:#64748b;margin-bottom:8px">Waktu Operasi: <b>8:00 Pagi – 10:00 Malam</b> • Had Jarak: <b>Maksimum 15 km</b></p>
 
     <div class="highlight-box">
       <b>📢 Perlukan Charter Mingguan / Bulanan?</b><br>
       <span style="font-size:11px">Sila berurusan terus melalui talian pengurusan untuk pakej khas:</span>
       <a href="#" onclick="contactAdminCharter(); return false;" class="btn btn-w" style="margin-top:6px;padding:7px;font-size:11px;text-decoration:none">📞 Klik Hubungi 011-76073820</a>
+    </div>
+
+    <label>Pilih Zon Kawasan (Pantai Barat) *</label>
+    <select id="bkZone" onchange="handleZoneChange()">
+      <option value="KK">1. Kota Kinabalu (Bandaraya KK, Likas, Luyang, Inanam, Menggatal, Telipok, Sepanggar)</option>
+      <option value="PEN">2. Penampang (Donggongon, Kepayan, Bundusan, Moyog)</option>
+      <option value="PUT">3. Putatan (Pekan Putatan, Petagas, Lok Kawi)</option>
+      <option value="PAP">4. Papar (Pekan Papar, Kinarut, Kimanis, Bongawan)</option>
+      <option value="TUA">5. Tuaran (Pekan Tuaran, Tamparuli, Tenghilan, Kiulu)</option>
+      <option value="KB" disabled>6. Kota Belud (Pekan Kota Belud, Nabalu, Taginambur) — Akan Datang</option>
+      <option value="RN" disabled>7. Ranau (Pekan Ranau, Kundasang, Lohan) — Akan Datang</option>
+    </select>
+
+    <div class="grid2">
+      <div>
+        <label>Jenis Kenderaan *</label>
+        <select id="bkVehicle" onchange="handleVehicleChange()">
+          <option value="Kereta">🚗 Kereta (1–6 Org)</option>
+          <option value="Motosikal">🏍️ Motosikal (1 Org)</option>
+        </select>
+      </div>
+      <div>
+        <label>Perjalanan *</label>
+        <select id="bkDir" onchange="calcFareAndCheck()">
+          <option value="1">1 Hala</option>
+        </select>
+      </div>
     </div>
 
     <div class="grid2">
@@ -206,11 +240,20 @@ input:checked+.slider:before{transform:translateX(20px)}
       </div>
     </div>
 
-    <label>Tetapkan Pin Lokasi di Peta (1 Hala) *</label>
-    <p style="font-size:11px;color:#64748b">Seret pin <b>Biru (Pick-Up)</b> & <b>Merah (Drop-Off)</b> (Maksimum 15 km).</p>
+    <label>Carian Alamat / Nama Tempat (Auto Pin) *</label>
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <input id="addrPickInput" placeholder="Taip lokasi Pick-Up (cth: Donggongon)" style="margin:0;flex:1">
+      <button type="button" class="btn btn-p" style="width:auto;padding:0 12px;font-size:11px" onclick="searchAddress('pick')">🔍 Cari</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <input id="addrDropInput" placeholder="Taip lokasi Drop-Off (cth: Imago KK)" style="margin:0;flex:1">
+      <button type="button" class="btn btn-p" style="width:auto;padding:0 12px;font-size:11px" onclick="searchAddress('drop')">🔍 Cari</button>
+    </div>
+
+    <label>Atau Seret Pin di Peta Satelit (Kawasan Zon Dikunci) *</label>
     <div class="grid2" style="margin:6px 0">
       <button type="button" class="btn btn-o" style="padding:7px;font-size:11px" onclick="useMyGPS()">📍 GPS Pick-Up Saya</button>
-      <button type="button" class="btn btn-o" style="padding:7px;font-size:11px" onclick="resetPins()">🔄 Reset Pin KK</button>
+      <button type="button" class="btn btn-o" style="padding:7px;font-size:11px" onclick="handleZoneChange()">🔄 Reset Pin Zon</button>
     </div>
     <div id="pickMap" class="map-box"></div>
     <div style="font-size:11px;color:#334155;margin-bottom:6px">
@@ -218,33 +261,26 @@ input:checked+.slider:before{transform:translateX(20px)}
       🔴 Drop-Off: <span id="lblDrop">5.9788, 116.0753</span>
     </div>
 
+    <div id="zoneLockAlert" class="alert alert-r hide">⚠️ Pin lokasi berada di luar kawasan 5 Zon Aktif (KK, Penampang, Putatan, Papar, Tuaran). Sila letak pin di dalam zon aktif sahaja.</div>
     <div id="distLimitAlert" class="alert alert-r hide">⚠️ Jarak melebihi had maksimum 15 km. Sila pilih destinasi dalam lingkungan 15 km sahaja.</div>
 
     <div class="fare-box">
-      <div style="font-size:11px;color:#1e40af;font-weight:700">Jarak: <span id="lblKm">0.0</span> km • Semasa 1 Hala</div>
+      <div style="font-size:11px;color:#1e40af;font-weight:700" id="lblFareMeta">Jarak: 0.0 km • Kereta (1 Hala)</div>
       <h2>RM <span id="lblFare">0.00</span></h2>
-      <div style="font-size:10px;color:#475569">Kadar: 5km pertama RM1.50/km/org • Atas 5km RM1.00/km/org</div>
+      <div style="font-size:10px;color:#475569" id="lblRateNote">Kadar Kereta: 5km pertama RM1.50/km/org • Atas 5km RM1.00/km/org</div>
     </div>
 
     <button id="btnSubmitBooking" class="btn btn-p" onclick="submitBooking()">📲 Hantar Permohonan Tempahan</button>
   </div>
-</section>
 
-<section id="viewDriver" class="hide">
-  <div class="card">
-    <h3 style="font-size:16px;color:var(--b)">🚘 Portal Tugasan Pemandu</h3>
-    <p style="font-size:11px;color:#64748b;margin-bottom:10px">PAKMIN TRANSPORTER • Bayaran: QR / Transfer / Tunai</p>
-    <div id="drvTaskInfo" style="font-size:13px;line-height:1.6;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0">Memuatkan tugasan...</div>
-    <div class="grid2" style="margin-top:10px">
-      <a id="drvNavPick" target="_blank" class="btn btn-p" style="text-decoration:none;font-size:12px">🗺️ Maps Pick-Up</a>
-      <a id="drvNavDrop" target="_blank" class="btn btn-o" style="text-decoration:none;font-size:12px">🏁 Maps Drop-Off</a>
-    </div>
-    <button id="btnStartGPS" class="btn btn-p" style="margin-top:8px" onclick="startDriverLiveGPS()">📡 Hidupkan Live GPS Perjalanan</button>
-    <button id="btnCompleteTrip" class="btn btn-g" style="margin-top:8px" onclick="completeTripByDriver()">🏁 TUGASAN LENGKAP & SAHKAN BAYARAN</button>
-    <div id="drvCommissionBox" class="alert alert-y hide" style="margin-top:10px"></div>
-    <button id="btnDrvPayAdmin" class="btn btn-w hide" style="margin-top:8px" onclick="sendCommissionWhatsApp()">📲 Hantar Laporan & Caj 5% ke Admin</button>
+
+  <div id="userHistoryCard" class="card">
+    <h3 style="font-size:14px;margin-bottom:6px">📜 Sejarah Perjalanan Anda</h3>
+    <p style="font-size:11px;color:#64748b;margin-bottom:8px">Klik <b>Ulang Tempahan</b> untuk menggunakan semula lokasi & maklumat perjalanan terdahulu.</p>
+    <div id="userHistoryList" style="font-size:12px">Tiada sejarah perjalanan lagi.</div>
   </div>
 </section>
+
 
 <section id="viewAdmin" class="hide">
   <div class="tabs">
@@ -359,113 +395,138 @@ async function init(){
   setInterval(syncAll, 4000);
 }
 
-async function syncAll(){
+const ZONES = {
+  KK:  {name:"Kota Kinabalu", pick:[5.9485,116.0475], drop:[5.9788,116.0753]},
+  PEN: {name:"Penampang",     pick:[5.9125,116.1035], drop:[5.9320,116.0850]},
+  PUT: {name:"Putatan",       pick:[5.8950,116.0480], drop:[5.9180,116.0550]},
+  PAP: {name:"Papar",         pick:[5.7335,115.9330], drop:[5.7580,115.9550]},
+  TUA: {name:"Tuaran",        pick:[6.1755,116.2330], drop:[6.1480,116.2150]}
+};
+
+function isInsideActiveZones(c){
+  return c[0] >= 5.65 && c[0] <= 6.26 && c[1] >= 115.88 && c[1] <= 116.33;
+}
+
+function handleZoneChange(){
+  const zKey = document.getElementById("bkZone").value;
+  const z = ZONES[zKey] || ZONES.KK;
+  pickCoords = [...z.pick];
+  dropCoords = [...z.drop];
+  if(pickMarker && dropMarker && pickMap){
+    pickMarker.setLatLng(pickCoords);
+    dropMarker.setLatLng(dropCoords);
+    pickMap.setView(pickCoords, 14);
+  }
+  calcFareAndCheck();
+}
+
+function handleVehicleChange(){
+  const veh = document.getElementById("bkVehicle").value;
+  const dirEl = document.getElementById("bkDir");
+  const paxEl = document.getElementById("bkPax");
+  if(veh === "Motosikal"){
+    dirEl.innerHTML = "<option value='1'>1 Hala</option><option value='2'>2 Hala</option>";
+    paxEl.value = 1;
+    paxEl.max = 1;
+  } else {
+    dirEl.innerHTML = "<option value='1'>1 Hala</option>";
+    paxEl.max = 6;
+  }
+  calcFareAndCheck();
+}
+
+async function searchAddress(type){
+  const q = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput").value.trim();
+  if(!q) return alert("Sila taip nama tempat atau alamat untuk dicari.");
   try{
-    const [b, u, d] = await Promise.all([fbGet("bookings"), fbGet("users"), fbGet("drivers")]);
-    allBookings = b || {};
-    allUsers = u || {};
-    if(d){
-      for(let i=1; i<=10; i++){
-        if(d[i]) driverSlots[i] = {...driverSlots[i], ...d[i]};
-      }
+    const base = "https://openstreetmap.org" + "/search?format=json&limit=1&countrycodes=my&q=";
+    const res = await fetch(base + encodeURIComponent(q + " Sabah"));
+    const data = await res.json();
+    if(!data || !data.length) return alert("Alamat tidak dijumpai. Cuba nama mercu tanda berdekatan (contoh: Donggongon, Imago, Pekan Papar).");
+    const coords = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+    if(!isInsideActiveZones(coords)){
+      return alert("Lokasi '" + data[0].display_name.split(",")[0] + "' berada di luar 5 Zon Aktif (Kota Kinabalu, Penampang, Putatan, Papar, Tuaran).");
     }
-    const activeCount = Object.values(driverSlots).filter(s=>s && s.active).length;
-    document.getElementById("activeCarBadge").innerText = "🚘 " + activeCount + "/10";
-    const cov = document.getElementById("coverCarCount");
-    if(cov) cov.innerText = activeCount + " daripada 10 Kereta Sedang Beroperasi";
-    if(!document.getElementById("viewAdmin").classList.contains("hide")) renderAdmin();
-    if(!document.getElementById("viewPassenger").classList.contains("hide") && currentBookingId) renderActiveTrip();
-  }catch(e){}
-}
-
-function showView(id){
-  ["viewCover","viewPendingUser","viewPassenger","viewDriver","viewAdmin"].forEach(v=>document.getElementById(v).classList.add("hide"));
-  document.getElementById(id).classList.remove("hide");
-}
-
-function toggleAdminMode(forceAdmin){
-  const btn = document.getElementById("btnModeSwitch");
-  if(!isAdminMode || forceAdmin === true){
-    const p = prompt("Masukkan Kata Laluan Pengurusan:");
-    if(p === _k){
-      isAdminMode = true;
-      btn.innerText = "👤 Pengguna";
-      showView("viewAdmin");
-      renderAdmin();
-    } else if(p !== null) {
-      alert("Kata laluan tidak sah.");
+    if(type === "pick"){
+      pickCoords = coords;
+      if(pickMarker) pickMarker.setLatLng(pickCoords);
+    } else {
+      dropCoords = coords;
+      if(dropMarker) dropMarker.setLatLng(dropCoords);
     }
-  } else {
-    isAdminMode = false;
-    btn.innerText = "⚙️ Admin";
-    if(!currentUser) showView("viewCover");
-    else checkUserStatus();
+    if(pickMap) pickMap.setView(coords, 16);
+    calcFareAndCheck();
+  }catch(e){
+    alert("Gagal mencari alamat. Sila seret pin terus di peta satelit.");
   }
 }
 
-async function submitSignup(){
-  const name = document.getElementById("regName").value.trim();
-  const phone = document.getElementById("regPhone").value.trim();
-  const addr = document.getElementById("regAddr").value.trim();
-  const idType = document.getElementById("regIdType").value;
-  const idLast6 = document.getElementById("regIdLast6").value.trim();
-  const photo = document.getElementById("regPhotoData").value;
-  if(!name || !phone || !addr || idLast6.length!==6 || !photo){
-    return alert("Sila lengkapkan semua maklumat, 6 digit terakhir identiti, dan muat naik foto bukti.");
-  }
-  const uid = "USR" + Date.now().toString().slice(-6);
-  const userObj = {uid, name, phone, addr, idType, idLast6, photo, status:"PENDING", createdAt:new Date().toISOString()};
-  await fbPut("users/" + uid, userObj);
-  currentUser = userObj;
-  localStorage.setItem("pt_user", JSON.stringify(userObj));
-  notifyAdminSignupWhatsApp();
-  showPendingUserUI();
-}
-
-function notifyAdminSignupWhatsApp(){
-  if(!currentUser) return;
-  const link = location.origin + location.pathname + "?admin=1";
-  const msg = "*PENDAFTARAN PENGGUNA BAHARU - PAKMIN TRANSPORTER*\n\nID: " + currentUser.uid + "\nNama: " + currentUser.name + "\nNo Tel: " + currentUser.phone + "\nAlamat: " + currentUser.addr + "\nIdentiti: " + currentUser.idType + " (******" + currentUser.idLast6 + ")\n\nSila semak foto bukti & sahkan dalam masa 24 jam di Panel Admin:\n" + link;
-  window.open(waUrl(ADMIN_WA, msg), "_blank");
-}
-
-function showPendingUserUI(){
-  showView("viewPendingUser");
-  document.getElementById("profPhotoPend").src = currentUser.photo;
-  document.getElementById("profNamePend").innerText = currentUser.name;
-  document.getElementById("profIdPend").innerText = currentUser.idType + ": ******" + currentUser.idLast6 + " • " + currentUser.phone;
-}
-
-async function checkUserStatus(){
-  const fresh = await fbGet("users/" + currentUser.uid);
-  if(!fresh){
-    localStorage.removeItem("pt_user");
-    localStorage.removeItem("pt_booking_id");
-    currentUser = null;
-    return showView("viewCover");
-  }
-  currentUser = fresh;
-  localStorage.setItem("pt_user", JSON.stringify(fresh));
-  if(currentUser.status === "VERIFIED"){
-    showView("viewPassenger");
-    document.getElementById("profPhoto").src = currentUser.photo;
-    document.getElementById("profName").innerText = currentUser.name;
-    document.getElementById("profSub").innerText = currentUser.idType + " (******" + currentUser.idLast6 + ")";
-    initPickMap();
-    if(currentBookingId && allBookings[currentBookingId]) renderActiveTrip();
-  } else {
-    showPendingUserUI();
-  }
+function addSatelliteHybridLayer(mapObj){
+  const arcBase = "https://arcgisonline.com" + "/ArcGIS/rest/services/";
+  L.tileLayer(arcBase + "World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 19}).addTo(mapObj);
+  L.tileLayer(arcBase + "Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", {maxZoom: 19}).addTo(mapObj);
+  L.tileLayer(arcBase + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {maxZoom: 19}).addTo(mapObj);
 }
 
 function initPickMap(){
   if(pickMap || typeof L === "undefined") return;
   document.getElementById("bkDate").valueAsDate = new Date();
-  pickMap = L.map("pickMap").setView(pickCoords, 13);
-  const tileUrl = ["https://", "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"].join("");
-  L.tileLayer(tileUrl).addTo(pickMap);
-  const blueIcon = L.divIcon({html:'<div style="font-size:24px">🔵</div>',className:''});
-  const redIcon = L.divIcon({html:'<div style="font-size:24px">🔴</div>',className:''});
+  const bounds = L.latLngBounds([5.65, 115.88], [6.26, 116.33]);
+  pickMap = L.map("pickMap", {maxBounds: bounds, maxBoundsViscosity: 0.9}).setView(pickCoords, 15);
+  addSatelliteHybridLayer(pickMap);
+  const blueIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔵</div>',className:''});
+  const redIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔴</div>',className:''});
+  pickMarker = L.marker(pickCoords,{draggable:true,icon:blueIcon}).addTo(pickMap);
+  dropMarker = L.marker(dropCoords,{draggable:true,icon:redIcon}).addTo(pickMap);
+  pickMarker.on("dragend",()=>{ const p=pickMarker.getLatLng(); pickCoords=[p.lat,p.lng]; calcFareAndCheck(); });
+  dropMarker.on("dragend",()=>{ const p=dropMarker.getLatLng(); dropCoords=[p.lat,p.lng]; calcFareAndCheck(); });
+  calcFareAndCheck();
+}
+
+
+async function searchAddress(type){
+  const q = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput").value.trim();
+  if(!q) return alert("Sila taip nama tempat atau alamat untuk dicari.");
+  try{
+    const url = ["https://", "nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=my&q="].join("") + encodeURIComponent(q + " Sabah");
+    const res = await fetch(url);
+    const data = await res.json();
+    if(!data || !data.length) return alert("Alamat tidak dijumpai. Cuba nama mercu tanda berdekatan (contoh: Donggongon, Imago, Pekan Papar).");
+    const coords = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+    if(!isInsideActiveZones(coords)){
+      return alert("Lokasi '" + data[0].display_name.split(",")[0] + "' berada di luar 5 Zon Aktif (Kota Kinabalu, Penampang, Putatan, Papar, Tuaran).");
+    }
+    if(type === "pick"){
+      pickCoords = coords;
+      if(pickMarker) pickMarker.setLatLng(pickCoords);
+    } else {
+      dropCoords = coords;
+      if(dropMarker) dropMarker.setLatLng(dropCoords);
+    }
+    if(pickMap) pickMap.setView(coords, 16);
+    calcFareAndCheck();
+  }catch(e){
+    alert("Gagal mencari alamat. Sila seret pin terus di peta satelit.");
+  }
+}
+
+function addSatelliteHybridLayer(mapObj){
+  const satUrl = ["https://", "https://arcgisonline.com{z}/{y}/{x}"].join("");
+  const lblUrl = ["https://", "https://arcgisonline.com{z}/{y}/{x}"].join("");
+  const roadUrl = ["https://", "https://arcgisonline.com{z}/{y}/{x}"].join("");
+  L.tileLayer(satUrl, {maxZoom: 19}).addTo(mapObj);
+  L.tileLayer(roadUrl, {maxZoom: 19}).addTo(mapObj);
+  L.tileLayer(lblUrl, {maxZoom: 19}).addTo(mapObj);
+}
+
+function initPickMap(){
+  if(pickMap || typeof L === "undefined") return;
+  document.getElementById("bkDate").valueAsDate = new Date();
+  const bounds = L.latLngBounds([5.65, 115.88], [6.26, 116.33]);
+  pickMap = L.map("pickMap", {maxBounds: bounds, maxBoundsViscosity: 0.9}).setView(pickCoords, 15);
+  addSatelliteHybridLayer(pickMap);
+  const blueIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔵</div>',className:''});
+  const redIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔴</div>',className:''});
   pickMarker = L.marker(pickCoords,{draggable:true,icon:blueIcon}).addTo(pickMap);
   dropMarker = L.marker(dropCoords,{draggable:true,icon:redIcon}).addTo(pickMap);
   pickMarker.on("dragend",()=>{ const p=pickMarker.getLatLng(); pickCoords=[p.lat,p.lng]; calcFareAndCheck(); });
@@ -475,14 +536,15 @@ function initPickMap(){
 
 function useMyGPS(){
   navigator.geolocation.getCurrentPosition(pos=>{
-    pickCoords=[pos.coords.latitude,pos.coords.longitude];
-    pickMarker.setLatLng(pickCoords); pickMap.setView(pickCoords,15); calcFareAndCheck();
+    const c = [pos.coords.latitude,pos.coords.longitude];
+    if(!isInsideActiveZones(c)) return alert("Lokasi GPS semasa anda berada di luar 5 Zon Aktif.");
+    pickCoords = c;
+    pickMarker.setLatLng(pickCoords); pickMap.setView(pickCoords,16); calcFareAndCheck();
   },()=>alert("Sila benarkan akses GPS pada pelayar."));
 }
 
 function resetPins(){
-  pickCoords=[5.9485,116.0475]; dropCoords=[5.9788,116.0753];
-  pickMarker.setLatLng(pickCoords); dropMarker.setLatLng(dropCoords); calcFareAndCheck();
+  handleZoneChange();
 }
 
 function haversineKm(c1,c2){
@@ -524,13 +586,30 @@ function calcFareAndCheck(){
   document.getElementById("lblPick").innerText = pickCoords[0].toFixed(4) + ", " + pickCoords[1].toFixed(4);
   document.getElementById("lblDrop").innerText = dropCoords[0].toFixed(4) + ", " + dropCoords[1].toFixed(4);
   const km = haversineKm(pickCoords, dropCoords);
-  const pax = Math.max(1, parseInt(document.getElementById("bkPax").value||1));
+  const veh = document.getElementById("bkVehicle").value;
+  const dir = parseInt(document.getElementById("bkDir").value || 1);
+  const pax = veh === "Motosikal" ? 1 : Math.max(1, parseInt(document.getElementById("bkPax").value||1));
 
-  const perPaxTrip = km <= 5 ? (km * 1.50) : ((5 * 1.50) + ((km - 5) * 1.00));
-  const total = +(perPaxTrip * pax).toFixed(2);
+  let total = 0;
+  if(veh === "Motosikal"){
+    // Motosikal: 10km pertama RM1.00/km, atas 10km RM0.80/km (darab 1 atau 2 hala)
+    const oneWayMoto = km <= 10 ? (km * 1.00) : ((10 * 1.00) + ((km - 10) * 0.80));
+    total = +(oneWayMoto * dir).toFixed(2);
+    document.getElementById("lblFareMeta").innerText = "Jarak: " + km.toFixed(1) + " km • 🏍️ Motosikal (" + dir + " Hala)";
+    document.getElementById("lblRateNote").innerText = "Kadar Motosikal: 10km pertama RM1.00/km • Atas 10km RM0.80/km";
+  } else {
+    // Kereta: 5km pertama RM1.50/km/org, atas 5km RM1.00/km/org (1 Hala)
+    const perPaxTrip = km <= 5 ? (km * 1.50) : ((5 * 1.50) + ((km - 5) * 1.00));
+    total = +(perPaxTrip * pax).toFixed(2);
+    document.getElementById("lblFareMeta").innerText = "Jarak: " + km.toFixed(1) + " km • 🚗 Kereta (1 Hala • " + pax + " Org)";
+    document.getElementById("lblRateNote").innerText = "Kadar Kereta: 5km pertama RM1.50/km/org • Atas 5km RM1.00/km/org";
+  }
 
-  document.getElementById("lblKm").innerText = km.toFixed(1);
   document.getElementById("lblFare").innerText = total.toFixed(2);
+
+  const outOfZone = !isInsideActiveZones(pickCoords) || !isInsideActiveZones(dropCoords);
+  const zAlert = document.getElementById("zoneLockAlert");
+  if(zAlert) zAlert.classList.toggle("hide", !outOfZone);
 
   const overLimit = km > 15;
   const dAlert = document.getElementById("distLimitAlert");
@@ -541,8 +620,8 @@ function calcFareAndCheck(){
   const locked = isTimeLocked(dateVal, timeVal);
 
   document.getElementById("lockAlert").classList.toggle("hide", !locked);
-  document.getElementById("btnSubmitBooking").disabled = locked || overLimit;
-  return {km, total, pax, dateVal, timeVal};
+  document.getElementById("btnSubmitBooking").disabled = locked || overLimit || outOfZone;
+  return {km, total, pax, veh, dir: String(dir), dateVal, timeVal};
 }
 
 async function submitBooking(){
@@ -550,14 +629,16 @@ async function submitBooking(){
   if(!info.dateVal || !info.timeVal) return alert("Sila pilih tarikh dan masa perjalanan.");
   if(info.km > 15) return alert("Jarak melebihi had maksimum 15 km.");
 
+  const zKey = document.getElementById("bkZone").value;
+  const zoneName = (ZONES[zKey] || ZONES.KK).name;
   const payMethod = document.getElementById("bkPayMethod").value;
   const id = "PT" + Math.floor(1000 + Math.random()*9000);
   const booking = {
     id, uid: currentUser.uid, userName: currentUser.name, userPhone: currentUser.phone,
-    pkg: "Semasa", dir: "1", pax: info.pax, date: info.dateVal, time: info.timeVal,
-    payMethod, pick: pickCoords, drop: dropCoords, km: info.km, fare: info.total,
-    status: "PENDING", driverName:"", driverPlate:"", driverPhoto:"", driverPos: pickCoords,
-    createdAt: new Date().toISOString()
+    zone: zoneName, vehicle: info.veh, pkg: "Semasa", dir: info.dir, pax: info.pax,
+    date: info.dateVal, time: info.timeVal, payMethod, pick: pickCoords, drop: dropCoords,
+    km: info.km, fare: info.total, status: "PENDING", driverName:"", driverPlate:"",
+    driverPhoto:"", driverPos: pickCoords, createdAt: new Date().toISOString()
   };
   await fbPut("bookings/" + id, booking);
   currentBookingId = id;
@@ -565,10 +646,12 @@ async function submitBooking(){
   allBookings[id] = booking;
   renderActiveTrip();
 
-  const adminUrl = location.origin + location.pathname + "?admin=1";
-  const msg = "*PERMOHONAN TEMPAHAN BAHARU (" + id + ")*\nPenumpang: " + booking.userName + " (" + booking.userPhone + ")\nPerkhidmatan: Semasa (1 Hala) | " + booking.pax + " Org\nTarikh/Masa: " + booking.date + " @ " + booking.time + "\nJarak: " + booking.km + " km\nBayaran (" + booking.payMethod + "): *RM " + booking.fare.toFixed(2) + "*\n\nLuluskan di Panel Admin:\n" + adminUrl;
+    const adminUrl = location.origin + location.pathname + "?admin=1";
+  const vehIcon = info.veh === "Motosikal" ? "🏍️ Motosikal" : "🚗 Kereta";
+  const msg = "*PERMOHONAN TEMPAHAN BAHARU (" + id + ")*\nZon: *" + zoneName + "*\nKenderaan: *" + vehIcon + " (" + info.dir + " Hala)* | " + booking.pax + " Org\nPenumpang: " + booking.userName + " (" + booking.userPhone + ")\nTarikh/Masa: " + booking.date + " @ " + booking.time + "\nJarak: " + booking.km + " km\nBayaran (" + booking.payMethod + "): *RM " + booking.fare.toFixed(2) + "*\n\nLuluskan di Panel Admin:\n" + adminUrl;
   window.open(waUrl(ADMIN_WA, msg), "_blank");
 }
+
 function renderActiveTrip(){
   const b = allBookings[currentBookingId];
   if(!b) return;
@@ -577,7 +660,6 @@ function renderActiveTrip(){
 
   const banner = document.getElementById("tripStatusBanner");
   const drvBox = document.getElementById("driverAssignedBox");
-  const btnRec = document.getElementById("btnShareReceipt");
   const btnNew = document.getElementById("btnNewBooking");
 
   if(b.status==="PENDING"){
@@ -590,10 +672,10 @@ function renderActiveTrip(){
     document.getElementById("drvCardName").innerText = b.driverName || "Pemandu Pakmin";
     document.getElementById("drvCardPlate").innerText = b.driverPlate || "-";
     if(b.driverPhoto) document.getElementById("drvCardPhoto").src = b.driverPhoto;
+    btnNew.classList.remove("hide");
   } else if(b.status==="COMPLETED"){
     banner.className = "alert alert-g";
     banner.innerHTML = "🏁 <b>TUJUAN SAMPAI & SELESAI (" + b.id + ")</b><br><span style='font-size:11px'>💳 Pembayaran (" + (b.payMethod || "Tunai") + ") RM " + Number(b.fare).toFixed(2) + " Selesai. Terima kasih!</span>";
-    btnRec.classList.remove("hide");
     btnNew.classList.remove("hide");
   } else if(b.status==="REJECTED"){
     banner.className = "alert alert-r";
@@ -604,29 +686,74 @@ function renderActiveTrip(){
   document.getElementById("tripReceiptBox").innerHTML = "<b>No. Rujukan:</b> " + b.id + "<br><b>Perkhidmatan:</b> Semasa (1 Hala) • " + b.pax + " Org<br><b>Jadual:</b> " + b.date + " @ " + b.time + "<br><b>Kaedah Bayaran:</b> " + (b.payMethod || "Tunai") + "<br><b>Jumlah:</b> RM " + Number(b.fare).toFixed(2);
 
   if(!trackMap && typeof L !== "undefined"){
-    trackMap = L.map("trackMap").setView(b.pick, 14);
-    const tileUrl = ["https://", "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"].join("");
-    L.tileLayer(tileUrl).addTo(trackMap);
+    trackMap = L.map("trackMap").setView(b.pick, 15);
+    addSatelliteHybridLayer(trackMap);
     L.marker(b.pick).addTo(trackMap).bindPopup("Pick-Up");
     L.marker(b.drop).addTo(trackMap).bindPopup("Drop-Off");
-    const carIcon = L.divIcon({html:'<div style="font-size:26px">🚘</div>',className:''});
+    const carIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🚘</div>',className:''});
     carMarker = L.marker(b.driverPos || b.pick, {icon:carIcon}).addTo(trackMap);
   } else if(b.driverPos && carMarker){
     carMarker.setLatLng(b.driverPos);
   }
+  renderUserHistory();
 }
 
-function sharePassengerReceipt(){
+async function sharePassengerReceipt(){
   const b = allBookings[currentBookingId];
-  const msg = "*RESIT DIGITAL - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + b.id + "*\nStatus: Tujuan Sampai & Selesai\nKaedah Bayaran: " + (b.payMethod || "Tunai") + "\nJumlah: *RM " + Number(b.fare).toFixed(2) + " (SELESAI)*\nTerima kasih menggunakan perkhidmatan kami.";
-  window.open(waUrl("", msg), "_blank");
+  if(!b) return alert("Tiada rekod tempahan aktif ditemui.");
+  const proofImg = document.getElementById("payProofData").value;
+  if(proofImg){
+    await fbPatch("bookings/" + b.id, {payProof: proofImg});
+  }
+  const proofNote = proofImg ? "\n📸 *Bukti Foto Resit telah dimuat naik ke sistem Admin.*" : "";
+  const msg = "*RESIT / BUKTI BAYARAN - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + b.id + "*\nPenumpang: " + b.userName + " (" + b.userPhone + ")\nStatus: " + b.status + "\nKaedah Bayaran: *" + (b.payMethod || "Tunai") + "*\nJumlah: *RM " + Number(b.fare).toFixed(2) + "*" + proofNote;
+  window.open(waUrl(ADMIN_WA, msg), "_blank");
 }
 
 function resetBookingUI(){
   localStorage.removeItem("pt_booking_id"); currentBookingId="";
   document.getElementById("activeTripCard").classList.add("hide");
   document.getElementById("bookingFormCard").classList.remove("hide");
+  renderUserHistory();
 }
+
+function renderUserHistory(){
+  const hBox = document.getElementById("userHistoryList");
+  if(!hBox) return;
+  const myPhone = currentUser ? currentUser.phone : "";
+  const myUid = currentUser ? currentUser.uid : "";
+  const list = Object.values(allBookings).filter(b => (myUid && b.uid === myUid) || (myPhone && b.userPhone === myPhone)).reverse();
+  if(!list.length){
+    hBox.innerHTML = "<p style='color:#64748b'>Tiada sejarah perjalanan lagi.</p>";
+    return;
+  }
+  hBox.innerHTML = "";
+  list.forEach(b => {
+    const col = b.status==="COMPLETED"?"#059669":(b.status==="APPROVED"?"#0284c7":(b.status==="REJECTED"?"#dc2626":"#d97706"));
+    hBox.innerHTML += "<div style='border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;background:#f8fafc'><div style='display:flex;justify-content:space-between;font-weight:800'><span>" + b.id + " • " + b.date + " (" + b.time + ")</span><span style='color:" + col + "'>" + b.status + "</span></div><div style='color:#475569;margin:4px 0;font-size:11px'>Jarak: " + b.km + " km • " + b.pax + " Org • <b>RM " + Number(b.fare).toFixed(2) + "</b> (" + (b.payMethod||"Tunai") + ")</div><button class='btn btn-o' style='padding:6px;font-size:11px;margin-top:4px' onclick='repeatBooking(\"" + b.id + "\")'>🔄 Ulang Tempahan Ini</button></div>";
+  });
+}
+
+function repeatBooking(bid){
+  const b = allBookings[bid];
+  if(!b) return;
+  resetBookingUI();
+  pickCoords = [...b.pick];
+  dropCoords = [...b.drop];
+  document.getElementById("bkPax").value = b.pax || 1;
+  document.getElementById("bkPayMethod").value = b.payMethod || "Tunai";
+  document.getElementById("bkDate").valueAsDate = new Date();
+  document.getElementById("bkTime").value = "";
+  if(pickMarker && dropMarker && pickMap){
+    pickMarker.setLatLng(pickCoords);
+    dropMarker.setLatLng(dropCoords);
+    pickMap.setView(pickCoords, 15);
+  }
+  calcFareAndCheck();
+  document.getElementById("bookingFormCard").scrollIntoView({behavior:"smooth"});
+  alert("Laluan tempahan " + bid + " telah disalin! Sila pilih Tarikh & Masa baharu.");
+}
+
 
 function gmapsDir(dest, orig){
   const base = ["https://", "www.google", ".com/maps/dir/?api=1"].join("");
@@ -639,17 +766,25 @@ async function openDriverView(id){
   if(!b) return document.getElementById("drvTaskInfo").innerText = "Tugasan tidak dijumpai.";
   window.activeDrvBooking = b;
 
-  let dailyGross = 0, dailyTrips = 0;
+  const isMoto = b.vehicle === "Motosikal";
+  const commRate = isMoto ? 0.03 : 0.05;
+  const commPct = isMoto ? "3%" : "5%";
+  const netPct = isMoto ? "97%" : "95%";
+
+  let dailyGross = 0, dailyAdminComm = 0, dailyTrips = 0;
   Object.values(allBookings).forEach(item => {
     if(item.status === "COMPLETED" && item.date === b.date && item.driverName === b.driverName){
-      dailyGross += Number(item.fare || 0);
+      const fare = Number(item.fare || 0);
+      const r = item.vehicle === "Motosikal" ? 0.03 : 0.05;
+      dailyGross += fare;
+      dailyAdminComm += +(fare * r).toFixed(2);
       dailyTrips++;
     }
   });
-  const dailyAdmin5 = +(dailyGross * 0.05).toFixed(2);
-  const dailyNet95 = +(dailyGross - dailyAdmin5).toFixed(2);
+  const dailyNet = +(dailyGross - dailyAdminComm).toFixed(2);
+  const vehLabel = isMoto ? ("🏍️ Motosikal (" + (b.dir||"1") + " Hala)") : "🚗 Kereta (1 Hala)";
 
-  document.getElementById("drvTaskInfo").innerHTML = "<b>No. Rujukan:</b> " + b.id + "<br><b>Pemandu:</b> " + (b.driverName || "-") + " (" + (b.driverPlate || "-") + ")<br><b>Penumpang:</b> " + b.userName + " (" + b.userPhone + ")<br><b>Perkhidmatan:</b> Semasa (1 Hala) • " + b.pax + " Orang<br><b>Masa:</b> " + b.date + " @ " + b.time + "<br><b>Kaedah Bayaran:</b> <b>" + (b.payMethod || "Tunai") + "</b><br><b>Jumlah Kutipan Trip Ini:</b> <span style='color:#059669;font-weight:800'>RM " + Number(b.fare).toFixed(2) + "</span><div style='margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:12px'><b>📊 Ringkasan Pendapatan Hari Ini (" + b.date + "):</b><br>Trip Selesai: <b>" + dailyTrips + "</b> | Kasar: <b>RM " + dailyGross.toFixed(2) + "</b><br>Bersih Pemandu (95%): <b style='color:#059669'>RM " + dailyNet95.toFixed(2) + "</b><br>Caj Admin Harian (5%): <b style='color:#b91c1c'>RM " + dailyAdmin5.toFixed(2) + "</b><br><span style='font-size:11px;color:#92400e'>⏰ Caj Admin 5% hendaklah dibayar sebelum jam 12:00 malam setiap hari.</span></div>";
+  document.getElementById("drvTaskInfo").innerHTML = "<b>No. Rujukan:</b> " + b.id + "<br><b>Zon:</b> " + (b.zone || "Kota Kinabalu") + "<br><b>Kenderaan:</b> " + vehLabel + " • " + b.pax + " Orang<br><b>Pemandu:</b> " + (b.driverName || "-") + " (" + (b.driverPlate || "-") + ")<br><b>Penumpang:</b> " + b.userName + " (" + b.userPhone + ")<br><b>Masa:</b> " + b.date + " @ " + b.time + "<br><b>Kaedah Bayaran:</b> <b>" + (b.payMethod || "Tunai") + "</b><br><b>Jumlah Kutipan Trip Ini:</b> <span style='color:#059669;font-weight:800'>RM " + Number(b.fare).toFixed(2) + "</span><div style='margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:12px'><b>📊 Ringkasan Pendapatan Hari Ini (" + b.date + "):</b><br>Trip Selesai: <b>" + dailyTrips + "</b> | Kasar: <b>RM " + dailyGross.toFixed(2) + "</b><br>Bersih Pemandu (" + netPct + "): <b style='color:#059669'>RM " + dailyNet.toFixed(2) + "</b><br>Caj Admin Harian (" + commPct + "): <b style='color:#b91c1c'>RM " + dailyAdminComm.toFixed(2) + "</b><br><span style='font-size:11px;color:#92400e'>⏰ Caj Admin hendaklah dibayar sebelum jam 12:00 malam setiap hari.</span></div>";
   document.getElementById("drvNavPick").href = gmapsDir(b.pick, null);
   document.getElementById("drvNavDrop").href = gmapsDir(b.drop, b.pick);
   if(b.status==="COMPLETED") showDriverCommission(b);
@@ -675,22 +810,31 @@ async function completeTripByDriver(){
 
 function showDriverCommission(b){
   const total = Number(b.fare);
-  const admin5 = +(total * 0.05).toFixed(2);
-  const drv95 = +(total - admin5).toFixed(2);
+  const isMoto = b.vehicle === "Motosikal";
+  const rate = isMoto ? 0.03 : 0.05;
+  const pct = isMoto ? "3%" : "5%";
+  const netPct = isMoto ? "97%" : "95%";
+  const adminComm = +(total * rate).toFixed(2);
+  const drvNet = +(total - adminComm).toFixed(2);
   const box = document.getElementById("drvCommissionBox");
   box.classList.remove("hide");
-  box.innerHTML = "<b>✅ TUGASAN LENGKAP (" + b.id + ")</b><br>Kutipan Trip (" + (b.payMethod||"Tunai") + "): RM " + total.toFixed(2) + "<br>Bahagian Pemandu (95%): <b>RM " + drv95.toFixed(2) + "</b><br>Caj Admin (5%): <b style='color:#b91c1c'>RM " + admin5.toFixed(2) + "</b><br><span style='font-size:11px'>⏰ Sila jelaskan caj Admin 5% sebelum jam 12:00 malam hari ini.</span>";
+  box.innerHTML = "<b>✅ TUGASAN LENGKAP (" + b.id + ")</b><br>Kutipan Trip (" + (b.payMethod||"Tunai") + "): RM " + total.toFixed(2) + "<br>Bahagian Pemandu (" + netPct + "): <b>RM " + drvNet.toFixed(2) + "</b><br>Caj Admin (" + pct + "): <b style='color:#b91c1c'>RM " + adminComm.toFixed(2) + "</b><br><span style='font-size:11px'>⏰ Sila jelaskan caj Admin sebelum jam 12:00 malam hari ini.</span>";
   document.getElementById("btnDrvPayAdmin").classList.remove("hide");
 }
 
 function sendCommissionWhatsApp(){
   const b = window.activeDrvBooking;
   const total = Number(b.fare);
-  const admin5 = +(total * 0.05).toFixed(2);
-  const drv95 = +(total - admin5).toFixed(2);
-  const msg = "*LAPORAN TUGASAN LENGKAP - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + b.id + "*\nPemandu: " + (b.driverName || "-") + "\nBayaran (" + (b.payMethod||"Tunai") + "): *RM " + total.toFixed(2) + "*\nPendapatan Pemandu (95%): *RM " + drv95.toFixed(2) + "*\nCaj Admin (5%): *RM " + admin5.toFixed(2) + "*\n\n_(Bayaran caj 5% dijelaskan sebelum jam 12:00 malam setiap hari)_";
+  const isMoto = b.vehicle === "Motosikal";
+  const rate = isMoto ? 0.03 : 0.05;
+  const pct = isMoto ? "3%" : "5%";
+  const netPct = isMoto ? "97%" : "95%";
+  const adminComm = +(total * rate).toFixed(2);
+  const drvNet = +(total - adminComm).toFixed(2);
+  const msg = "*LAPORAN TUGASAN LENGKAP - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + b.id + "*\nKenderaan: " + (b.vehicle||"Kereta") + "\nPemandu: " + (b.driverName || "-") + "\nBayaran (" + (b.payMethod||"Tunai") + "): *RM " + total.toFixed(2) + "*\nPendapatan Pemandu (" + netPct + "): *RM " + drvNet.toFixed(2) + "*\nCaj Admin (" + pct + "): *RM " + adminComm.toFixed(2) + "*\n\n_(Bayaran caj dijelaskan sebelum jam 12:00 malam setiap hari)_";
   window.open(waUrl(ADMIN_WA, msg), "_blank");
 }
+  
 function switchAdminTab(tab, el){
   document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
   el.classList.add("active");
@@ -703,51 +847,57 @@ function renderAdmin(){
   const keys = Object.keys(allBookings).reverse();
   const todayStr = new Date().toISOString().slice(0,10);
 
-  let totalDone=0, todayDone=0, todayCount=0;
+  let totalDone=0, totalComm=0, todayDone=0, todayComm=0, todayCount=0;
   bList.innerHTML = keys.length ? "" : "<div class='card'>Tiada rekod tempahan.</div>";
 
   keys.forEach(k=>{
     const b = allBookings[k];
+    const isMoto = b.vehicle === "Motosikal";
+    const rate = isMoto ? 0.03 : 0.05;
     if(b.status==="COMPLETED"){
       const f = Number(b.fare || 0);
+      const c = +(f * rate).toFixed(2);
       totalDone += f;
-      if(b.date === todayStr){ todayDone += f; todayCount++; }
+      totalComm += c;
+      if(b.date === todayStr){ todayDone += f; todayComm += c; todayCount++; }
     }
     const activeDrivers = [1,2,3,4,5,6,7,8,9,10].filter(i=>driverSlots[i] && driverSlots[i].active);
     let drvOpts = "<option value=''>-- Pilih Slot Pemandu Aktif (1-10) --</option>";
     activeDrivers.forEach(i=> drvOpts += "<option value='" + i + "'>#" + i + " " + driverSlots[i].name + " (" + driverSlots[i].plate + ")</option>");
 
-        const delBkBtn = "<button class='btn btn-r' style='font-size:11px;padding:8px;margin-top:6px' onclick='deleteBooking(\"" + b.id + "\")'>🗑️ Padam Tempahan</button>";
+    const vehBadge = isMoto
+      ? "<span style='background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:800'>🏍️ MOTOSIKAL (" + (b.dir||"1") + " Hala • 3%)</span>"
+      : "<span style='background:#e0f2fe;color:#075985;padding:2px 6px;border-radius:6px;font-size:10px;font-weight:800'>🚗 KERETA (1 Hala • 5%)</span>";
+
+    const delBkBtn = "<button class='btn btn-r' style='font-size:11px;padding:8px;margin-top:6px' onclick='deleteBooking(\"" + b.id + "\")'>🗑️ Padam Tempahan</button>";
     let actionHTML = "";
     if(b.status === "PENDING"){
       actionHTML = "<select id='selDrv_" + b.id + "' onchange='fillManualDrv(\"" + b.id + "\",this.value)'>" + drvOpts + "</select>" +
-      "<div class='grid2'><input id='manName_" + b.id + "' placeholder='Nama Pemandu'><input id='manPlate_" + b.id + "' placeholder='No. Plat Kereta'></div>" +
+      "<div class='grid2'><input id='manName_" + b.id + "' placeholder='Nama Pemandu'><input id='manPlate_" + b.id + "' placeholder='No. Plat Kenderaan'></div>" +
       "<div class='grid2'><button class='btn' style='background:#f59e0b;color:#fff;font-size:12px' onclick='approveBooking(\"" + b.id + "\")'>⏳ Approve (Pending)</button><button class='btn btn-r' style='font-size:12px' onclick='rejectBooking(\"" + b.id + "\")'>❌ Tolak</button></div>" + delBkBtn;
     } else {
-      const doneBtn = b.status === "APPROVED" ? "<button class='btn btn-o' style='font-size:11px;padding:8px' onclick='adminMarkDone(\"" + b.id + "\")'>🏁 Selesai (5%)</button>" : "";
+      const doneBtn = b.status === "APPROVED" ? "<button class='btn btn-o' style='font-size:11px;padding:8px' onclick='adminMarkDone(\"" + b.id + "\")'>🏁 Selesai (" + (isMoto?"3%":"5%") + ")</button>" : "";
       actionHTML = "<div style='font-size:11px;color:#334155'>Pemandu: <b>" + (b.driverName||"-") + " (" + (b.driverPlate||"-") + ")</b></div>" +
       "<div class='grid2' style='margin-top:6px'><button class='btn btn-w' style='font-size:11px;padding:8px' onclick='shareToDriverWA(\"" + b.id + "\")'>📲 Kongsi Tugasan Pemandu</button>" + doneBtn + "</div>" + delBkBtn;
     }
 
     const statusCol = b.status==="COMPLETED"?"#059669":(b.status==="APPROVED"?"#0284c7":"#d97706");
-    bList.innerHTML += "<div class='card' style='font-size:12px'><div style='display:flex;justify-content:space-between;font-weight:800'><span>" + b.id + " • " + b.userName + "</span><span style='color:" + statusCol + "'>" + b.status + "</span></div><div style='color:#475569;margin:4px 0'>Semasa (1 Hala) • " + b.date + " @ " + b.time + " • <b>RM " + Number(b.fare).toFixed(2) + "</b> (" + (b.payMethod||"Tunai") + ")</div>" + actionHTML + "</div>";
+    bList.innerHTML += "<div class='card' style='font-size:12px'><div style='display:flex;justify-content:space-between;font-weight:800'><span>" + b.id + " • " + b.userName + "</span><span style='color:" + statusCol + "'>" + b.status + "</span></div><div style='margin:4px 0'>" + vehBadge + " • <span style='font-size:11px;color:#334155'>Zon: <b>" + (b.zone||"Kota Kinabalu") + "</b></span></div><div style='color:#475569;margin:4px 0'>" + b.date + " @ " + b.time + " • " + b.pax + " Org • <b>RM " + Number(b.fare).toFixed(2) + "</b> (" + (b.payMethod||"Tunai") + ")</div>" + actionHTML + "</div>";
   });
 
-  const todayAdmin5 = +(todayDone * 0.05).toFixed(2);
-  const totalAdmin5 = +(totalDone * 0.05).toFixed(2);
   document.getElementById("finTodayTotal").innerText = "RM " + todayDone.toFixed(2);
-  document.getElementById("finTodayAdmin5").innerText = "RM " + todayAdmin5.toFixed(2);
-  document.getElementById("finTodayDrv95").innerText = "RM " + (todayDone - todayAdmin5).toFixed(2);
+  document.getElementById("finTodayAdmin5").innerText = "RM " + todayComm.toFixed(2);
+  document.getElementById("finTodayDrv95").innerText = "RM " + (todayDone - todayComm).toFixed(2);
   document.getElementById("finTodayTrips").innerText = todayCount;
   document.getElementById("finTotal").innerText = "RM " + totalDone.toFixed(2);
-  document.getElementById("finAdmin5").innerText = "RM " + totalAdmin5.toFixed(2);
+  document.getElementById("finAdmin5").innerText = "RM " + totalComm.toFixed(2);
 
   const dCont = document.getElementById("driverSlotsContainer");
   dCont.innerHTML = "";
   for(let i=1; i<=10; i++){
     const s = driverSlots[i] || {active:false,name:"",plate:"",photo:""};
     const imgHtml = s.photo ? "<img src='" + s.photo + "' class='avatar'>" : "<div class='avatar' style='display:flex;align-items:center;justify-content:center;font-size:10px'>Foto</div>";
-    dCont.innerHTML += "<div style='border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:8px;background:#f8fafc'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px'><b>Slot Pemandu #" + i + "</b><label class='switch'><input type='checkbox' " + (s.active?"checked":"") + " onchange='toggleSlot(" + i + ",this.checked)'><span class='slider'></span></label></div><div style='display:flex;gap:8px;align-items:center'>" + imgHtml + "<div style='flex:1'><input id='slotName_" + i + "' value='" + s.name + "' placeholder='Nama Pemandu (cth: PAKMIN)' style='margin:2px 0'><input id='slotPlate_" + i + "' value='" + s.plate + "' placeholder='No. Plat Kereta' style='margin:2px 0'></div></div><input type='file' accept='image/*' onchange='compressImg(this,\"slotPhoto_" + i + "\")' style='font-size:11px;margin:4px 0'><input type='hidden' id='slotPhoto_" + i + "' value='" + (s.photo||"") + "'><button class='btn btn-p' style='padding:7px;font-size:11px' onclick='saveSlot(" + i + ")'>💾 Simpan Slot #" + i + "</button></div>";
+    dCont.innerHTML += "<div style='border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:8px;background:#f8fafc'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px'><b>Slot Pemandu #" + i + "</b><label class='switch'><input type='checkbox' " + (s.active?"checked":"") + " onchange='toggleSlot(" + i + ",this.checked)'><span class='slider'></span></label></div><div style='display:flex;gap:8px;align-items:center'>" + imgHtml + "<div style='flex:1'><input id='slotName_" + i + "' value='" + s.name + "' placeholder='Nama Pemandu (cth: PAKMIN)' style='margin:2px 0'><input id='slotPlate_" + i + "' value='" + s.plate + "' placeholder='No. Plat Kenderaan' style='margin:2px 0'></div></div><input type='file' accept='image/*' onchange='compressImg(this,\"slotPhoto_" + i + "\")' style='font-size:11px;margin:4px 0'><input type='hidden' id='slotPhoto_" + i + "' value='" + (s.photo||"") + "'><button class='btn btn-p' style='padding:7px;font-size:11px' onclick='saveSlot(" + i + ")'>💾 Simpan Slot #" + i + "</button></div>";
   }
 
   const uList = document.getElementById("admUsersList");
@@ -756,7 +906,7 @@ function renderAdmin(){
   uKeys.forEach(uid=>{
     const u = allUsers[uid];
     const uCol = u.status==="VERIFIED"?"#059669":"#d97706";
-        const appBtn = u.status!=="VERIFIED" ? "<button class='btn btn-g' style='width:auto;padding:6px 10px;font-size:11px' onclick='verifyUser(\"" + uid + "\")'>✅ Approve</button>" : "";
+    const appBtn = u.status!=="VERIFIED" ? "<button class='btn btn-g' style='width:auto;padding:6px 10px;font-size:11px' onclick='verifyUser(\"" + uid + "\")'>✅ Approve</button>" : "";
     const delBtn = "<button class='btn btn-r' style='width:auto;padding:6px 10px;font-size:11px' onclick='deleteUser(\"" + uid + "\")'>🗑️ Padam</button>";
     uList.innerHTML += "<div style='border-bottom:1px solid #e2e8f0;padding:8px 0;display:flex;gap:10px;align-items:center'><img src='" + u.photo + "' class='avatar'><div style='flex:1;font-size:11px'><b>" + u.name + "</b> (" + u.phone + ")<br>" + u.idType + ": ******" + u.idLast6 + " • " + u.addr + "<br>Status: <b style='color:" + uCol + "'>" + u.status + "</b></div><div style='display:flex;flex-direction:column;gap:4px'>" + appBtn + delBtn + "</div></div>";
   });
@@ -773,13 +923,13 @@ function fillManualDrv(bid, slotIdx){
 async function approveBooking(bid){
   const dName = document.getElementById("manName_" + bid).value.trim();
   const dPlate = document.getElementById("manPlate_" + bid).value.trim();
-  if(!dName || !dPlate) return alert("Sila masukkan Nama Pemandu & No. Plat Kereta sebelum Approve.");
+  if(!dName || !dPlate) return alert("Sila masukkan Nama Pemandu & No. Plat Kenderaan sebelum Approve.");
   const dPhoto = window["selPhoto_" + bid] || "";
   await fbPatch("bookings/" + bid, {status:"APPROVED", driverName:dName, driverPlate:dPlate, driverPhoto:dPhoto});
   await syncAll();
   const b = allBookings[bid];
   const trackUrl = location.origin + location.pathname + "?id=" + bid;
-  const msg = "*TEMPAHAN DILULUSKAN (APPROVED) - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + bid + "*\nPemandu: *" + dName + "*\nNo. Plat: *" + dPlate + "*\nBayaran (" + (b.payMethod||"Tunai") + "): *RM " + Number(b.fare).toFixed(2) + "*\n\nKlik untuk lihat lokasi kenderaan:\n" + trackUrl;
+  const msg = "*TEMPAHAN DILULUSKAN (APPROVED) - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + bid + "*\nKenderaan: *" + (b.vehicle||"Kereta") + "*\nPemandu: *" + dName + "*\nNo. Plat: *" + dPlate + "*\nBayaran (" + (b.payMethod||"Tunai") + "): *RM " + Number(b.fare).toFixed(2) + "*\n\nKlik untuk lihat lokasi kenderaan:\n" + trackUrl;
   window.open(waUrl(b.userPhone, msg), "_blank");
 }
 
@@ -795,12 +945,12 @@ function shareToDriverWA(bid){
   const drvLink = location.origin + location.pathname + "?driver=" + bid;
   const navPick = gmapsDir(b.pick, null);
   const navDrop = gmapsDir(b.drop, b.pick);
-  const msg = "*TUGASAN PEMANDU - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + bid + "*\nPenumpang: " + b.userName + " (" + b.userPhone + ")\nMasa: " + b.date + " @ " + b.time + "\nKaedah Bayaran: *" + (b.payMethod||"Tunai") + "* (RM " + Number(b.fare).toFixed(2) + ")\n\n1️⃣ *Navigasi Pick-Up:*\n" + navPick + "\n\n2️⃣ *Navigasi Drop-Off:*\n" + navDrop + "\n\n3️⃣ *Klik Tugasan Lengkap, Pendapatan Harian & Live GPS:*\n" + drvLink;
+  const msg = "*TUGASAN PEMANDU - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + bid + "*\nZon: *" + (b.zone||"Kota Kinabalu") + "*\nKenderaan: *" + (b.vehicle||"Kereta") + " (" + (b.dir||"1") + " Hala)*\nPenumpang: " + b.userName + " (" + b.userPhone + ")\nMasa: " + b.date + " @ " + b.time + "\nKaedah Bayaran: *" + (b.payMethod||"Tunai") + "* (RM " + Number(b.fare).toFixed(2) + ")\n\n1️⃣ *Navigasi Pick-Up:*\n" + navPick + "\n\n2️⃣ *Navigasi Drop-Off:*\n" + navDrop + "\n\n3️⃣ *Klik Tugasan Lengkap, Pendapatan Harian & Live GPS:*\n" + drvLink;
   window.open(waUrl("", msg), "_blank");
 }
 
 async function adminMarkDone(bid){
-  if(!confirm("Tandakan trip selesai dan kira komisen 5%?")) return;
+  if(!confirm("Tandakan trip selesai dan kira komisen?")) return;
   await fbPatch("bookings/" + bid, {status:"COMPLETED"});
   await syncAll();
 }
@@ -820,7 +970,6 @@ async function saveSlot(i){
   alert("Slot Pemandu #" + i + " disimpan!");
   await syncAll();
 }
-
 async function verifyUser(uid){
   await fbPatch("users/" + uid, {status:"VERIFIED"});
   await syncAll();
@@ -838,15 +987,16 @@ async function deleteUser(uid){
   if(!confirm("Adakah anda pasti mahu memadam rekod pengguna ini secara kekal?")) return;
   await fetch(DB_URL + "/users/" + uid + ".json", {method:"DELETE"});
   await syncAll();
-}
- 
+} 
 function exportCSV(){
-  let csv = "No Rujukan,Tarikh,Masa,Penumpang,Telefon,Perkhidmatan,Jarak KM,Kaedah Bayaran,Jumlah RM,Komisen Admin 5%,Pemandu 95%,Status,Pemandu,No Plat\n";
+  let csv = "No Rujukan,Zon,Kenderaan,Hala,Tarikh,Masa,Penumpang,Telefon,Jarak KM,Kaedah Bayaran,Jumlah RM,Kadar Komisen,Komisen Admin RM,Pendapatan Pemandu RM,Status,Pemandu,No Plat\n";
   Object.values(allBookings).forEach(b=>{
     const f = Number(b.fare||0);
-    const c5 = (f*0.05).toFixed(2);
-    const d95 = (f-c5).toFixed(2);
-    csv += b.id + "," + b.date + "," + b.time + ",\"" + b.userName + "\"," + b.userPhone + ",Semasa 1 Hala," + b.km + "," + (b.payMethod||"Tunai") + "," + f.toFixed(2) + "," + c5 + "," + d95 + "," + b.status + ",\"" + (b.driverName||"") + "\"," + (b.driverPlate||"") + "\n";
+    const isMoto = b.vehicle === "Motosikal";
+    const rate = isMoto ? 0.03 : 0.05;
+    const cAdmin = (f * rate).toFixed(2);
+    const dNet = (f - cAdmin).toFixed(2);
+    csv += b.id + ",\"" + (b.zone||"Kota Kinabalu") + "\"," + (b.vehicle||"Kereta") + "," + (b.dir||"1") + " Hala," + b.date + "," + b.time + ",\"" + b.userName + "\"," + b.userPhone + "," + b.km + "," + (b.payMethod||"Tunai") + "," + f.toFixed(2) + "," + (isMoto?"3%":"5%") + "," + cAdmin + "," + dNet + "," + b.status + ",\"" + (b.driverName||"") + "\"," + (b.driverPlate||"") + "\n";
   });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
