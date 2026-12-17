@@ -950,8 +950,71 @@ function renderUserHistory(){
   hBox.innerHTML = "";
   list.forEach(b => {
     const col = b.status==="COMPLETED"?"#059669":(b.status==="APPROVED"?"#0284c7":(b.status==="REJECTED"?"#dc2626":"#d97706"));
-    hBox.innerHTML += "<div style='border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;background:#f8fafc'><div style='display:flex;justify-content:space-between;font-weight:800'><span>" + b.id + " • " + b.date + " (" + b.time + ")</span><span style='color:" + col + "'>" + b.status + "</span></div><div style='color:#475569;margin:4px 0;font-size:11px'>Jarak: " + b.km + " km • " + b.pax + " Org • <b>RM " + Number(b.fare).toFixed(2) + "</b> (" + (b.payMethod||"Tunai") + ")</div><button class='btn btn-o' style='padding:6px;font-size:11px;margin-top:4px' onclick='repeatBooking(\"" + b.id + "\")'>🔄 Ulang Tempahan Ini</button></div>";
+    const isVerified = (b.status === "COMPLETED" && b.receiptVerified === true);
+    const pdfBtn = isVerified
+      ? "<button class='btn btn-g' style='padding:6px 8px;font-size:11px' onclick='downloadCustomerReceiptPDF(\"" + b.id + "\")'>📄 Muat Turun Resit PDF</button>"
+      : "<button class='btn btn-r' style='padding:6px 8px;font-size:11px;opacity:0.85' onclick='alert(\"Resit PDF masih dalam semakan Admin. Sila tunggu pengesahan daripada pengurusan.\")'>🔒 Resit Belum Disahkan</button>";
+
+    hBox.innerHTML += "<div style='border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;background:#f8fafc'>" +
+      "<div style='display:flex;justify-content:space-between;font-weight:800'><span>" + b.id + " • " + b.date + " (" + b.time + ")</span><span style='color:" + col + "'>" + b.status + "</span></div>" +
+      "<div style='color:#475569;margin:4px 0;font-size:11px'>" + (b.zone||"KK") + " • " + (b.vehicle||"Kereta") + " • Jarak: " + b.km + " km • <b>RM " + Number(b.fare).toFixed(2) + "</b> (" + (b.payMethod||"Tunai") + ")</div>" +
+      "<div class='grid2' style='margin-top:6px'><button class='btn btn-o' style='padding:6px 8px;font-size:11px' onclick='repeatBooking(\"" + b.id + "\")'>🔄 Ulang Tempahan</button>" + pdfBtn + "</div></div>";
   });
+}
+
+function downloadCustomerReceiptPDF(bid){
+  const b = allBookings[bid];
+  if(!b || b.status !== "COMPLETED" || b.receiptVerified !== true){
+    return alert("Resit PDF belum disahkan oleh Admin.");
+  }
+  if(!window.jspdf || !window.jspdf.jsPDF) return alert("Pustaka PDF sedang dimuatkan, sila cuba sebentar lagi.");
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  // Kepala Rasmi Resit
+  doc.setFillColor(10, 37, 64);
+  doc.rect(0, 0, 210, 36, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text("PAKMIN TRANSPORTER (Penguin Go)", 105, 14, {align: "center"});
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text("Emel: pakmintransporter@gmail.com", 105, 21, {align: "center"});
+  doc.text("Kota Kinabalu, Sabah", 105, 27, {align: "center"});
+
+  // Tajuk Resit
+  doc.setTextColor(15, 23, 42);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("RESIT RASMI PERJALANAN PELANGGAN (OFFICIAL RECEIPT)", 14, 48);
+
+  // Kotak Butiran Resit
+  doc.setFillColor(248, 250, 252);
+  doc.rect(14, 54, 182, 76, "F");
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text("No. Rujukan Resit : " + b.id, 18, 63);
+  doc.text("Nama Penumpang : " + (b.userName || "-"), 18, 70);
+  doc.text("No. Telefon : " + (b.userPhone || "-"), 18, 77);
+  doc.text("Tarikh & Masa Perjalanan : " + b.date + " @ " + b.time, 18, 84);
+  doc.text("Zon & Kenderaan : " + (b.zone || "Kota Kinabalu") + " • " + (b.vehicle || "Kereta") + " (" + (b.dir || "1") + " Hala)", 18, 91);
+  doc.text("Jarak & Penumpang : " + b.km + " km • " + (b.pax || 1) + " Orang", 18, 98);
+  doc.text("Pemandu & No. Plat : " + (b.driverName || "-") + " (" + (b.driverPlate || "-") + ")", 18, 105);
+  doc.text("Kaedah Bayaran : " + (b.payMethod || "Tunai"), 18, 112);
+
+  doc.setTextColor(5, 150, 105);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.text("JUMLAH DIBAYAR : RM " + Number(b.fare).toFixed(2) + " (DISAHKAN / PAID)", 18, 123);
+
+  doc.setTextColor(100, 116, 139);
+  doc.setFont("helvetica", "italic");
+  doc.setFontSize(9);
+  doc.text("Resit ini dijana secara digital dan telah disahkan oleh pengurusan PAKMIN TRANSPORTER.", 14, 140);
+
+  doc.save("Resit_Pakmin_" + b.id + ".pdf");
 }
 
 function repeatBooking(bid){
