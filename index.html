@@ -299,6 +299,14 @@ const DB_URL = "https://pakmin-transporter-default-rtdb.asia-southeast1.firebase
 const ADMIN_WA = "601176073820";
 const ADMIN_PASS = "3820";
 
+function formatWA(phone, defaultCountryCode = "60") {
+  let clean = String(phone || "").replace(/\D/g, "");
+  if (clean.startsWith("0")) {
+    clean = defaultCountryCode + clean.substring(1);
+  }
+  return clean;
+}
+
 let currentUser = JSON.parse(localStorage.getItem("pt_user") || "null");
 let currentBookingId = localStorage.getItem("pt_booking_id") || "";
 let allBookings = {}, allUsers = {}, driverSlots = {1:{active:false,name:"",plate:"",photo:""},2:{active:false,name:"",plate:"",photo:""},3:{active:false,name:"",plate:"",photo:""}};
@@ -410,7 +418,7 @@ Identiti: ${currentUser.idType} (******${currentUser.idLast6})
 
 Sila semak foto bukti & sahkan dalam masa 24 jam di Panel Admin:
 ${link}`;
-  window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://wa.me/${formatWA(ADMIN_WA)}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
 function showPendingUserUI(){
@@ -562,7 +570,7 @@ Jarak: ${booking.km} km | Tambang Tunai: *RM ${booking.fare.toFixed(2)}*
 
 Luluskan di Panel Admin:
 ${adminUrl}`;
-  window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://wa.me/${formatWA(ADMIN_WA)}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
 function renderActiveTrip(){
@@ -684,7 +692,7 @@ Pendapatan Pemandu: *RM ${drv95.toFixed(2)}*
 Admin Caj (5%): *RM ${admin5.toFixed(2)}*
 
 _(Bayaran 5% perlu dijelaskan untuk mengelakkan sekatan tugasan)_`;
-  window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://wa.me/${formatWA(ADMIN_WA)}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
 // 4. ADMIN DASHBOARD
@@ -811,7 +819,7 @@ Jumlah Tunai: *RM ${Number(b.fare).toFixed(2)}*
 
 Klik untuk lihat lokasi kenderaan:
 ${trackUrl}`;
-  window.open(`https://wa.me/6${b.userPhone.replace(/^0/,'')}?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://wa.me/${formatWA(b.userPhone)}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
 async function rejectBooking(bid){
@@ -875,7 +883,7 @@ Tahniah ${u.name}, pendaftaran anda telah diluluskan.
 
 Sila buka aplikasi untuk mula membuat tempahan:
 ${appUrl}`;
-  window.open(`https://wa.me/6${u.phone.replace(/^0/,'')}?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://wa.me/${formatWA(u.phone)}?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
 function exportCSV(){
