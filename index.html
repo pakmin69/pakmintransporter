@@ -340,7 +340,20 @@ async function init(){
   const params = new URLSearchParams(location.search);
   if(params.get("admin")==="1") return toggleAdminMode(true);
   if(params.get("driver")) return openDriverView(params.get("driver"));
-  if(params.get("id")){ currentBookingId = params.get("id"); localStorage.setItem("pt_booking_id",currentBookingId); }
+  if(params.get("id")){
+    currentBookingId = params.get("id");
+    localStorage.setItem("pt_booking_id", currentBookingId);
+    const b = allBookings[currentBookingId] || await fbGet("bookings/" + currentBookingId);
+    if(b){
+      allBookings[currentBookingId] = b;
+      showView("viewPassenger");
+      document.getElementById("profName").innerText = b.userName || "Penumpang";
+      document.getElementById("profSub").innerText = "Penjejakan Tempahan • " + b.id;
+      renderActiveTrip();
+      setInterval(syncAll, 4000);
+      return;
+    }
+  }
   if(!currentUser) showView("viewCover");
   else await checkUserStatus();
   setInterval(syncAll, 4000);
