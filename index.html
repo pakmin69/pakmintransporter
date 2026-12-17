@@ -156,6 +156,144 @@ input:checked+.slider:before{transform:translateX(20px)}
   <!-- ACTIVE TRIP / TRACKING CARD -->
   <div id="activeTripCard" class="card hide">
     <div id="tripStatusBanner" class="alert alert-y">Menunggu Kelulusan Pengurusan...</div>
+    <div id="driverAssignedBox" class="hide" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+      <img id="drvCardPhoto" class="avatar">
+      <div>
+        <div style="font-size:11px;color:#64748b">Pemandu Ditugaskan:</div>
+        <div style="font-size:14px;font-weight:800" id="drvCardName"></div>
+        <div style="font-size:12px;font-weight:700;color:var(--b2)" id="drvCardPlate"></div>
+      </div>
+    </div>
+    <div id="trackMap" class="map-box"></div>
+    <div id="tripReceiptBox" style="font-size:12px;line-height:1.6;background:#f8fafc;padding:10px;border-radius:8px;margin-top:8px"></div>
+    <button id="btnShareReceipt" class="btn btn-w hide" style="margin-top:8px" onclick="sharePassengerReceipt()">📲 Simpan / Hantar Resit Selesai ke WhatsApp</button>
+    <button id="btnNewBooking" class="btn btn-o hide" style="margin-top:8px" onclick="resetBookingUI()">➕ Buat Tempahan Baharu</button>
+  </div>
+
+  <!-- BOOKING FORM -->
+  <div id="bookingFormCard" class="card">
+    <h3 style="font-size:15px;margin-bottom:4px">Tempahan Angkut Semasa (1 Hala)</h3>
+    <p style="font-size:11px;color:#64748b;margin-bottom:8px">Waktu Operasi: <b>8:00 Pagi – 10:00 Malam</b> • Had Jarak: <b>Maksimum 15 km</b></p>
+
+    <div class="highlight-box">
+      <b>📢 Perlukan Charter Mingguan / Bulanan?</b><br>
+      <span style="font-size:11px">Sila berurusan terus melalui talian pengurusan untuk pakej khas:</span>
+      <a href="https://wa.me." target="_blank" class="btn btn-w" style="margin-top:6px;padding:7px;font-size:11px;text-decoration:none">📞 Klik Hubungi 011-76073820</a>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label>Tarikh Perjalanan *</label>
+        <input type="date" id="bkDate" onchange="calcFareAndCheck()">
+      </div>
+      <div>
+        <label>Masa (8:00 PG – 10:00 MLM) *</label>
+        <input type="time" id="bkTime" min="08:00" max="22:00" onchange="calcFareAndCheck()">
+      </div>
+    </div>
+
+    <div id="lockAlert" class="alert alert-r hide">Masa atau tarikh tidak tersedia.</div>
+
+    <div class="grid2">
+      <div>
+        <label>Bilangan Penumpang (Org) *</label>
+        <input type="number" id="bkPax" value="1" min="1" max="6" onchange="calcFareAndCheck()">
+      </div>
+      <div>
+        <label>Kaedah Bayaran *</label>
+        <select id="bkPayMethod" onchange="calcFareAndCheck()">
+          <option value="Tunai">Tunai (Cash)</option>
+          <option value="QR">DuitNow QR</option>
+          <option value="Transfer">Bank Transfer</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Tetapkan Pin Lokasi di Peta (1 Hala) *</label>
+    <p style="font-size:11px;color:#64748b">Seret pin <b>Biru (Pick-Up)</b> & <b>Merah (Drop-Off)</b> (Maksimum 15 km).</p>
+    <div class="grid2" style="margin:6px 0">
+      <button type="button" class="btn btn-o" style="padding:7px;font-size:11px" onclick="useMyGPS()">📍 GPS Pick-Up Saya</button>
+      <button type="button" class="btn btn-o" style="padding:7px;font-size:11px" onclick="resetPins()">🔄 Reset Pin KK</button>
+    </div>
+    <div id="pickMap" class="map-box"></div>
+    <div style="font-size:11px;color:#334155;margin-bottom:6px">
+      🔵 Pick-Up: <span id="lblPick">5.9485, 116.0475</span><br>
+      🔴 Drop-Off: <span id="lblDrop">5.9788, 116.0753</span>
+    </div>
+
+    <div id="distLimitAlert" class="alert alert-r hide">⚠️ Jarak melebihi had maksimum 15 km. Sila pilih destinasi dalam lingkungan 15 km sahaja.</div>
+
+    <div class="fare-box">
+      <div style="font-size:11px;color:#1e40af;font-weight:700">Jarak: <span id="lblKm">0.0</span> km • Semasa 1 Hala</div>
+      <h2>RM <span id="lblFare">0.00</span></h2>
+      <div style="font-size:10px;color:#475569">Kadar: 5km pertama RM1.50/km/org • Atas 5km RM1.00/km/org</div>
+    </div>
+
+    <button id="btnSubmitBooking" class="btn btn-p" onclick="submitBooking()">📲 Hantar Permohonan Tempahan</button>
+  </div>
+</section>
+
+<!-- 4. DRIVER TASK VIEW -->
+<section id="viewDriver" class="hide">
+  <div class="card">
+    <h3 style="font-size:16px;color:var(--b)">🚘 Portal Tugasan Pemandu</h3>
+    <p style="font-size:11px;color:#64748b;margin-bottom:10px">PAKMIN TRANSPORTER • Bayaran: QR / Transfer / Tunai</p>
+    <div id="drvTaskInfo" style="font-size:13px;line-height:1.6;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0">Memuatkan tugasan...</div>
+    <div class="grid2" style="margin-top:10px">
+      <a id="drvNavPick" target="_blank" class="btn btn-p" style="text-decoration:none;font-size:12px">🗺️ Maps Pick-Up</a>
+      <a id="drvNavDrop" target="_blank" class="btn btn-o" style="text-decoration:none;font-size:12px">🏁 Maps Drop-Off</a>
+    </div>
+    <button id="btnStartGPS" class="btn btn-p" style="margin-top:8px" onclick="startDriverLiveGPS()">📡 Hidupkan Live GPS Perjalanan</button>
+    <button id="btnCompleteTrip" class="btn btn-g" style="margin-top:8px" onclick="completeTripByDriver()">🏁 TUGASAN LENGKAP & SAHKAN BAYARAN</button>
+    <div id="drvCommissionBox" class="alert alert-y hide" style="margin-top:10px"></div>
+    <button id="btnDrvPayAdmin" class="btn btn-w hide" style="margin-top:8px" onclick="sendCommissionWhatsApp()">📲 Hantar Laporan & Caj 5% ke Admin</button>
+  </div>
+</section>
+
+<!-- 5. ADMIN DASHBOARD VIEW -->
+<section id="viewAdmin" class="hide">
+  <div class="tabs">
+    <div class="tab active" onclick="switchAdminTab('bookings',this)">📋 Tempahan</div>
+    <div class="tab" onclick="switchAdminTab('users',this)">👤 Pengguna & Pemandu</div>
+    <div class="tab" onclick="switchAdminTab('finance',this)">💰 Pendapatan</div>
+  </div>
+
+  <div id="admTabBookings">
+    <div id="admBookingsList"></div>
+  </div>
+
+  <div id="admTabUsers" class="hide">
+    <div class="card">
+      <h3 style="font-size:14px;margin-bottom:6px">🚘 Pengurusan 10 Kekosongan Pemandu</h3>
+      <p style="font-size:11px;color:#64748b;margin-bottom:10px">Aktifkan suis ON/OFF. Caj Admin 5% perlu dijelaskan sebelum jam 12:00 malam setiap hari.</p>
+      <div id="driverSlotsContainer"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;margin-bottom:8px">🪪 Pengesahan Pengguna Baharu (24 Jam)</h3>
+      <div id="admUsersList"></div>
+    </div>
+  </div>
+
+  <div id="admTabFinance" class="hide">
+    <div class="card">
+      <h3 style="font-size:14px;margin-bottom:4px">💰 Rekod Pendapatan Harian & Keseluruhan</h3>
+      <p style="font-size:11px;color:#b45309;font-weight:700;margin-bottom:10px">⏰ Peringatan: Caj Admin 5% hendaklah dibayar sebelum jam 12:00 malam setiap hari.</p>
+      <div class="grid2" style="margin-bottom:8px">
+        <div class="stat"><b id="finTodayTotal">RM 0.00</b><span>Kutipan Hari Ini</span></div>
+        <div class="stat"><b id="finTodayAdmin5" style="color:#dc2626">RM 0.00</b><span>Caj Admin Hari Ini (5%)</span></div>
+        <div class="stat"><b id="finTodayDrv95" style="color:#059669">RM 0.00</b><span>Bersih Pemandu Hari Ini (95%)</span></div>
+        <div class="stat"><b id="finTodayTrips">0</b><span>Trip Selesai Hari Ini</span></div>
+      </div>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">
+      <div class="grid2">
+        <div class="stat"><b id="finTotal">RM 0.00</b><span>Jumlah Kutipan Keseluruhan</span></div>
+        <div class="stat"><b id="finAdmin5" style="color:#059669">RM 0.00</b><span>Jumlah Hak Admin (5%)</span></div>
+      </div>
+      <div id="driverDailySummary" style="margin-top:12px;font-size:12px"></div>
+      <button class="btn btn-g" style="margin-top:12px" onclick="exportCSV()">📥 Muat Turun Rekod Pendapatan (.csv / Excel)</button>
+    </div>
+  </div>
+</section>
 
 <script>
 // Pastikan Leaflet Peta dimuatkan jika pautan atas terpotong
