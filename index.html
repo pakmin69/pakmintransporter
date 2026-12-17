@@ -697,15 +697,16 @@ function renderAdmin(){
     let drvOpts = "<option value=''>-- Pilih Slot Pemandu Aktif (1-10) --</option>";
     activeDrivers.forEach(i=> drvOpts += "<option value='" + i + "'>#" + i + " " + driverSlots[i].name + " (" + driverSlots[i].plate + ")</option>");
 
+        const delBkBtn = "<button class='btn btn-r' style='font-size:11px;padding:8px;margin-top:6px' onclick='deleteBooking(\"" + b.id + "\")'>🗑️ Padam Tempahan</button>";
     let actionHTML = "";
     if(b.status === "PENDING"){
       actionHTML = "<select id='selDrv_" + b.id + "' onchange='fillManualDrv(\"" + b.id + "\",this.value)'>" + drvOpts + "</select>" +
       "<div class='grid2'><input id='manName_" + b.id + "' placeholder='Nama Pemandu'><input id='manPlate_" + b.id + "' placeholder='No. Plat Kereta'></div>" +
-      "<div class='grid2'><button class='btn btn-g' style='font-size:12px' onclick='approveBooking(\"" + b.id + "\")'>✅ Approve</button><button class='btn btn-r' style='font-size:12px' onclick='rejectBooking(\"" + b.id + "\")'>❌ Tolak</button></div>";
+      "<div class='grid2'><button class='btn' style='background:#f59e0b;color:#fff;font-size:12px' onclick='approveBooking(\"" + b.id + "\")'>⏳ Approve (Pending)</button><button class='btn btn-r' style='font-size:12px' onclick='rejectBooking(\"" + b.id + "\")'>❌ Tolak</button></div>" + delBkBtn;
     } else {
       const doneBtn = b.status === "APPROVED" ? "<button class='btn btn-o' style='font-size:11px;padding:8px' onclick='adminMarkDone(\"" + b.id + "\")'>🏁 Selesai (5%)</button>" : "";
       actionHTML = "<div style='font-size:11px;color:#334155'>Pemandu: <b>" + (b.driverName||"-") + " (" + (b.driverPlate||"-") + ")</b></div>" +
-      "<div class='grid2' style='margin-top:6px'><button class='btn btn-w' style='font-size:11px;padding:8px' onclick='shareToDriverWA(\"" + b.id + "\")'>📲 Kongsi Tugasan Pemandu</button>" + doneBtn + "</div>";
+      "<div class='grid2' style='margin-top:6px'><button class='btn btn-w' style='font-size:11px;padding:8px' onclick='shareToDriverWA(\"" + b.id + "\")'>📲 Kongsi Tugasan Pemandu</button>" + doneBtn + "</div>" + delBkBtn;
     }
 
     const statusCol = b.status==="COMPLETED"?"#059669":(b.status==="APPROVED"?"#0284c7":"#d97706");
@@ -808,12 +809,17 @@ async function verifyUser(uid){
   const msg = "*AKAUN DISAHKAN - PAKMIN TRANSPORTER*\nTahniah " + u.name + ", pendaftaran anda telah diluluskan.\n\nSila buka aplikasi untuk mula membuat tempahan:\n" + appUrl;
   window.open(waUrl(u.phone, msg), "_blank");
 }
+async function deleteBooking(bid){
+  if(!confirm("Adakah anda pasti mahu memadam rekod tempahan " + bid + " ini secara kekal?")) return;
+  await fetch(DB_URL + "/bookings/" + bid + ".json", {method:"DELETE"});
+  await syncAll();
+}
 async function deleteUser(uid){
   if(!confirm("Adakah anda pasti mahu memadam rekod pengguna ini secara kekal?")) return;
   await fetch(DB_URL + "/users/" + uid + ".json", {method:"DELETE"});
   await syncAll();
 }
-  
+ 
 function exportCSV(){
   let csv = "No Rujukan,Tarikh,Masa,Penumpang,Telefon,Perkhidmatan,Jarak KM,Kaedah Bayaran,Jumlah RM,Komisen Admin 5%,Pemandu 95%,Status,Pemandu,No Plat\n";
   Object.values(allBookings).forEach(b=>{
