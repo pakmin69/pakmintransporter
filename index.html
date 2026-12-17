@@ -274,13 +274,28 @@ input:checked+.slider:before{transform:translateX(20px)}
   </div>
 
 
-  <div id="userHistoryCard" class="card">
+    <div id="userHistoryCard" class="card">
     <h3 style="font-size:14px;margin-bottom:6px">📜 Sejarah Perjalanan Anda</h3>
     <p style="font-size:11px;color:#64748b;margin-bottom:8px">Klik <b>Ulang Tempahan</b> untuk menggunakan semula lokasi & maklumat perjalanan terdahulu.</p>
     <div id="userHistoryList" style="font-size:12px">Tiada sejarah perjalanan lagi.</div>
   </div>
 </section>
 
+<section id="viewDriver" class="hide">
+  <div class="card">
+    <h3 style="font-size:16px;color:var(--b)">🚘 Portal Tugasan Pemandu</h3>
+    <p style="font-size:11px;color:#64748b;margin-bottom:10px">PAKMIN TRANSPORTER • Bayaran: QR / Transfer / Tunai</p>
+    <div id="drvTaskInfo" style="font-size:13px;line-height:1.6;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0">Memuatkan tugasan...</div>
+    <div class="grid2" style="margin-top:10px">
+      <a id="drvNavPick" target="_blank" class="btn btn-p" style="text-decoration:none;font-size:12px">🗺️ Maps Pick-Up</a>
+      <a id="drvNavDrop" target="_blank" class="btn btn-o" style="text-decoration:none;font-size:12px">🏁 Maps Drop-Off</a>
+    </div>
+    <button id="btnStartGPS" class="btn btn-p" style="margin-top:8px" onclick="startDriverLiveGPS()">📡 Hidupkan Live GPS Perjalanan</button>
+    <button id="btnCompleteTrip" class="btn btn-g" style="margin-top:8px" onclick="completeTripByDriver()">🏁 TUGASAN LENGKAP & SAHKAN BAYARAN</button>
+    <div id="drvCommissionBox" class="alert alert-y hide" style="margin-top:10px"></div>
+    <button id="btnDrvPayAdmin" class="btn btn-w hide" style="margin-top:8px" onclick="sendCommissionWhatsApp()">📲 Hantar Laporan & Caj Admin</button>
+  </div>
+</section>
 
 <section id="viewAdmin" class="hide">
   <div class="tabs">
@@ -296,7 +311,7 @@ input:checked+.slider:before{transform:translateX(20px)}
   <div id="admTabUsers" class="hide">
     <div class="card">
       <h3 style="font-size:14px;margin-bottom:6px">🚘 Pengurusan 10 Kekosongan Pemandu</h3>
-      <p style="font-size:11px;color:#64748b;margin-bottom:10px">Aktifkan suis ON/OFF. Caj Admin 5% perlu dijelaskan sebelum jam 12:00 malam setiap hari.</p>
+      <p style="font-size:11px;color:#64748b;margin-bottom:10px">Aktifkan suis ON/OFF. Caj Admin hendaklah dijelaskan sebelum jam 12:00 malam setiap hari.</p>
       <div id="driverSlotsContainer"></div>
     </div>
     <div class="card">
@@ -308,24 +323,25 @@ input:checked+.slider:before{transform:translateX(20px)}
   <div id="admTabFinance" class="hide">
     <div class="card">
       <h3 style="font-size:14px;margin-bottom:4px">💰 Rekod Pendapatan Harian & Keseluruhan</h3>
-      <p style="font-size:11px;color:#b45309;font-weight:700;margin-bottom:10px">⏰ Peringatan: Caj Admin 5% hendaklah dibayar sebelum jam 12:00 malam setiap hari.</p>
+      <p style="font-size:11px;color:#b45309;font-weight:700;margin-bottom:10px">⏰ Peringatan: Caj Admin (5% Kereta / 3% Motosikal) hendaklah dibayar sebelum jam 12:00 malam setiap hari.</p>
       <div class="grid2" style="margin-bottom:8px">
         <div class="stat"><b id="finTodayTotal">RM 0.00</b><span>Kutipan Hari Ini</span></div>
-        <div class="stat"><b id="finTodayAdmin5" style="color:#dc2626">RM 0.00</b><span>Caj Admin Hari Ini (5%)</span></div>
-        <div class="stat"><b id="finTodayDrv95" style="color:#059669">RM 0.00</b><span>Bersih Pemandu Hari Ini (95%)</span></div>
+        <div class="stat"><b id="finTodayAdmin5" style="color:#dc2626">RM 0.00</b><span>Caj Admin Hari Ini</span></div>
+        <div class="stat"><b id="finTodayDrv95" style="color:#059669">RM 0.00</b><span>Bersih Pemandu Hari Ini</span></div>
         <div class="stat"><b id="finTodayTrips">0</b><span>Trip Selesai Hari Ini</span></div>
       </div>
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0">
       <div class="grid2">
         <div class="stat"><b id="finTotal">RM 0.00</b><span>Jumlah Kutipan Keseluruhan</span></div>
-        <div class="stat"><b id="finAdmin5" style="color:#059669">RM 0.00</b><span>Jumlah Hak Admin (5%)</span></div>
+        <div class="stat"><b id="finAdmin5" style="color:#059669">RM 0.00</b><span>Jumlah Hak Admin</span></div>
       </div>
       <div id="driverDailySummary" style="margin-top:12px;font-size:12px"></div>
       <button class="btn btn-g" style="margin-top:12px" onclick="exportCSV()">📥 Muat Turun Rekod Pendapatan (.csv / Excel)</button>
     </div>
   </div>
 </section>
-<script>
+<script>  
+  
 const DB_URL = ["https://", "pakmin-transporter-default-rtdb", ".asia-southeast1.firebasedatabase.app"].join("");
 const ADMIN_WA = "601176073820";
 const _k = atob("MzgyMA==");
