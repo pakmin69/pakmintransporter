@@ -425,7 +425,14 @@ function showPendingUserUI(){
 
 async function checkUserStatus(){
   const fresh = await fbGet("users/" + currentUser.uid);
-  if(fresh){ currentUser = fresh; localStorage.setItem("pt_user", JSON.stringify(fresh)); }
+  if(!fresh){
+    localStorage.removeItem("pt_user");
+    localStorage.removeItem("pt_booking_id");
+    currentUser = null;
+    return showView("viewCover");
+  }
+  currentUser = fresh;
+  localStorage.setItem("pt_user", JSON.stringify(fresh));
   if(currentUser.status === "VERIFIED"){
     showView("viewPassenger");
     document.getElementById("profPhoto").src = currentUser.photo;
