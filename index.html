@@ -8,6 +8,8 @@
 const L_CDN = "https://unpkg.com" + "/leaflet@1.9.4/dist/leaflet";
 document.write('<link rel="stylesheet" href="' + L_CDN + '.css"/>');
 document.write('<script src="' + L_CDN + '.js"><\/script>');
+const PDF_CDN = "https://cdnjs.cloudflare." + "com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+document.write('<script src="' + PDF_CDN + '"><\/script>');
 </script>
 <style>
 :root{--b:#0a2540;--b2:#134e8e;--c:#0ea5e9;--g:#10b981;--r:#ef4444;--y:#f59e0b;--bg:#f1f5f9;--t:#0f172a}
@@ -945,27 +947,172 @@ async function openDriverView(id){
   window.activeDrvBooking = b;
 
   const isMoto = b.vehicle === "Motosikal";
-  const commRate = isMoto ? 0.03 : 0.05;
   const commPct = isMoto ? "3%" : "5%";
   const netPct = isMoto ? "97%" : "95%";
-
-  let dailyGross = 0, dailyAdminComm = 0, dailyTrips = 0;
-  Object.values(allBookings).forEach(item => {
-    if(item.status === "COMPLETED" && item.date === b.date && item.driverName === b.driverName){
-      const fare = Number(item.fare || 0);
-      const r = item.vehicle === "Motosikal" ? 0.03 : 0.05;
-      dailyGross += fare;
-      dailyAdminComm += +(fare * r).toFixed(2);
-      dailyTrips++;
-    }
-  });
-  const dailyNet = +(dailyGross - dailyAdminComm).toFixed(2);
+  const total = Number(b.fare || 0);
+  const tripComm = +(total * (isMoto ? 0.03 : 0.05)).toFixed(2);
+  const tripNet = +(total - tripComm).toFixed(2);
   const vehLabel = isMoto ? ("🏍️ Motosikal (" + (b.dir||"1") + " Hala)") : "🚗 Kereta (1 Hala)";
 
-  document.getElementById("drvTaskInfo").innerHTML = "<b>No. Rujukan:</b> " + b.id + "<br><b>Zon:</b> " + (b.zone || "Kota Kinabalu") + "<br><b>Kenderaan:</b> " + vehLabel + " • " + b.pax + " Orang<br><b>Pemandu:</b> " + (b.driverName || "-") + " (" + (b.driverPlate || "-") + ")<br><b>Penumpang:</b> " + b.userName + " (" + b.userPhone + ")<br><b>Masa:</b> " + b.date + " @ " + b.time + "<br><b>Kaedah Bayaran:</b> <b>" + (b.payMethod || "Tunai") + "</b><br><b>Jumlah Kutipan Trip Ini:</b> <span style='color:#059669;font-weight:800'>RM " + Number(b.fare).toFixed(2) + "</span><div style='margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:12px'><b>📊 Ringkasan Pendapatan Hari Ini (" + b.date + "):</b><br>Trip Selesai: <b>" + dailyTrips + "</b> | Kasar: <b>RM " + dailyGross.toFixed(2) + "</b><br>Bersih Pemandu (" + netPct + "): <b style='color:#059669'>RM " + dailyNet.toFixed(2) + "</b><br>Caj Admin Harian (" + commPct + "): <b style='color:#b91c1c'>RM " + dailyAdminComm.toFixed(2) + "</b><br><span style='font-size:11px;color:#92400e'>⏰ Caj Admin hendaklah dibayar sebelum jam 12:00 malam setiap hari.</span></div>";
+  document.getElementById("drvTaskInfo").innerHTML = "<b>No. Rujukan:</b> " + b.id + "<br><b>Zon:</b> " + (b.zone || "Kota Kinabalu") + "<br><b>Kenderaan:</b> " + vehLabel + " • " + b.pax + " Orang<br><b>Pemandu:</b> " + (b.driverName || "-") + " (" + (b.driverPlate || "-") + ")<br><b>Penumpang:</b> " + b.userName + " (" + b.userPhone + ")<br><b>Masa:</b> " + b.date + " @ " + b.time + "<br><b>Kaedah Bayaran:</b> <b>" + (b.payMethod || "Tunai") + "</b><br><b>Kutipan Trip Ini:</b> <span style='color:#059669;font-weight:800'>RM " + total.toFixed(2) + "</span> (Bersih " + netPct + ": <b>RM " + tripNet.toFixed(2) + "</b> | Caj " + commPct + ": <b>RM " + tripComm.toFixed(2) + "</b>)";
   document.getElementById("drvNavPick").href = gmapsDir(b.pick, null);
   document.getElementById("drvNavDrop").href = gmapsDir(b.drop, b.pick);
   if(b.status==="COMPLETED") showDriverCommission(b);
+
+  const dateInput = document.getElementById("drvFilterDate");
+  if(dateInput && !dateInput.value) dateInput.value = b.date || new Date().toISOString().slice(0,10);
+  renderDriverDashboard();
+}
+
+function renderDriverDashboard(){
+  const b = window.activeDrvBooking;
+  if(!b) return;
+  const drvName = (b.driverName || "").trim();
+  const refDateStr = document.getElementById("drvFilterDate").value || new Date().toISOString().slice(0,10);
+  const refDate = new Date(refDateStr + "T00:00:00");
+
+  const dayOfWeek = refDate.getDay() === 0 ? 7 : refDate.getDay();
+  const weekStart = new Date(refDate);
+  weekStart.setDate(refDate.getDate() - dayOfWeek + 1);
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 6);
+
+  const monthPrefix = refDateStr.slice(0, 7);
+  const yearPrefix = refDateStr.slice(0, 4);
+
+  let dayG=0, dayC=0, dayT=0;
+  let wkG=0, wkC=0, wkT=0;
+  let mthG=0, mthC=0, mthT=0;
+  let yrG=0, yrC=0, yrT=0;
+  const monthTrips = [];
+
+  Object.values(allBookings).forEach(item => {
+    if(item.status === "COMPLETED" && (item.driverName || "").trim() === drvName && item.date){
+      const fare = Number(item.fare || 0);
+      const rate = item.vehicle === "Motosikal" ? 0.03 : 0.05;
+      const comm = +(fare * rate).toFixed(2);
+      const itemDate = new Date(item.date + "T00:00:00");
+
+      if(item.date === refDateStr){ dayG += fare; dayC += comm; dayT++; }
+      if(itemDate >= weekStart && itemDate <= weekEnd){ wkG += fare; wkC += comm; wkT++; }
+      if(item.date.startsWith(monthPrefix)){
+        mthG += fare; mthC += comm; mthT++;
+        monthTrips.push({...item, fare, comm, net: +(fare - comm).toFixed(2)});
+      }
+      if(item.date.startsWith(yearPrefix)){ yrG += fare; yrC += comm; yrT++; }
+    }
+  });
+
+  document.getElementById("lblDayDate").innerText = refDateStr;
+  document.getElementById("drvDayNet").innerText = "RM " + (dayG - dayC).toFixed(2);
+  document.getElementById("drvDaySub").innerText = "Kasar: RM " + dayG.toFixed(2) + " | Caj: RM " + dayC.toFixed(2) + " (" + dayT + " Trip)";
+
+  document.getElementById("drvWeekNet").innerText = "RM " + (wkG - wkC).toFixed(2);
+  document.getElementById("drvWeekSub").innerText = "Kasar: RM " + wkG.toFixed(2) + " | Caj: RM " + wkC.toFixed(2) + " (" + wkT + " Trip)";
+
+  document.getElementById("lblMonthName").innerText = monthPrefix;
+  document.getElementById("drvMonthNet").innerText = "RM " + (mthG - mthC).toFixed(2);
+  document.getElementById("drvMonthSub").innerText = "Kasar: RM " + mthG.toFixed(2) + " | Caj: RM " + mthC.toFixed(2) + " (" + mthT + " Trip)";
+
+  document.getElementById("lblYearName").innerText = yearPrefix;
+  document.getElementById("drvYearNet").innerText = "RM " + (yrG - yrC).toFixed(2);
+  document.getElementById("drvYearSub").innerText = "Kasar: RM " + yrG.toFixed(2) + " | Caj: RM " + yrC.toFixed(2) + " (" + yrT + " Trip)";
+
+  window.currentDriverPayslipData = {
+    driverName: drvName || "Pemandu",
+    driverPlate: b.driverPlate || "-",
+    monthPrefix,
+    trips: monthTrips.sort((a,z) => (a.date + a.time).localeCompare(z.date + z.time)),
+    gross: mthG,
+    comm: mthC,
+    net: +(mthG - mthC).toFixed(2)
+  };
+
+  const actEl = document.getElementById("drvActivityList");
+  if(!monthTrips.length){
+    actEl.innerHTML = "<p style='color:#64748b'>Tiada rekod perjalanan selesai pada bulan " + monthPrefix + ".</p>";
+  } else {
+    actEl.innerHTML = "";
+    monthTrips.slice().reverse().forEach(t => {
+      actEl.innerHTML += "<div style='border-bottom:1px solid #e2e8f0;padding:6px 0;display:flex;justify-content:space-between'><div><b>" + t.id + "</b> • " + t.date + " (" + t.time + ")<br><span style='color:#64748b'>" + (t.zone||"KK") + " • " + (t.vehicle||"Kereta") + " • " + (t.payMethod||"Tunai") + "</span></div><div style='text-align:right'><b style='color:#059669'>+RM " + t.net.toFixed(2) + "</b><br><span style='color:#dc2626;font-size:10px'>Kasar RM" + t.fare.toFixed(2) + " - Caj RM" + t.comm.toFixed(2) + "</span></div></div>";
+    });
+  }
+}
+
+function downloadDriverPayslipPDF(){
+  const d = window.currentDriverPayslipData;
+  if(!d) return alert("Tiada data penyata untuk dimuat turun.");
+  if(!window.jspdf || !window.jspdf.jsPDF) return alert("Pustaka PDF sedang dimuatkan, sila cuba sebentar lagi.");
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.setFillColor(10, 37, 64);
+  doc.rect(0, 0, 210, 36, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text("PAKMIN TRANSPORTER (Penguin Go)", 105, 14, {align: "center"});
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text("Emel: pakmintransporter@gmail.com", 105, 21, {align: "center"});
+  doc.text("Kota Kinabalu, Sabah", 105, 27, {align: "center"});
+
+  doc.setTextColor(15, 23, 42);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("PENYATA PENDAPATAN PEMANDU (PAYSLIP STATEMENT)", 14, 46);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text("Nama Pemandu : " + d.driverName, 14, 55);
+  doc.text("No. Plat Kenderaan : " + d.driverPlate, 14, 61);
+  doc.text("Bulan Penyata : " + d.monthPrefix, 130, 55);
+  doc.text("Tarikh Dijana : " + new Date().toISOString().slice(0,10), 130, 61);
+
+  doc.setFillColor(241, 245, 249);
+  doc.rect(14, 67, 182, 34, "F");
+  doc.setFont("helvetica", "bold");
+  doc.text("RINGKASAN PENDAPATAN BULANAN", 18, 74);
+  doc.setFont("helvetica", "normal");
+  doc.text("Jumlah Perjalanan Selesai : " + d.trips.length + " Trip", 18, 81);
+  doc.text("Jumlah Pendapatan Kasar : RM " + d.gross.toFixed(2), 18, 87);
+  doc.setTextColor(185, 28, 28);
+  doc.text("Tolakan Caj Pengurusan Admin (5% Kereta / 3% Motosikal) : - RM " + d.comm.toFixed(2), 18, 93);
+  doc.setTextColor(5, 150, 105);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("PENDAPATAN BERSIH PEMANDU : RM " + d.net.toFixed(2), 18, 99);
+
+  doc.setTextColor(15, 23, 42);
+  doc.setFontSize(11);
+  doc.text("REKOD AKTIVITI PERJALANAN (" + d.monthPrefix + ")", 14, 111);
+
+  let y = 118;
+  doc.setFillColor(226, 232, 240);
+  doc.rect(14, y - 5, 182, 7, "F");
+  doc.setFontSize(9);
+  doc.text("Rujukan", 16, y);
+  doc.text("Tarikh & Masa", 42, y);
+  doc.text("Kenderaan / Zon", 82, y);
+  doc.text("Kasar (RM)", 132, y);
+  doc.text("Caj (RM)", 156, y);
+  doc.text("Bersih (RM)", 176, y);
+
+  doc.setFont("helvetica", "normal");
+  y += 7;
+  d.trips.forEach(t => {
+    if(y > 275){ doc.addPage(); y = 20; }
+    doc.text(String(t.id), 16, y);
+    doc.text(t.date + " " + t.time, 42, y);
+    doc.text((t.vehicle||"Kereta") + " (" + (t.zone||"KK") + ")", 82, y);
+    doc.text(t.fare.toFixed(2), 132, y);
+    doc.text("-" + t.comm.toFixed(2), 156, y);
+    doc.text(t.net.toFixed(2), 176, y);
+    y += 6;
+  });
+
+  doc.save("Payslip_" + d.driverName.replace(/\s+/g,"_") + "_" + d.monthPrefix + ".pdf");
 }
 
 function startDriverLiveGPS(){
