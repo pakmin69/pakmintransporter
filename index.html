@@ -1080,9 +1080,30 @@ function renderDriverDashboard(){
 }
 
 function downloadDriverPayslipPDF(){
+  const todayDay = new Date().getDate();
+  if(todayDay !== 15 && todayDay !== 28){
+    return alert("Muat turun Payslip PDF hanya dibenarkan pada setiap 15hb dan 28hb setiap bulan sahaja.");
+  }
+
   const d = window.currentDriverPayslipData;
   if(!d) return alert("Tiada data penyata untuk dimuat turun.");
   if(!window.jspdf || !window.jspdf.jsPDF) return alert("Pustaka PDF sedang dimuatkan, sila cuba sebentar lagi.");
+
+  // Jika 15hb: tapis 1hb hingga 15hb sahaja. Jika 28hb: keseluruhan sebulan penuh.
+  const isHalfMonth = (todayDay === 15);
+  const filteredTrips = isHalfMonth
+    ? d.trips.filter(t => parseInt(t.date.slice(8, 10), 10) <= 15)
+    : d.trips;
+
+  let gross = 0, comm = 0;
+  filteredTrips.forEach(t => {
+    gross += Number(t.fare || 0);
+    comm += Number(t.comm || 0);
+  });
+  const net = +(gross - comm).toFixed(2);
+  const periodLabel = isHalfMonth
+    ? (d.monthPrefix + " (01hb – 15hb Sahaja)")
+    : (d.monthPrefix + " (Keseluruhan Bulan)");
 
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
@@ -1107,26 +1128,26 @@ function downloadDriverPayslipPDF(){
   doc.setFontSize(10);
   doc.text("Nama Pemandu : " + d.driverName, 14, 55);
   doc.text("No. Plat Kenderaan : " + d.driverPlate, 14, 61);
-  doc.text("Bulan Penyata : " + d.monthPrefix, 130, 55);
-  doc.text("Tarikh Dijana : " + new Date().toISOString().slice(0,10), 130, 61);
+  doc.text("Tempoh Penyata : " + periodLabel, 120, 55);
+  doc.text("Tarikh Dijana : " + new Date().toISOString().slice(0,10), 120, 61);
 
   doc.setFillColor(241, 245, 249);
   doc.rect(14, 67, 182, 34, "F");
   doc.setFont("helvetica", "bold");
-  doc.text("RINGKASAN PENDAPATAN BULANAN", 18, 74);
+  doc.text("RINGKASAN PENDAPATAN", 18, 74);
   doc.setFont("helvetica", "normal");
-  doc.text("Jumlah Perjalanan Selesai : " + d.trips.length + " Trip", 18, 81);
-  doc.text("Jumlah Pendapatan Kasar : RM " + d.gross.toFixed(2), 18, 87);
+  doc.text("Jumlah Perjalanan Selesai : " + filteredTrips.length + " Trip", 18, 81);
+  doc.text("Jumlah Pendapatan Kasar : RM " + gross.toFixed(2), 18, 87);
   doc.setTextColor(185, 28, 28);
-  doc.text("Tolakan Caj Pengurusan Admin (5% Kereta / 3% Motosikal) : - RM " + d.comm.toFixed(2), 18, 93);
+  doc.text("Tolakan Caj Pengurusan Admin (5% Kereta / 3% Motosikal) : - RM " + comm.toFixed(2), 18, 93);
   doc.setTextColor(5, 150, 105);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
-  doc.text("PENDAPATAN BERSIH PEMANDU : RM " + d.net.toFixed(2), 18, 99);
+  doc.text("PENDAPATAN BERSIH PEMANDU : RM " + net.toFixed(2), 18, 99);
 
   doc.setTextColor(15, 23, 42);
   doc.setFontSize(11);
-  doc.text("REKOD AKTIVITI PERJALANAN (" + d.monthPrefix + ")", 14, 111);
+  doc.text("REKOD AKTIVITI PERJALANAN (" + periodLabel + ")", 14, 111);
 
   let y = 118;
   doc.setFillColor(226, 232, 240);
@@ -1141,7 +1162,7 @@ function downloadDriverPayslipPDF(){
 
   doc.setFont("helvetica", "normal");
   y += 7;
-  d.trips.forEach(t => {
+  filteredTrips.forEach(t => {
     if(y > 275){ doc.addPage(); y = 20; }
     doc.text(String(t.id), 16, y);
     doc.text(t.date + " " + t.time, 42, y);
@@ -1152,8 +1173,10 @@ function downloadDriverPayslipPDF(){
     y += 6;
   });
 
-  doc.save("Payslip_" + d.driverName.replace(/\s+/g,"_") + "_" + d.monthPrefix + ".pdf");
+  const fileTag = isHalfMonth ? "_1-15hb" : "_Sebulan";
+  doc.save("Payslip_" + d.driverName.replace(/\s+/g,"_") + "_" + d.monthPrefix + fileTag + ".pdf");
 }
+
 
 function startDriverLiveGPS(){
   const b = window.activeDrvBooking; if(!b) return;
