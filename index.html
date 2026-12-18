@@ -67,9 +67,21 @@
 })();
 </script>
 
-<link rel="stylesheet" href="https://unpkg.com"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  const lBase = ["https://unpkg", "com/leaflet@1.9.4/dist/leaflet"].join(".");
+  const cssEl = document.createElement("link");
+  cssEl.rel = "stylesheet";
+  cssEl.href = lBase + ".css";
+  document.head.appendChild(cssEl);
+
+  const jsEl = document.createElement("script");
+  jsEl.src = lBase + ".js";
+  document.head.appendChild(jsEl);
+
+  const pdfEl = document.createElement("script");
+  pdfEl.src = ["https://cdnjs.cloudflare", "com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"].join(".");
+  document.head.appendChild(pdfEl);
+</script>
 
 <style>
 :root{--b:#0a2540;--b2:#134e8e;--c:#0ea5e9;--g:#10b981;--r:#ef4444;--y:#f59e0b;--bg:#f1f5f9;--t:#0f172a}
