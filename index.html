@@ -311,7 +311,7 @@ input:checked+.slider:before{transform:translateX(20px)}
       <div>
         <label>Jenis Kenderaan *</label>
         <select id="bkVehicle" onchange="handleVehicleChange()">
-          <option value="Kereta">🚗 Kereta (1–6 Org)</option>
+          <option value="Kereta">🚗 Kereta (1–4 Org)</option>
           <option value="Motosikal">🏍️ Motosikal (1 Org)</option>
         </select>
       </div>
@@ -1510,7 +1510,7 @@ async function verifyUser(uid){
   await syncAll();
   const u = allUsers[uid];
   const appUrl = location.origin + location.pathname;
-  const msg = "*AKAUN DISAHKAN - PAKMIN TRANSPORTER*\nTahniah " + u.name + ", pendaftaran anda telah diluluskan.\n\nSila buka aplikasi untuk mula membuat tempahan:\n" + appUrl;
+  const msg = "*AKAUN DISAHKAN - PAKMIN TRANSPORTER*\nTahniah " + u.name + ", pendaftaran anda telah diluluskan.\n\nSila buka aplikasi untuk mula membuat tempahan, refresh website untuk nampak maps lebih besar:\n" + appUrl;
   window.open(waUrl(u.phone, msg), "_blank");
 }
   async function verifyCustomerReceipt(bid){
