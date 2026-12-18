@@ -746,17 +746,9 @@ async function searchAddress(type){
 }
 
 function addSatelliteHybridLayer(mapObj){
-  const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: "© OpenStreetMap"
-  });
-   const sat = L.tileLayer(["https://server.arcgisonline", "com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"].join("."), {
-    maxZoom: 18,
-    attribution: "© Esri"
-  });
-  osm.addTo(mapObj);
-  L.control.layers({"🗺️ Peta Jalan": osm, "🛰️ Satelit": sat}).addTo(mapObj);
-}
+    const osmLyr = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "OSM"}).addTo(pickMap);
+  const satLyr = L.tileLayer(["https://server.arcgisonline", "com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"].join("."), {maxZoom: 18, attribution: "Esri"});
+  L.control.layers({"🗺️ Peta Jalan": osmLyr, "🛰️ Satelit": satLyr}).addTo(pickMap);
 
 function initPickMap(){
   if(typeof L === "undefined") return;
