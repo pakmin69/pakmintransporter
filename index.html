@@ -767,7 +767,9 @@ function initPickMap(){
     minZoom: 10
   }).setView(pickCoords, 15);
 
-  addSatelliteHybridLayer(pickMap);
+  const osmLyr = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "OSM"}).addTo(pickMap);
+  const satLyr = L.tileLayer(["https://server.arcgisonline", "com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"].join("."), {maxZoom: 18, attribution: "Esri"});
+  L.control.layers({"🗺️ Peta Jalan": osmLyr, "🛰️ Satelit": satLyr}).addTo(pickMap);
 
   const blueIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔵</div>',className:''});
   const redIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔴</div>',className:''});
@@ -780,6 +782,7 @@ function initPickMap(){
   calcFareAndCheck();
   setTimeout(() => { pickMap.invalidateSize(); pickMap.setView(pickCoords, 15); }, 300);
 }
+
 
 async function searchAddress(type){
   const q = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput").value.trim();
