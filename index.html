@@ -806,12 +806,9 @@ async function searchAddress(type){
 }
 
 function addSatelliteHybridLayer(mapObj){
-  const satUrl = ["https://", "https://arcgisonline.com{z}/{y}/{x}"].join("");
-  const lblUrl = ["https://", "https://arcgisonline.com{z}/{y}/{x}"].join("");
-  const roadUrl = ["https://", "https://arcgisonline.com{z}/{y}/{x}"].join("");
-  L.tileLayer(satUrl, {maxZoom: 19}).addTo(mapObj);
-  L.tileLayer(roadUrl, {maxZoom: 19}).addTo(mapObj);
-  L.tileLayer(lblUrl, {maxZoom: 19}).addTo(mapObj);
+  const osmLyr = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "OSM"}).addTo(mapObj);
+  const satLyr = L.tileLayer(["https://server.arcgisonline", "com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"].join("."), {maxZoom: 18, attribution: "Esri"});
+  L.control.layers({"🗺️ Peta Jalan": osmLyr, "🛰️ Satelit": satLyr}).addTo(mapObj);
 }
 
 function initPickMap(){
@@ -1548,3 +1545,4 @@ init();
 </script>
 </body>
 </html>
+
