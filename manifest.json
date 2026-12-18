@@ -1,0 +1,19 @@
+{
+  "name": "PENGUIN | Pakmin Transport KK",
+  "short_name": "Penguin",
+  "description": "Perkhidmatan E-Hailing & Penghantaran Pantai Barat Sabah",
+  "start_url": "/pakmintransporter/",
+  "scope": "/pakmintransporter/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#082038",
+  "theme_color": "#0a2540",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
