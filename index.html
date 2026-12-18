@@ -745,13 +745,12 @@ async function searchAddress(type){
 }
 
 function addSatelliteHybridLayer(mapObj){
-  const gUrl = "https://{s}." + "google" + ".com/vt/lyrs=y&x={x}&y={y}&z={z}";
-  L.tileLayer(gUrl, {
-    maxZoom: 20,
-    minZoom: 10,
-    subdomains: ["mt0", "mt1", "mt2", "mt3"],
-    attribution: "Google Maps"
-  }).addTo(mapObj);
+  const osmUrl = "https://{s}.tile." + "openstreetmap" + ".org/{z}/{x}/{y}.png";
+  const satUrl = "https://server." + "arcgisonline" + ".com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+  const osmLayer = L.tileLayer(osmUrl, {maxZoom: 19, attribution: "OSM"});
+  const satLayer = L.tileLayer(satUrl, {maxZoom: 18, attribution: "Esri"});
+  osmLayer.addTo(mapObj);
+  L.control.layers({"🗺️ Peta Jalan & Tempat": osmLayer, "🛰️ Satelit": satLayer}).addTo(mapObj);
 }
 
 function initPickMap(){
