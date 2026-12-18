@@ -745,12 +745,16 @@ async function searchAddress(type){
 }
 
 function addSatelliteHybridLayer(mapObj){
-  const host = ["https://server", "arcgisonline", "com"].join(".");
-  const path = "/ArcGIS/rest/services/";
-  L.tileLayer(host + path + "World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 18, attribution: "Esri"}).addTo(mapObj);
-  L.tileLayer(host + path + "Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", {maxZoom: 18}).addTo(mapObj);
-  L.tileLayer(host + path + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {maxZoom: 18}).addTo(mapObj);
+  const p1 = "https://";
+  const p2 = "https://arcgisonline.com";
+  const p3 = "/ArcGIS/rest/services/";
+  const end = "/MapServer/tile/{z}/{y}/{x}";
+  
+  L.tileLayer(p1 + p2 + p3 + "World_Imagery" + end, {maxZoom: 18, attribution: "Esri"}).addTo(mapObj);
+  L.tileLayer(p1 + p2 + p3 + "Reference/World_Transportation" + end, {maxZoom: 18}).addTo(mapObj);
+  L.tileLayer(p1 + p2 + p3 + "Reference/World_Boundaries_and_Places" + end, {maxZoom: 18}).addTo(mapObj);
 }
+
 
 function initPickMap(){
   if(typeof L === "undefined") return;
