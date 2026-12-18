@@ -575,7 +575,13 @@ async function syncAll(){
     document.getElementById("activeCarBadge").innerText = "🚘 " + activeCount + "/10";
     const cov = document.getElementById("coverCarCount");
     if(cov) cov.innerText = activeCount + " daripada 10 Kereta Sedang Beroperasi";
-    if(!document.getElementById("viewAdmin").classList.contains("hide")) renderAdmin();
+       if(!document.getElementById("viewAdmin").classList.contains("hide")){
+      const activeTag = document.activeElement ? document.activeElement.tagName : "";
+      if(activeTag !== "INPUT" && activeTag !== "SELECT" && activeTag !== "TEXTAREA"){
+        renderAdmin();
+      }
+    }
+
     if(!document.getElementById("viewPassenger").classList.contains("hide")){
       if(currentBookingId) renderActiveTrip();
       renderUserHistory();
