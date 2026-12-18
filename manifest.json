@@ -10,9 +10,9 @@
   "theme_color": "#0a2540",
   "icons": [
     {
-      "src": "https:///pakmin69.github.io/pakmintransporter/PENGUIN.JPEG)",
+      "src": "https:///pakmin69.github.io/pakmintransporter/penguin.jpeg)",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
