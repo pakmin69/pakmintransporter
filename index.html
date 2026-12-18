@@ -746,7 +746,7 @@ async function searchAddress(type){
 
 function addSatelliteHybridLayer(mapObj){
   const p1 = "https://";
-  const p2 = "https://arcgisonline.com";
+  const p2 = "server" + ".arcgisonline" + ".com";
   const p3 = "/ArcGIS/rest/services/";
   const end = "/MapServer/tile/{z}/{y}/{x}";
   
@@ -754,7 +754,6 @@ function addSatelliteHybridLayer(mapObj){
   L.tileLayer(p1 + p2 + p3 + "Reference/World_Transportation" + end, {maxZoom: 18}).addTo(mapObj);
   L.tileLayer(p1 + p2 + p3 + "Reference/World_Boundaries_and_Places" + end, {maxZoom: 18}).addTo(mapObj);
 }
-
 
 function initPickMap(){
   if(typeof L === "undefined") return;
