@@ -745,9 +745,11 @@ async function searchAddress(type){
 }
 
 function addSatelliteHybridLayer(mapObj){
-  const gHost = ["https://mt1", "google", "com"].join(".");
-  L.tileLayer(gHost + "/vt/lyrs=y&x={x}&y={y}&z={z}", {
+  const gUrl = "https://{s}." + "google" + ".com/vt/lyrs=y&x={x}&y={y}&z={z}";
+  L.tileLayer(gUrl, {
     maxZoom: 20,
+    minZoom: 10,
+    subdomains: ["mt0", "mt1", "mt2", "mt3"],
     attribution: "Google Maps"
   }).addTo(mapObj);
 }
@@ -755,24 +757,33 @@ function addSatelliteHybridLayer(mapObj){
 function initPickMap(){
   if(typeof L === "undefined") return;
   if(pickMap){
-    setTimeout(() => pickMap.invalidateSize(), 250);
+    setTimeout(() => { pickMap.invalidateSize(); pickMap.setView(pickCoords, 15); }, 250);
     return;
   }
   document.getElementById("bkDate").valueAsDate = new Date();
+  if(!isInsideActiveZones(pickCoords)) pickCoords = [5.9485, 116.0475];
+  if(!isInsideActiveZones(dropCoords)) dropCoords = [5.9788, 116.0753];
+
   const bounds = L.latLngBounds([5.65, 115.88], [6.26, 116.33]);
-  pickMap = L.map("pickMap", {maxBounds: bounds, maxBoundsViscosity: 0.9}).setView(pickCoords, 14);
+  pickMap = L.map("pickMap", {
+    maxBounds: bounds,
+    maxBoundsViscosity: 1.0,
+    minZoom: 10
+  }).setView(pickCoords, 15);
+
   addSatelliteHybridLayer(pickMap);
+
   const blueIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔵</div>',className:''});
   const redIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔴</div>',className:''});
   pickMarker = L.marker(pickCoords,{draggable:true,icon:blueIcon}).addTo(pickMap);
   dropMarker = L.marker(dropCoords,{draggable:true,icon:redIcon}).addTo(pickMap);
+
   pickMarker.on("dragend",()=>{ const p=pickMarker.getLatLng(); pickCoords=[p.lat,p.lng]; calcFareAndCheck(); });
   dropMarker.on("dragend",()=>{ const p=dropMarker.getLatLng(); dropCoords=[p.lat,p.lng]; calcFareAndCheck(); });
+
   calcFareAndCheck();
-  setTimeout(() => pickMap.invalidateSize(), 300);
+  setTimeout(() => { pickMap.invalidateSize(); pickMap.setView(pickCoords, 15); }, 300);
 }
-
-
 
 async function searchAddress(type){
   const q = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput").value.trim();
