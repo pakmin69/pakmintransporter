@@ -745,17 +745,22 @@ async function searchAddress(type){
 }
 
 function addSatelliteHybridLayer(mapObj){
-  const arcBase = "https://arcgisonline.com" + "/ArcGIS/rest/services/";
-  L.tileLayer(arcBase + "World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 19}).addTo(mapObj);
-  L.tileLayer(arcBase + "Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", {maxZoom: 19}).addTo(mapObj);
-  L.tileLayer(arcBase + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {maxZoom: 19}).addTo(mapObj);
+  const host = ["https://server", "arcgisonline", "com"].join(".");
+  const path = "/ArcGIS/rest/services/";
+  L.tileLayer(host + path + "World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 18, attribution: "Esri"}).addTo(mapObj);
+  L.tileLayer(host + path + "Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", {maxZoom: 18}).addTo(mapObj);
+  L.tileLayer(host + path + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {maxZoom: 18}).addTo(mapObj);
 }
 
 function initPickMap(){
-  if(pickMap || typeof L === "undefined") return;
+  if(typeof L === "undefined") return;
+  if(pickMap){
+    setTimeout(() => pickMap.invalidateSize(), 250);
+    return;
+  }
   document.getElementById("bkDate").valueAsDate = new Date();
   const bounds = L.latLngBounds([5.65, 115.88], [6.26, 116.33]);
-  pickMap = L.map("pickMap", {maxBounds: bounds, maxBoundsViscosity: 0.9}).setView(pickCoords, 15);
+  pickMap = L.map("pickMap", {maxBounds: bounds, maxBoundsViscosity: 0.9}).setView(pickCoords, 14);
   addSatelliteHybridLayer(pickMap);
   const blueIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔵</div>',className:''});
   const redIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔴</div>',className:''});
@@ -764,7 +769,9 @@ function initPickMap(){
   pickMarker.on("dragend",()=>{ const p=pickMarker.getLatLng(); pickCoords=[p.lat,p.lng]; calcFareAndCheck(); });
   dropMarker.on("dragend",()=>{ const p=dropMarker.getLatLng(); dropCoords=[p.lat,p.lng]; calcFareAndCheck(); });
   calcFareAndCheck();
+  setTimeout(() => pickMap.invalidateSize(), 300);
 }
+
 
 
 async function searchAddress(type){
