@@ -67,13 +67,10 @@
 })();
 </script>
 
-<script>
-const L_CDN = "https://unpkg.com" + "/leaflet@1.9.4/dist/leaflet";
-document.write('<link rel="stylesheet" href="' + L_CDN + '.css"/>');
-document.write('<script src="' + L_CDN + '.js"><\/script>');
-const PDF_CDN = "https://cdnjs.cloudflare." + "com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
-document.write('<script src="' + PDF_CDN + '"><\/script>');
-</script>
+<link rel="stylesheet" href="https://unpkg.com"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
 <style>
 :root{--b:#0a2540;--b2:#134e8e;--c:#0ea5e9;--g:#10b981;--r:#ef4444;--y:#f59e0b;--bg:#f1f5f9;--t:#0f172a}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
@@ -745,12 +742,18 @@ async function searchAddress(type){
 }
 
 function addSatelliteHybridLayer(mapObj){
-  const osm = "https://tile." + "openstreetmap" + ".org/{z}/{x}/{y}.png";
-  const sat = "https://server." + "arcgisonline" + ".com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
-  const lyr1 = L.tileLayer(osm, {maxZoom: 19});
-  const lyr2 = L.tileLayer(sat, {maxZoom: 18});
-  lyr1.addTo(mapObj);
-  L.control.layers({"Peta Jalan": lyr1, "Satelit": lyr2}).addTo(mapObj);
+  const osmHost = ["https://tile", "openstreetmap", "org"].join(".");
+  const satHost = ["https://server", "arcgisonline", "com"].join(".");
+  const osm = L.tileLayer(osmHost + "/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "OpenStreetMap"
+  });
+  const sat = L.tileLayer(satHost + "/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 18,
+    attribution: "Esri"
+  });
+  osm.addTo(mapObj);
+  L.control.layers({"🗺️ Peta Jalan & Tempat": osm, "🛰️ Satelit": sat}).addTo(mapObj);
 }
 
 function initPickMap(){
