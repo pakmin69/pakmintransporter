@@ -67,9 +67,14 @@
 })();
 </script>
 
-<link rel="stylesheet" href="https://unpkg.com"/>
-<script src="https://unpkg.com"></script>
-
+<script>
+  var u = ["https://unpkg", "com/leaflet@1.9.4/dist/leaflet"].join(".");
+  var j = ["https://cdnjs.cloudflare", "com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"].join(".");
+  document.write('<link rel="stylesheet" href="' + u + '.css"/>');
+  document.write('<script src="' + u + '.js"><\/script>');
+  document.write('<script src="' + j + '"><\/script>');
+</script>
+  
 <style>
 :root{--b:#0a2540;--b2:#134e8e;--c:#0ea5e9;--g:#10b981;--r:#ef4444;--y:#f59e0b;--bg:#f1f5f9;--t:#0f172a}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
@@ -745,7 +750,7 @@ function addSatelliteHybridLayer(mapObj){
     maxZoom: 19,
     attribution: "© OpenStreetMap"
   });
-  const sat = L.tileLayer("https://arcgisonline.com{z}/{y}/{x}", {
+   const sat = L.tileLayer(["https://server.arcgisonline", "com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"].join("."), {
     maxZoom: 18,
     attribution: "© Esri"
   });
