@@ -244,6 +244,15 @@ input:checked+.slider:before{transform:translateX(20px)}
     <input id="regPhoto" type="file" accept="image/*" onchange="compressImg(this,'regPhotoData')">
     <input type="hidden" id="regPhotoData">
     <button class="btn btn-p" onclick="submitSignup()">📝 Daftar & Hantar ke WhatsApp Admin</button>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1">
+      <div style="font-size:12px;font-weight:800;color:#0a2540;margin-bottom:4px">🔑 Sudah Pernah Daftar? Log Masuk Pantas</div>
+      <div class="grid2">
+        <input id="loginPhone" type="tel" placeholder="No. Telefon (012...)" style="margin:0;padding:8px;font-size:12px">
+        <input id="loginIc4" type="tel" maxlength="4" placeholder="4 Digit Akhir IC" style="margin:0;padding:8px;font-size:12px;letter-spacing:2px;font-weight:800">
+      </div>
+      <button class="btn btn-g" style="margin-top:6px;padding:9px;font-size:12px" onclick="loginExistingUser()">🔓 Log Masuk Akaun Saya</button>
+    </div>
+
   </div>
 </section>
 <section id="viewPendingUser" class="hide">
@@ -268,6 +277,7 @@ input:checked+.slider:before{transform:translateX(20px)}
         <div style="font-size:13px;font-weight:800" id="profName"></div>
         <div style="font-size:11px;color:#64748b" id="profSub"></div>
         <span style="font-size:10px;background:#d1fae5;color:#065f46;padding:2px 6px;border-radius:6px;font-weight:700">✅ Akaun Disahkan</span>
+        <button class="btn btn-r" style="padding:3px 8px;font-size:10px;width:auto;margin-left:4px" onclick="logoutPassenger()">🚪 Log Keluar</button>
       </div>
     </div>
     <div class="pill-pay" style="font-size:10px;margin:0">💳 QR/TRANSFER/TUNAI</div>
@@ -683,6 +693,33 @@ async function submitSignup(){
   notifyAdminSignupWhatsApp();
   showPendingUserUI();
 }
+  async function loginExistingUser(){
+  const phone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "");
+  const ic4 = document.getElementById("loginIc4").value.trim();
+  if(!phone || !/^\d{4}$/.test(ic4)){
+    return alert("Sila masukkan No. Telefon dan tepat 4 Digit Terakhir No. IC / Identiti anda.");
+  }
+  const allUsers = await fbGet("users") || {};
+  const matched = Object.values(allUsers).find(u => {
+    const uPhone = String(u.phone || "").trim().replace(/\D/g, "");
+    const uIdLast = String(u.idLast6 || "").trim();
+    return uPhone === phone && uIdLast.slice(-4) === ic4;
+  });
+  if(!matched){
+    return alert("Akaun tidak ditemui atau 4 Digit Terakhir IC tidak sepadan. Sila semak semula atau daftar sebagai pengguna baharu di atas.");
+  }
+  currentUser = matched;
+  localStorage.setItem("pt_user", JSON.stringify(currentUser));
+  await checkUserStatus();
+}
+
+function logoutPassenger(){
+  if(!confirm("Log keluar daripada akaun ini untuk tukar pengguna?")) return;
+  localStorage.removeItem("pt_user");
+  currentUser = null;
+  showView("viewCover");
+}
+
 
 function notifyAdminSignupWhatsApp(){
   if(!currentUser) return;
