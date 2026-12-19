@@ -407,7 +407,11 @@ input:checked+.slider:before{transform:translateX(20px)}
     <h3 style="font-size:16px;color:var(--b)">🚘 Portal Tugasan &amp; Pendapatan Pemandu</h3>
     <p style="font-size:11px;color:#64748b;margin-bottom:10px">PAKMIN TRANSPORTER (Penguin Go) • Bayaran: QR / Transfer / Tunai</p>
     <div id="drvTaskInfo" style="font-size:13px;line-height:1.6;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0">Memuatkan tugasan...</div>
+        <div id="drvJamMeterBox" class="alert alert-g hide" style="margin-top:8px;font-size:12px;line-height:1.5">
+      🚦 <b>Meter GPS Trafik Aktif:</b> Menunggu bacaan minit pertama...
+    </div>
     <div class="grid2" style="margin-top:10px">
+
       <a id="drvNavPick" target="_blank" class="btn btn-p" style="text-decoration:none;font-size:12px">🗺️ Maps Pick-Up</a>
       <a id="drvNavDrop" target="_blank" class="btn btn-o" style="text-decoration:none;font-size:12px">🏁 Maps Drop-Off</a>
     </div>
@@ -1331,14 +1335,74 @@ function downloadDriverPayslipPDF(){
 }
 
 
-function startDriverLiveGPS(){
-  const b = window.activeDrvBooking; if(!b) return;
-  if(gpsWatchId) return alert("Live GPS sudah aktif.");
-  gpsWatchId = navigator.geolocation.watchPosition(pos=>{
-    fbPatch("bookings/" + b.id, {driverPos:[pos.coords.latitude,pos.coords.longitude]});
-  });
-  document.getElementById("btnStartGPS").innerText = "🟢 Live GPS Sedang Dihantar...";
+let jamTimerInterval = null;
+let lastMinutePos = null;
+let latestGpsPos = null;
+
+function calcMetersBetween(p1, p2){
+  const R = 6371000;
+  const dLat = (p2[0] - p1[0]) * Math.PI / 180;
+  const dLon = (p2[1] - p1[1]) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(p1[0]*Math.PI/180)*Math.cos(p2[0]*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
+
+function startDriverLiveGPS(){
+  const b = window.activeDrvBooking;
+  if(!b) return;
+  if(!navigator.geolocation) return alert("Peranti tidak menyokong GPS.");
+  const btn = document.getElementById("btnStartGPS");
+  const meterBox = document.getElementById("drvJamMeterBox");
+  btn.innerText = "📡 Live GPS & Meter Trafik Aktif...";
+  btn.disabled = true;
+  if(meterBox) meterBox.classList.remove("hide");
+
+  if(gpsWatchId) navigator.geolocation.clearWatch(gpsWatchId);
+  if(jamTimerInterval) clearInterval(jamTimerInterval);
+
+  gpsWatchId = navigator.geolocation.watchPosition(pos => {
+    const coords = [pos.coords.latitude, pos.coords.longitude];
+    latestGpsPos = coords;
+    if(!lastMinutePos) lastMinutePos = coords;
+    fbPatch("bookings/" + b.id, {driverPos: coords});
+  }, err => alert("Sila benarkan akses lokasi GPS."), {enableHighAccuracy: true});
+
+  jamTimerInterval = setInterval(async () => {
+    const curB = allBookings[b.id] || window.activeDrvBooking;
+    if(!curB || curB.status === "COMPLETED"){
+      clearInterval(jamTimerInterval);
+      return;
+    }
+    if(lastMinutePos && latestGpsPos){
+      const movedMeters = Math.round(calcMetersBetween(lastMinutePos, latestGpsPos));
+      lastMinutePos = latestGpsPos;
+
+      if(movedMeters < 200){
+        const prevJamMins = Number(curB.jamMins || 0) + 1;
+        const prevJamCharge = +(Number(curB.jamCharge || 0) + 0.03).toFixed(2);
+        const updatedFare = +(Number(curB.fare || 0) + 0.03).toFixed(2);
+
+        await fbPatch("bookings/" + b.id, {
+          jamMins: prevJamMins,
+          jamCharge: prevJamCharge,
+          fare: updatedFare
+        });
+        window.activeDrvBooking = {...curB, jamMins: prevJamMins, jamCharge: prevJamCharge, fare: updatedFare};
+
+        if(meterBox){
+          meterBox.className = "alert alert-y";
+          meterBox.innerHTML = "🚦 <b>JALAN SESAK (" + movedMeters + "m / minit < 200m):</b> +RM 0.03 ditambah.<br>Jumlah Masa Sesak: <b>" + prevJamMins + " minit</b> (+RM " + prevJamCharge.toFixed(2) + ") • Tambang Terkini: <b>RM " + updatedFare.toFixed(2) + "</b>";
+        }
+      } else {
+        if(meterBox){
+          meterBox.className = "alert alert-g";
+          meterBox.innerHTML = "✅ <b>TRAFIK LANCAR (" + movedMeters + "m / minit):</b> Caj normal aktif (Tiada caj kesesakan ditambah).<br>Jumlah Caj Sesak Terkumpul: <b>RM " + Number(curB.jamCharge || 0).toFixed(2) + "</b>";
+        }
+      }
+    }
+  }, 60000);
+}
+
 
 async function completeTripByDriver(){
   const b = window.activeDrvBooking; if(!b) return;
