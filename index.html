@@ -354,41 +354,17 @@ input:checked+.slider:before{transform:translateX(20px)}
       </select>
     </div>
 
-    <div class="grid2">
+        <div class="grid2" style="margin-top:6px">
       <div>
-        <label>Tarikh Perjalanan *</label>
-        <input type="date" id="bkDate" onchange="calcFareAndCheck()">
+        <label>📅 Tarikh (Real-Time / Hari Ini)</label>
+        <input type="date" id="bkDate" readonly style="background:#f1f5f9;color:#475569;font-weight:700;cursor:not-allowed">
       </div>
       <div>
-        <label>Masa (8:00 PG – 10:00 MLM) *</label>
-        <input type="time" id="bkTime" min="08:00" max="22:00" onchange="calcFareAndCheck()">
+        <label>⏰ Masa (On-The-Spot)</label>
+        <input type="time" id="bkTime" readonly style="background:#f1f5f9;color:#475569;font-weight:700;cursor:not-allowed">
       </div>
     </div>
-
     <div id="lockAlert" class="alert alert-r hide">Masa atau tarikh tidak tersedia.</div>
-
-    <div class="grid2">
-      <div>
-        <label>Bilangan Penumpang (Org) *</label>
-        <input type="number" id="bkPax" value="1" min="1" max="4" onchange="calcFareAndCheck()">
-      </div>
-      <div>
-        <label>Kaedah Bayaran *</label>
-        <select id="bkPayMethod" onchange="calcFareAndCheck()">
-          <option value="Tunai">Tunai (Cash)</option>
-          <option value="QR">DuitNow QR</option>
-          <option value="Transfer">Bank Transfer</option>
-        </select>
-      </div>
-    </div>
-         <label>🗺️ Pilih Zon Kawasan Perjalanan *</label>
-    <select id="bkZone" onchange="if(typeof handleZoneChange==='function') handleZoneChange()">
-      <option value="Kota Kinabalu">Zon 1: Kota Kinabalu (KK / Tanjung Aru / Luyang / Likas)</option>
-      <option value="Penampang">Zon 2: Penampang (Donggongon / Bundusan / Kepayan)</option>
-      <option value="Putatan">Zon 3: Putatan (Petagas / Lok Kawi)</option>
-      <option value="Papar">Zon 4: Papar (Kinarut / Pekan Papar)</option>
-      <option value="Tuaran">Zon 5: Tuaran (Inanam / Menggatal / Telipok / Tamparuli)</option>
-    </select>
 
     <label>Carian Alamat / Nama Tempat (Auto Pin) *</label>
         <div style="display:flex;gap:6px;margin-bottom:4px">
@@ -421,6 +397,14 @@ input:checked+.slider:before{transform:translateX(20px)}
       <div style="font-size:11px;color:#1e40af;font-weight:700" id="lblFareMeta">Jarak: 0.0 km • Kereta (1 Hala)</div>
       <h2>RM <span id="lblFare">0.00</span></h2>
       <div style="font-size:10px;color:#475569" id="lblRateNote">Kadar Kereta: 5km pertama RM1.50/km/org • Atas 5km RM1.00/km/org</div>
+    </div>
+    <div style="margin:8px 0">
+      <label>💳 Kaedah Bayaran *</label>
+      <select id="bkPayMethod" onchange="calcFareAndCheck()">
+        <option value="Tunai">Tunai (Cash)</option>
+        <option value="QR">DuitNow QR</option>
+        <option value="Transfer">Bank Transfer</option>
+      </select>
     </div>
 
     <button id="btnSubmitBooking" class="btn btn-p" onclick="submitBooking()">📲 Hantar Permohonan Tempahan</button>
@@ -1062,6 +1046,21 @@ function isTimeLocked(dateStr, timeStr){
   }
   return false;
 }
+function syncRealtimeBookingClock(){
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  const hh = String(now.getHours()).padStart(2, "0");
+  const min = String(now.getMinutes()).padStart(2, "0");
+
+  const dEl = document.getElementById("bkDate");
+  const tEl = document.getElementById("bkTime");
+  if(dEl) dEl.value = yyyy + "-" + mm + "-" + dd;
+  if(tEl) tEl.value = hh + ":" + min;
+}
+syncRealtimeBookingClock();
+setInterval(syncRealtimeBookingClock, 15000);
 
 function calcFareAndCheck(){
   document.getElementById("lblPick").innerText = pickCoords[0].toFixed(4) + ", " + pickCoords[1].toFixed(4);
