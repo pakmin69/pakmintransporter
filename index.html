@@ -632,6 +632,15 @@ function goSplash(){
 }
 
 async function enterPortal(){
+  const urlParams = new URLSearchParams(location.search);
+  if(urlParams.get("mode") === "user"){
+    localStorage.removeItem("pakmin_drv_id");
+  }
+  const savedDrv = urlParams.get("driver") || localStorage.getItem("pakmin_drv_id");
+  if(savedDrv){
+    await openDriverView(savedDrv);
+    return;
+  }
   if(!currentUser) showView("viewCover");
   else await checkUserStatus();
 }
@@ -1195,6 +1204,7 @@ function gmapsDir(dest, orig){
 }
 
 async function openDriverView(id){
+    if(id) localStorage.setItem("pakmin_drv_id", id);
   showView("viewDriver");
   const b = await fbGet("bookings/" + id);
   if(!b) return document.getElementById("drvTaskInfo").innerText = "Tugasan tidak dijumpai.";
