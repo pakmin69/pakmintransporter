@@ -372,6 +372,14 @@ input:checked+.slider:before{transform:translateX(20px)}
         </select>
       </div>
     </div>
+         <label>🗺️ Pilih Zon Kawasan Perjalanan *</label>
+    <select id="bkZone" onchange="if(typeof handleZoneChange==='function') handleZoneChange()">
+      <option value="Kota Kinabalu">Zon 1: Kota Kinabalu (KK / Tanjung Aru / Luyang / Likas)</option>
+      <option value="Penampang">Zon 2: Penampang (Donggongon / Bundusan / Kepayan)</option>
+      <option value="Putatan">Zon 3: Putatan (Petagas / Lok Kawi)</option>
+      <option value="Papar">Zon 4: Papar (Kinarut / Pekan Papar)</option>
+      <option value="Tuaran">Zon 5: Tuaran (Inanam / Menggatal / Telipok / Tamparuli)</option>
+    </select>
 
     <label>Carian Alamat / Nama Tempat (Auto Pin) *</label>
         <div style="display:flex;gap:6px;margin-bottom:4px">
@@ -810,31 +818,66 @@ function handleVehicleChange(){
   calcFareAndCheck();
 }
 
-async function searchAddress(type){
-  const q = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput").value.trim();
-  if(!q) return alert("Sila taip nama tempat atau alamat untuk dicari.");
-  try{
-    const base = "https://openstreetmap.org" + "/search?format=json&limit=1&countrycodes=my&q=";
-    const res = await fetch(base + encodeURIComponent(q + " Sabah"));
-    const data = await res.json();
-    if(!data || !data.length) return alert("Alamat tidak dijumpai. Cuba nama mercu tanda berdekatan (contoh: Donggongon, Imago, Pekan Papar).");
-    const coords = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
-    if(!isInsideActiveZones(coords)){
-      return alert("Lokasi '" + data[0].display_name.split(",")[0] + "' berada di luar 5 Zon Aktif (Kota Kinabalu, Penampang, Putatan, Papar, Tuaran).");
-    }
-    if(type === "pick"){
-      pickCoords = coords;
-      if(pickMarker) pickMarker.setLatLng(pickCoords);
-    } else {
-      dropCoords = coords;
-      if(dropMarker) dropMarker.setLatLng(dropCoords);
-    }
-    if(pickMap) pickMap.setView(coords, 16);
-    calcFareAndCheck();
-  }catch(e){
-    alert("Gagal mencari alamat. Sila seret pin terus di peta satelit.");
+async function querySabahGeo(rawText, limitCount){
+  const zoneEl = document.getElementById("bkZone");
+  const zoneName = zoneEl ? zoneEl.value : "Kota Kinabalu";
+  const words = rawText.trim().split(/\s+/);
+  
+  const queriesToTry = [rawText + " " + zoneName + " Sabah"];
+  if(words.length > 2){
+    queriesToTry.push(words.slice(-2).join(" ") + " " + zoneName + " Sabah");
   }
+
+  for(const qStr of queriesToTry){
+    try {
+      const pUrl = "https://komoot.io" + "/api/?limit=" + limitCount + "&lat=5.95&lon=116.07&q=" + encodeURIComponent(qStr);
+      const pRes = await fetch(pUrl);
+      const pJson = await pRes.json();
+      if(pJson && pJson.features && pJson.features.length){
+        return pJson.features.map(f => {
+          const p = f.properties || {};
+          const label = [p.name, p.street, p.city || p.district || zoneName].filter(Boolean).join(", ");
+          return {
+            lat: f.geometry.coordinates[1],
+            lon: f.geometry.coordinates[0],
+            display_name: label || qStr
+          };
+        });
+      }
+    } catch(e){}
+
+    try {
+      const nUrl = "https://openstreetmap.org" + "/search?format=json&limit=" + limitCount + "&countrycodes=my&q=" + encodeURIComponent(qStr);
+      const nRes = await fetch(nUrl);
+      const nData = await nRes.json();
+      if(nData && nData.length) return nData;
+    } catch(e){}
+  }
+  return [];
 }
+
+async function searchAddress(type){
+  const inp = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput");
+  if(!inp || !inp.value.trim()) return alert("Sila taip nama tempat atau jalan dahulu.");
+  const data = await querySabahGeo(inp.value.trim(), 1);
+  if(!data || !data.length){
+    return alert("Lokasi tidak ditemui dalam zon ini. Sila seret pin terus di peta satelit.");
+  }
+  const coords = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+  if(typeof isInsideActiveZones === "function" && !isInsideActiveZones(coords)){
+    return alert("Lokasi berada di luar kawasan zon aktif.");
+  }
+  if(type === "pick"){
+    pickCoords = coords;
+    if(pickMarker) pickMarker.setLatLng(pickCoords);
+  } else {
+    dropCoords = coords;
+    if(dropMarker) dropMarker.setLatLng(dropCoords);
+  }
+  if(pickMap) pickMap.setView(coords, 16);
+  calcFareAndCheck();
+}
+
 let addrDebounceTimer = null;
 
 function autoSuggestAddr(type, query){
@@ -848,23 +891,17 @@ function autoSuggestAddr(type, query){
   }
   clearTimeout(addrDebounceTimer);
   addrDebounceTimer = setTimeout(async () => {
-    try {
-      const base = "https://openstreetmap.org" + "/search?format=json&limit=5&countrycodes=my&q=";
-      const res = await fetch(base + encodeURIComponent(q + " Sabah"));
-      const data = await res.json();
-      if(!data || !data.length){
-        box.style.display = "none";
-        return;
-      }
-      box.innerHTML = data.map(item => {
-        const cleanName = item.display_name.split(",").slice(0, 3).join(", ");
-        const safeName = cleanName.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-        return "<div style='padding:8px 10px;font-size:12px;border-bottom:1px solid #f1f5f9;cursor:pointer;color:#0f172a' onclick=\"selectSuggestedAddr('" + type + "'," + item.lat + "," + item.lon + ",'" + safeName + "')\">📍 " + cleanName + "</div>";
-      }).join("");
-      box.style.display = "block";
-    } catch(e) {
+    const data = await querySabahGeo(q, 5);
+    if(!data || !data.length){
       box.style.display = "none";
+      return;
     }
+    box.innerHTML = data.map(item => {
+      const cleanName = item.display_name.split(",").slice(0, 3).join(", ");
+      const safeName = cleanName.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+      return "<div style='padding:8px 10px;font-size:12px;border-bottom:1px solid #f1f5f9;cursor:pointer;color:#0f172a' onclick=\"selectSuggestedAddr('" + type + "'," + item.lat + "," + item.lon + ",'" + safeName + "')\">📍 " + cleanName + "</div>";
+    }).join("");
+    box.style.display = "block";
   }, 400);
 }
 
