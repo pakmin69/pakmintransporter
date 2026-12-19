@@ -320,7 +320,7 @@ input:checked+.slider:before{transform:translateX(20px)}
 
     <label>Pilih Zon Kawasan (Pantai Barat) *</label>
     <select id="bkZone" onchange="handleZoneChange()">
-      <option value="KK">1. Kota Kinabalu (sekitar KK, Likas, Luyang, </option>
+      <option value="KK">1. Kota Kinabalu ( KK, Likas, Luyang)</option>
       <option value="PEN">2. Penampang (Donggongon,  Bundusan)</option>
       <option value="PUT">3. Putatan (Pekan Putatan, Petagas, Lok Kawi)</option>
       <option value="PAP">4. Papar (Kinarut)</option>
@@ -344,6 +344,15 @@ input:checked+.slider:before{transform:translateX(20px)}
         </select>
       </div>
     </div>
+    <div id="paxCountBox" style="margin-top:6px">
+      <label>👥 Bilangan Penumpang (Lagi Ramai, Lagi Jimat/Orang!)</label>
+      <select id="bkPax" onchange="calcFareAndCheck()">
+        <option value="1">1 Penumpang (RM 1.30/km • >5km RM 1.10 • >10km RM 0.90)</option>
+        <option value="2">2 Penumpang (RM 1.20/km/org • >5km RM 1.00 • >10km RM 0.80)</option>
+        <option value="3">3 Penumpang (RM 1.00/km/org • >5km RM 0.80 • >10km RM 0.60)</option>
+        <option value="4">4 Penumpang (RM 1.00/km/org • >5km RM 0.80 • >10km RM 0.60)</option>
+      </select>
+    </div>
 
     <div class="grid2">
       <div>
@@ -361,7 +370,7 @@ input:checked+.slider:before{transform:translateX(20px)}
     <div class="grid2">
       <div>
         <label>Bilangan Penumpang (Org) *</label>
-        <input type="number" id="bkPax" value="1" min="1" max="6" onchange="calcFareAndCheck()">
+        <input type="number" id="bkPax" value="1" min="1" max="4" onchange="calcFareAndCheck()">
       </div>
       <div>
         <label>Kaedah Bayaran *</label>
@@ -1069,13 +1078,34 @@ function calcFareAndCheck(){
     total = +(oneWayMoto * dir).toFixed(2);
     document.getElementById("lblFareMeta").innerText = "Jarak: " + km.toFixed(1) + " km • 🏍️ Motosikal (" + dir + " Hala)";
     document.getElementById("lblRateNote").innerText = "Kadar Motosikal: 10km pertama RM1.00/km • Atas 10km RM0.80/km";
-  } else {
-    // Kereta: 5km pertama RM1.50/km/org, atas 5km RM1.00/km/org (1 Hala)
-    const perPaxTrip = km <= 5 ? (km * 1.50) : ((5 * 1.50) + ((km - 5) * 1.00));
-    total = +(perPaxTrip * pax).toFixed(2);
-    document.getElementById("lblFareMeta").innerText = "Jarak: " + km.toFixed(1) + " km • 🚗 Kereta (1 Hala • " + pax + " Org)";
-    document.getElementById("lblRateNote").innerText = "Kadar Kereta: 5km pertama RM1.50/km/org • Atas 5km RM1.00/km/org";
+    } else {
+    // Kadar Kereta Bertingkat Mengikut Bilangan Penumpang & Jarak
+    const p = Math.min(4, Math.max(1, pax));
+    let ratePerPax = 1.30;
+    if(p === 1){
+      ratePerPax = km > 10 ? 0.90 : (km > 5 ? 1.10 : 1.30);
+    } else if(p === 2){
+      ratePerPax = km > 10 ? 0.80 : (km > 5 ? 1.00 : 1.20);
+    } else {
+      ratePerPax = km > 10 ? 0.60 : (km > 5 ? 0.80 : 1.00);
+    }
+
+    const MIN_FARE = 4.00;
+    const rawTotal = km * ratePerPax * p * dir;
+    total = Math.max(MIN_FARE, +rawTotal.toFixed(2));
+    const perPaxCost = +(total / p).toFixed(2);
+    const savedPerPax = Math.max(0, +((1.30 - ratePerPax) * km * dir).toFixed(2));
+
+    document.getElementById("lblFareMeta").innerText = "Jarak: " + km.toFixed(1) + " km • 🚗 Kereta (" + p + " Org • ≈ RM " + perPaxCost.toFixed(2) + "/org)";
+    if(p > 1){
+      document.getElementById("lblRateNote").innerHTML = "🎉 <b>Diskaun Kumpulan (" + p + " Org):</b> RM " + ratePerPax.toFixed(2) + "/km/org • <b>Jimat RM " + savedPerPax.toFixed(2) + " seorang!</b>";
+    } else if(km > 5){
+      document.getElementById("lblRateNote").innerHTML = "✨ <b>Kadar Jarak Jauh (> " + (km > 10 ? "10" : "5") + " km):</b> RM " + ratePerPax.toFixed(2) + "/km";
+    } else {
+      document.getElementById("lblRateNote").innerText = "Kadar Kereta 1 Org: RM 1.30/km (Pilih 2–4 Org untuk lebih jimat!)";
+    }
   }
+
 
   document.getElementById("lblFare").innerText = total.toFixed(2);
 
