@@ -11,7 +11,7 @@
   "icons": [
     {
       "src": "https://pakmin69.github.io/pakmintrasporter/penguinV2.png",
-      "sizes": "912X912",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     }
