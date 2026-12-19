@@ -1045,6 +1045,8 @@ function resetBookingUI(){
 }
 
 function renderUserHistory(){
+    const actId = document.activeElement ? document.activeElement.id : "";
+  if(actId && (actId.startsWith("rateStar_") || actId.startsWith("rateReason_"))) return;
   const hBox = document.getElementById("userHistoryList");
   if(!hBox) return;
   const myPhone = currentUser ? currentUser.phone : "";
