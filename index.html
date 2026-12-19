@@ -788,12 +788,14 @@ function handleZoneChange(){
   const zKey = document.getElementById("bkZone").value;
   const z = ZONES[zKey] || ZONES.KK;
   pickCoords = [...z.pick];
-  dropCoords = [...z.drop];
+    dropCoords = [+(pickCoords[0] + 0.0022).toFixed(6), +(pickCoords[1] + 0.0022).toFixed(6)];
   if(pickMarker && dropMarker && pickMap){
     pickMarker.setLatLng(pickCoords);
     dropMarker.setLatLng(dropCoords);
-    pickMap.setView(pickCoords, 14);
+          pickMap.fitBounds([pickCoords, dropCoords], {maxZoom: 16});
+ 
   }
+
   calcFareAndCheck();
 }
 
@@ -923,19 +925,22 @@ function selectSuggestedAddr(type, lat, lon, label){
 function initPickMap(){
   if(typeof L === "undefined") return;
   if(pickMap){
-    setTimeout(() => { pickMap.invalidateSize(); pickMap.setView(pickCoords, 15); }, 250);
+    setTimeout(() => {
+      pickMap.invalidateSize();
+      pickMap.fitBounds([pickCoords, dropCoords], {maxZoom: 16});
+    }, 250);
     return;
   }
   document.getElementById("bkDate").valueAsDate = new Date();
   if(!isInsideActiveZones(pickCoords)) pickCoords = [5.9485, 116.0475];
-  if(!isInsideActiveZones(dropCoords)) dropCoords = [5.9788, 116.0753];
+  dropCoords = [+(pickCoords[0] + 0.0022).toFixed(6), +(pickCoords[1] + 0.0022).toFixed(6)];
 
   const bounds = L.latLngBounds([5.65, 115.88], [6.26, 116.33]);
   pickMap = L.map("pickMap", {
     maxBounds: bounds,
     maxBoundsViscosity: 1.0,
     minZoom: 10
-  }).setView(pickCoords, 15);
+  }).fitBounds([pickCoords, dropCoords], {maxZoom: 16});
 
   const osmLyr = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "OSM"}).addTo(pickMap);
   const satLyr = L.tileLayer(["https://server.arcgisonline", "com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"].join("."), {maxZoom: 18, attribution: "Esri"});
