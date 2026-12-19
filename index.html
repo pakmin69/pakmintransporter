@@ -199,6 +199,7 @@ input:checked+.slider:before{transform:translateX(20px)}
   <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#eab308);color:#0f172a;font-size:16px;font-weight:900;padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(245,158,11,.4)" onclick="enterPortal()">
     🚀 TERUSKAN
   </button>
+    <button class="btn" style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);font-size:13px;padding:11px;border-radius:12px" onclick="openAuthPage()">🔑 Daftar Baharu / Log Masuk Akaun Lain</button>
 </section>
 
 <section id="viewCover" class="cover">
@@ -266,6 +267,7 @@ input:checked+.slider:before{transform:translateX(20px)}
     </div>
     <button class="btn btn-w" onclick="notifyAdminSignupWhatsApp()">📲 Hantar Semula Info Pendaftaran ke WhatsApp Admin</button>
     <button class="btn btn-o" style="margin-top:8px" onclick="checkUserStatus()">🔄 Semak Status Kelulusan</button>
+        <button class="btn btn-r" style="margin-top:8px" onclick="logoutPassenger()">🚪 Log Keluar</button>
   </div>
 </section>
 
@@ -278,7 +280,6 @@ input:checked+.slider:before{transform:translateX(20px)}
         <div style="font-size:11px;color:#64748b" id="profSub"></div>
         <span style="font-size:10px;background:#d1fae5;color:#065f46;padding:2px 6px;border-radius:6px;font-weight:700">✅ Akaun Disahkan</span>
         <button class="btn btn-r" style="padding:3px 8px;font-size:10px;width:auto;margin-left:4px" onclick="logoutPassenger()">🚪 Log Keluar</button>
-      </div>
     </div>
     <div class="pill-pay" style="font-size:10px;margin:0">💳 QR/TRANSFER/TUNAI</div>
   </div>
@@ -719,7 +720,11 @@ function logoutPassenger(){
   currentUser = null;
   showView("viewCover");
 }
-
+function openAuthPage(){
+  localStorage.removeItem("pt_user");
+  currentUser = null;
+  showView("viewCover");
+}
 
 function notifyAdminSignupWhatsApp(){
   if(!currentUser) return;
