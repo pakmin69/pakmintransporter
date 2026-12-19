@@ -374,14 +374,17 @@ input:checked+.slider:before{transform:translateX(20px)}
     </div>
 
     <label>Carian Alamat / Nama Tempat (Auto Pin) *</label>
-    <div style="display:flex;gap:6px;margin-bottom:6px">
-      <input id="addrPickInput" placeholder="Taip lokasi Pick-Up (cth: Donggongon)" style="margin:0;flex:1">
-      <button type="button" class="btn btn-p" style="width:auto;padding:0 12px;font-size:11px" onclick="searchAddress('pick')">🔍 Cari</button>
+        <div style="display:flex;gap:6px;margin-bottom:4px">
+      <input id="addrPickInput" placeholder="Taip lokasi Pick-Up (cth: Donggongon)" style="margin:0;flex:1" oninput="autoSuggestAddr('pick', this.value)" autocomplete="off">
+      <button type="button" class="btn btn-p" style="width:auto;padding:0 12px;font-size:11px" onclick="searchAddress('pick')">Cari</button>
     </div>
-    <div style="display:flex;gap:6px;margin-bottom:8px">
-      <input id="addrDropInput" placeholder="Taip lokasi Drop-Off (cth: Imago KK)" style="margin:0;flex:1">
-      <button type="button" class="btn btn-p" style="width:auto;padding:0 12px;font-size:11px" onclick="searchAddress('drop')">🔍 Cari</button>
+    <div id="pickSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:6px;box-shadow:0 4px 10px rgba(0,0,0,.08)"></div>
+
+    <div style="display:flex;gap:6px;margin-bottom:4px">
+      <input id="addrDropInput" placeholder="Taip lokasi Drop-Off (cth: Imago KK)" style="margin:0;flex:1" oninput="autoSuggestAddr('drop', this.value)" autocomplete="off">
+      <button type="button" class="btn btn-p" style="width:auto;padding:0 12px;font-size:11px" onclick="searchAddress('drop')">Cari</button>
     </div>
+    <div id="dropSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:8px;box-shadow:0 4px 10px rgba(0,0,0,.08)"></div>
 
     <label>Zoom (-/+) untuk Seret Pin di Peta Satelit (Kawasan Zon Dikunci) *</label>
     <div class="grid2" style="margin:6px 0">
@@ -831,6 +834,59 @@ async function searchAddress(type){
   }catch(e){
     alert("Gagal mencari alamat. Sila seret pin terus di peta satelit.");
   }
+}
+let addrDebounceTimer = null;
+
+function autoSuggestAddr(type, query){
+  const box = document.getElementById(type === "pick" ? "pickSuggest" : "dropSuggest");
+  if(!box) return;
+  const q = query.trim();
+  if(q.length < 3){
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+  clearTimeout(addrDebounceTimer);
+  addrDebounceTimer = setTimeout(async () => {
+    try {
+      const base = "https://openstreetmap.org" + "/search?format=json&limit=5&countrycodes=my&q=";
+      const res = await fetch(base + encodeURIComponent(q + " Sabah"));
+      const data = await res.json();
+      if(!data || !data.length){
+        box.style.display = "none";
+        return;
+      }
+      box.innerHTML = data.map(item => {
+        const cleanName = item.display_name.split(",").slice(0, 3).join(", ");
+        const safeName = cleanName.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+        return "<div style='padding:8px 10px;font-size:12px;border-bottom:1px solid #f1f5f9;cursor:pointer;color:#0f172a' onclick=\"selectSuggestedAddr('" + type + "'," + item.lat + "," + item.lon + ",'" + safeName + "')\">📍 " + cleanName + "</div>";
+      }).join("");
+      box.style.display = "block";
+    } catch(e) {
+      box.style.display = "none";
+    }
+  }, 400);
+}
+
+function selectSuggestedAddr(type, lat, lon, label){
+  const inputEl = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput");
+  const box = document.getElementById(type === "pick" ? "pickSuggest" : "dropSuggest");
+  if(inputEl) inputEl.value = label;
+  if(box) box.style.display = "none";
+
+  const coords = [parseFloat(lat), parseFloat(lon)];
+  if(typeof isInsideActiveZones === "function" && !isInsideActiveZones(coords)){
+    return alert("Lokasi '" + label.split(",")[0] + "' berada di luar kawasan zon aktif.");
+  }
+  if(type === "pick"){
+    pickCoords = coords;
+    if(pickMarker) pickMarker.setLatLng(pickCoords);
+  } else {
+    dropCoords = coords;
+    if(dropMarker) dropMarker.setLatLng(dropCoords);
+  }
+  if(pickMap) pickMap.setView(coords, 16);
+  calcFareAndCheck();
 }
 
 function initPickMap(){
