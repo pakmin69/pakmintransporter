@@ -1044,9 +1044,10 @@ function resetBookingUI(){
   renderUserHistory();
 }
 
+window.isRatingTyping = false;
+
 function renderUserHistory(){
-    const actId = document.activeElement ? document.activeElement.id : "";
-  if(actId && (actId.startsWith("rateStar_") || actId.startsWith("rateReason_"))) return;
+  if(window.isRatingTyping) return;
   const hBox = document.getElementById("userHistoryList");
   if(!hBox) return;
   const myPhone = currentUser ? currentUser.phone : "";
@@ -1074,14 +1075,14 @@ function renderUserHistory(){
       } else {
         ratingHTML = "<div style='margin-top:8px;padding:8px;background:#fff;border:1px dashed #cbd5e1;border-radius:8px;font-size:11px'>" +
           "<b style='color:#0a2540'>⭐ Nilai Pemandu (" + (b.driverName || "Pemandu") + "):</b>" +
-          "<select id='rateStar_" + b.id + "' style='margin:4px 0;padding:6px;font-size:11px'>" +
+          "<select id='rateStar_" + b.id + "' ontouchstart='window.isRatingTyping=true' onfocus='window.isRatingTyping=true' style='margin:4px 0;padding:6px;font-size:11px'>" +
             "<option value='5'>⭐⭐⭐⭐⭐ (5 Bintang - Sangat Memuaskan)</option>" +
             "<option value='4'>⭐⭐⭐⭐ (4 Bintang - Baik)</option>" +
             "<option value='3'>⭐⭐⭐ (3 Bintang - Sederhana)</option>" +
             "<option value='2'>⭐⭐ (2 Bintang - Kurang Memuaskan)</option>" +
             "<option value='1'>⭐ (1 Bintang - Tidak Memuaskan)</option>" +
           "</select>" +
-          "<input id='rateReason_" + b.id + "' placeholder='Kenapa memilih rating ini? (Contoh: Pemandu mesra & tepat masa)' style='margin:4px 0;padding:6px;font-size:11px'>" +
+          "<input id='rateReason_" + b.id + "' ontouchstart='window.isRatingTyping=true' onfocus='window.isRatingTyping=true' oninput='window.isRatingTyping=true' placeholder='Kenapa memilih rating ini? (Contoh: Pemandu mesra & tepat masa)' style='margin:4px 0;padding:6px;font-size:11px'>" +
           "<button class='btn btn-p' style='padding:6px;font-size:11px;margin-top:2px' onclick='submitDriverRating(\"" + b.id + "\")'>📩 Hantar Rating Pemandu</button>" +
         "</div>";
       }
@@ -1102,6 +1103,7 @@ async function submitDriverRating(bid){
   const reasonVal = reasonEl.value.trim();
   if(!reasonVal) return alert("Sila nyatakan sebab kenapa anda memilih rating ini.");
 
+  window.isRatingTyping = false;
   await fbPatch("bookings/" + bid, {
     driverRating: starVal,
     ratingReason: reasonVal,
