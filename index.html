@@ -271,18 +271,23 @@ input:checked+.slider:before{transform:translateX(20px)}
   </div>
 </section>
 
-<section id="viewPassenger" class="hide">
-  <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px">
-    <div style="display:flex;align-items:center;gap:10px">
-      <img id="profPhoto" class="avatar">
+   <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-left:4px solid #0a2540">
+    <div style="display:flex;align-items:center;gap:12px">
+      <img id="profPhoto" class="avatar" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2.5px solid #0a2540;box-shadow:0 3px 8px rgba(10,37,64,.18);flex-shrink:0">
       <div>
-        <div style="font-size:13px;font-weight:800" id="profName"></div>
-        <div style="font-size:11px;color:#64748b" id="profSub"></div>
-        <span style="font-size:10px;background:#d1fae5;color:#065f46;padding:2px 6px;border-radius:6px;font-weight:700">✅ Akaun Disahkan</span>
-        <button class="btn btn-r" style="padding:3px 8px;font-size:10px;width:auto;margin-left:4px" onclick="logoutPassenger()">🚪 Log Keluar</button>
+        <div style="font-size:16px;font-weight:900;color:#0a2540;letter-spacing:.2px;line-height:1.2" id="profName"></div>
+        <div style="font-size:12.5px;font-weight:700;color:#334155;margin:3px 0 5px" id="profSub"></div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px">
+          <span style="font-size:10.5px;background:#d1fae5;color:#065f46;padding:3px 8px;border-radius:6px;font-weight:800">✅ Akaun Disahkan</span>
+          <button class="btn btn-r" style="padding:3px 9px;font-size:10.5px;width:auto;margin:0" onclick="logoutPassenger()">🚪 Log Keluar</button>
+        </div>
       </div>
     </div>
-    <div class="pill-pay" style="font-size:10px;margin:8px">💳 QR/TRANSFER/TUNAI</div>
+    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px;text-align:right;min-width:112px;flex-shrink:0">
+      <div style="font-size:9.5px;font-weight:800;color:#0a2540;margin-bottom:2px">⏱️ ON-THE-SPOT</div>
+      <input type="date" id="bkDate" readonly style="margin:0;padding:1px 2px;border:none;background:transparent;font-size:10.5px;font-weight:700;color:#334155;text-align:right;width:100%">
+      <input type="time" id="bkTime" readonly style="margin:0;padding:1px 2px;border:none;background:transparent;font-size:12px;font-weight:900;color:#0284c7;text-align:right;width:100%">
+    </div>
   </div>
 
   <div id="activeTripCard" class="card hide">
@@ -318,18 +323,7 @@ input:checked+.slider:before{transform:translateX(20px)}
       <a href="#" onclick="contactAdminCharter(); return false;" class="btn btn-w" style="margin-top:6px;padding:7px;font-size:11px;text-decoration:none">📞 Klik Hubungi 011-76073820</a>
     </div>
 
-    <label>Pilih Zon Kawasan (Pantai Barat) *</label>
-    <select id="bkZone" onchange="handleZoneChange()">
-      <option value="KK">1. Kota Kinabalu ( KK, Likas, Luyang)</option>
-      <option value="PEN">2. Penampang (Donggongon,  Bundusan)</option>
-      <option value="PUT">3. Putatan (Pekan Putatan, Petagas, Lok Kawi)</option>
-      <option value="PAP">4. Papar (Kinarut)</option>
-      <option value="TUA">5. Tuaran (Pekan Tuaran, Tamparuli, Tenghilan, Kiulu)</option>
-      <option value="KB" disabled>6. Kota Belud (Pekan Kota Belud, Nabalu, Taginambur) — Akan Datang</option>
-      <option value="RN" disabled>7. Ranau (Pekan Ranau, Kundasang, Lohan) — Akan Datang</option>
-    </select>
-
-    <div class="grid2">
+       <div class="grid2">
       <div>
         <label>Jenis Kenderaan *</label>
         <select id="bkVehicle" onchange="handleVehicleChange()">
@@ -344,6 +338,18 @@ input:checked+.slider:before{transform:translateX(20px)}
         </select>
       </div>
     </div>
+
+    <label style="margin-top:6px">Pilih Zon Kawasan (Pantai Barat) *</label>
+    <select id="bkZone" onchange="handleZoneChange()">
+      <option value="KK">1. Kota Kinabalu ( KK, Likas, Luyang)</option>
+      <option value="PEN">2. Penampang (Donggongon, Bundusan)</option>
+      <option value="PUT">3. Putatan (Pekan Putatan, Petagas, Lok Kawi)</option>
+      <option value="PAP">4. Papar (Kinarut)</option>
+      <option value="TUA">5. Tuaran (Pekan Tuaran, Tamparuli, Tenghilan, Kiulu)</option>
+      <option value="KB" disabled>6. Kota Belud (Pekan Kota Belud, Nabalu, Taginambur) - Akan Datang</option>
+      <option value="RN" disabled>7. Ranau (Pekan Ranau, Kundasang, Lohan) - Akan Datang</option>
+    </select>
+
     <div id="paxCountBox" style="margin-top:6px">
       <label>👥 Bilangan Penumpang (Lagi Ramai, Lagi Jimat/Orang!)</label>
       <select id="bkPax" onchange="calcFareAndCheck()">
@@ -354,30 +360,25 @@ input:checked+.slider:before{transform:translateX(20px)}
       </select>
     </div>
 
-        <div class="grid2" style="margin-top:6px">
-      <div>
-        <label>📅 Tarikh (Real-Time / Hari Ini)</label>
-        <input type="date" id="bkDate" readonly style="background:#f1f5f9;color:#475569;font-weight:700;cursor:not-allowed">
-      </div>
-      <div>
-        <label>⏰ Masa (On-The-Spot)</label>
-        <input type="time" id="bkTime" readonly style="background:#f1f5f9;color:#475569;font-weight:700;cursor:not-allowed">
-      </div>
-    </div>
-    <div id="lockAlert" class="alert alert-r hide">Masa atau tarikh tidak tersedia.</div>
+    <div id="lockAlert" style="display:none"></div>
 
-    <label>Carian Alamat / Nama Tempat (Auto Pin) *</label>
-        <div style="display:flex;gap:6px;margin-bottom:4px">
-      <input id="addrPickInput" placeholder="Taip lokasi Pick-Up (cth: Donggongon)" style="margin:0;flex:1" oninput="autoSuggestAddr('pick', this.value)" autocomplete="off">
-      <button type="button" class="btn btn-p" style="width:auto;padding:0 12px;font-size:11px" onclick="searchAddress('pick')">Cari</button>
+    <div style="margin-top:8px">
+      <label style="display:flex;align-items:center;gap:6px">
+        <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc2626;flex-shrink:0"></span>
+        <span>Sila beritahu kedudukan untuk pick-up anda *</span>
+      </label>
+      <input id="addrPickInput" placeholder="cth: Depan Bangunan CIMB Bank Api-Api" style="margin:4px 0" oninput="autoSuggestAddr('pick', this.value)" autocomplete="off">
+      <div id="pickSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:6px;box-shadow:0 4px 10px rgba(0,0,0,.08)"></div>
     </div>
-    <div id="pickSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:6px;box-shadow:0 4px 10px rgba(0,0,0,.08)"></div>
 
-    <div style="display:flex;gap:6px;margin-bottom:4px">
-      <input id="addrDropInput" placeholder="Taip lokasi Drop-Off (cth: Imago KK)" style="margin:0;flex:1" oninput="autoSuggestAddr('drop', this.value)" autocomplete="off">
-      <button type="button" class="btn btn-p" style="width:auto;padding:0 12px;font-size:11px" onclick="searchAddress('drop')">Cari</button>
+    <div style="margin-top:6px">
+      <label style="display:flex;align-items:center;gap:6px">
+        <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#0284c7;flex-shrink:0"></span>
+        <span>Sila beritahu kedudukan untuk drop-off anda *</span>
+      </label>
+      <input id="addrDropInput" placeholder="cth: Depan Pintu Besar SICC" style="margin:4px 0 8px" oninput="autoSuggestAddr('drop', this.value)" autocomplete="off">
+      <div id="dropSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:8px;box-shadow:0 4px 10px rgba(0,0,0,.08)"></div>
     </div>
-    <div id="dropSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:8px;box-shadow:0 4px 10px rgba(0,0,0,.08)"></div>
 
     <label>Zoom (-/+) untuk Seret Pin di Peta Satelit (Kawasan Zon Dikunci) *</label>
     <div class="grid2" style="margin:6px 0">
