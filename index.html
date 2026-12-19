@@ -484,7 +484,7 @@ input:checked+.slider:before{transform:translateX(20px)}
   <div id="admTabFinance" class="hide">
     <div class="card">
       <h3 style="font-size:14px;margin-bottom:4px">💰 Rekod Pendapatan Harian & Keseluruhan</h3>
-      <p style="font-size:11px;color:#b45309;font-weight:700;margin-bottom:10px">⏰ Peringatan: Caj Admin (5% Kereta / 3% Motosikal) hendaklah dibayar sebelum jam 12:00 malam setiap hari.</p>
+      <p style="font-size:11px;color:#b45309;font-weight:700;margin-bottom:10px">⏰ Peringatan: Caj Admin (8% Kereta / 5% Motosikal) hendaklah dibayar sebelum jam 12:00 malam setiap hari.</p>
       <div class="grid2" style="margin-bottom:8px">
         <div class="stat"><b id="finTodayTotal">RM 0.00</b><span>Kutipan Hari Ini</span></div>
         <div class="stat"><b id="finTodayAdmin5" style="color:#dc2626">RM 0.00</b><span>Caj Admin Hari Ini</span></div>
@@ -507,6 +507,9 @@ const DB_URL = ["https://", "pakmin-transporter-default-rtdb", ".asia-southeast1
 const ADMIN_WA = "601176073820";
 const TRIP_WA = "601149606977";
 const _k = atob("MzgyMA==");
+function roundAdminCaj(val){
+  return +(Math.ceil((val - 1e-9) * 20) / 20).toFixed(2);
+}
 
 let currentUser = JSON.parse(localStorage.getItem("pt_user") || "null");
 let currentBookingId = localStorage.getItem("pt_booking_id") || "";
@@ -1137,10 +1140,10 @@ async function openDriverView(id){
   window.activeDrvBooking = b;
 
   const isMoto = b.vehicle === "Motosikal";
-  const commPct = isMoto ? "3%" : "5%";
-  const netPct = isMoto ? "97%" : "95%";
+  const commPct = isMoto ? "5%" : "8%";
+  const netPct = isMoto ? "95%" : "92%";
   const total = Number(b.fare || 0);
-  const tripComm = +(total * (isMoto ? 0.03 : 0.05)).toFixed(2);
+  const tripComm = roundAdminCaj(total * (isMoto ? 0.05 : 0.08));
   const tripNet = +(total - tripComm).toFixed(2);
   const vehLabel = isMoto ? ("🏍️ Motosikal (" + (b.dir||"1") + " Hala)") : "🚗 Kereta (1 Hala)";
 
@@ -1179,8 +1182,8 @@ function renderDriverDashboard(){
   Object.values(allBookings).forEach(item => {
     if(item.status === "COMPLETED" && (item.driverName || "").trim() === drvName && item.date){
       const fare = Number(item.fare || 0);
-      const rate = item.vehicle === "Motosikal" ? 0.03 : 0.05;
-      const comm = +(fare * rate).toFixed(2);
+      const rate = item.vehicle === "Motosikal" ? 0.05 : 0.08;
+      const comm = roundAdminCaj(fare * rate);
       const itemDate = new Date(item.date + "T00:00:00");
 
       if(item.date === refDateStr){ dayG += fare; dayC += comm; dayT++; }
@@ -1349,10 +1352,10 @@ async function completeTripByDriver(){
 function showDriverCommission(b){
   const total = Number(b.fare);
   const isMoto = b.vehicle === "Motosikal";
-  const rate = isMoto ? 0.03 : 0.05;
-  const pct = isMoto ? "3%" : "5%";
-  const netPct = isMoto ? "97%" : "95%";
-  const adminComm = +(total * rate).toFixed(2);
+  const rate = isMoto ? 0.05 : 0.08;
+  const pct = isMoto ? "5%" : "8%";
+  const netPct = isMoto ? "95%" : "92%";
+  const adminComm = roundAdminCaj(total * rate);
   const drvNet = +(total - adminComm).toFixed(2);
   const box = document.getElementById("drvCommissionBox");
   box.classList.remove("hide");
@@ -1364,10 +1367,10 @@ function sendCommissionWhatsApp(){
   const b = window.activeDrvBooking;
   const total = Number(b.fare);
   const isMoto = b.vehicle === "Motosikal";
-  const rate = isMoto ? 0.03 : 0.05;
-  const pct = isMoto ? "3%" : "5%";
-  const netPct = isMoto ? "97%" : "95%";
-  const adminComm = +(total * rate).toFixed(2);
+  const rate = isMoto ? 0.05 : 0.08;
+  const pct = isMoto ? "5%" : "8%";
+  const netPct = isMoto ? "95%" : "92%";
+  const adminComm = roundAdminCaj(total * rate);
   const drvNet = +(total - adminComm).toFixed(2);
   const msg = "*LAPORAN TUGASAN LENGKAP - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + b.id + "*\nKenderaan: " + (b.vehicle||"Kereta") + "\nPemandu: " + (b.driverName || "-") + "\nBayaran (" + (b.payMethod||"Tunai") + "): *RM " + total.toFixed(2) + "*\nPendapatan Pemandu (" + netPct + "): *RM " + drvNet.toFixed(2) + "*\nCaj Admin (" + pct + "): *RM " + adminComm.toFixed(2) + "*\n\n_(Bayaran caj dijelaskan sebelum jam 12:00 malam setiap hari)_";
   window.open(waUrl(ADMIN_WA, msg), "_blank");
@@ -1391,7 +1394,7 @@ function renderAdmin(){
   keys.forEach(k=>{
     const b = allBookings[k];
     const isMoto = b.vehicle === "Motosikal";
-    const rate = isMoto ? 0.03 : 0.05;
+    const rate = isMoto ? 0.05 : 0.08;
     if(b.status==="COMPLETED"){
       const f = Number(b.fare || 0);
       const c = +(f * rate).toFixed(2);
@@ -1545,7 +1548,7 @@ function exportCSV(){
   Object.values(allBookings).forEach(b=>{
     const f = Number(b.fare||0);
     const isMoto = b.vehicle === "Motosikal";
-    const rate = isMoto ? 0.03 : 0.05;
+    const rate = isMoto ? 0.05 : 0.08;
     const cAdmin = (f * rate).toFixed(2);
     const dNet = (f - cAdmin).toFixed(2);
     csv += b.id + ",\"" + (b.zone||"Kota Kinabalu") + "\"," + (b.vehicle||"Kereta") + "," + (b.dir||"1") + " Hala," + b.date + "," + b.time + ",\"" + b.userName + "\"," + b.userPhone + "," + b.km + "," + (b.payMethod||"Tunai") + "," + f.toFixed(2) + "," + (isMoto?"3%":"5%") + "," + cAdmin + "," + dNet + "," + b.status + ",\"" + (b.driverName||"") + "\"," + (b.driverPlate||"") + "\n";
