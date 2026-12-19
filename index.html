@@ -410,6 +410,11 @@ input:checked+.slider:before{transform:translateX(20px)}
         <div id="drvJamMeterBox" class="alert alert-g hide" style="margin-top:8px;font-size:12px;line-height:1.5">
       🚦 <b>Meter GPS Trafik Aktif:</b> Menunggu bacaan minit pertama...
     </div>
+        <div id="drvRatingSummaryBox" style="margin-top:8px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;font-size:12px">
+      <div style="font-weight:800;color:#b45309">⭐ Prestasi Rating Pemandu: <span id="drvAvgRating">Belum ada rating</span></div>
+      <div id="drvRecentReviews" style="margin-top:6px;color:#475569;font-size:11px;max-height:110px;overflow-y:auto"></div>
+    </div>
+
     <div class="grid2" style="margin-top:10px">
 
       <a id="drvNavPick" target="_blank" class="btn btn-p" style="text-decoration:none;font-size:12px">🗺️ Maps Pick-Up</a>
@@ -1049,11 +1054,51 @@ function renderUserHistory(){
       ? "<button class='btn btn-g' style='padding:6px 8px;font-size:11px' onclick='downloadCustomerReceiptPDF(\"" + b.id + "\")'>📄 Muat Turun Resit PDF</button>"
       : "<button class='btn btn-r' style='padding:6px 8px;font-size:11px;opacity:0.85' onclick='alert(\"Resit PDF masih dalam semakan Admin. Sila tunggu pengesahan daripada pengurusan.\")'>🔒 Resit Belum Disahkan</button>";
 
+    let ratingHTML = "";
+    if(b.status === "COMPLETED"){
+      if(b.driverRating){
+        const stars = "⭐".repeat(Number(b.driverRating));
+        ratingHTML = "<div style='margin-top:8px;padding:8px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:11px'>" +
+          "<b>Rating Diberi:</b> " + stars + " (" + b.driverRating + "/5)<br>" +
+          "<span style='color:#475569'><b>Sebab/Ulasan:</b> " + (b.ratingReason || "-") + "</span></div>";
+      } else {
+        ratingHTML = "<div style='margin-top:8px;padding:8px;background:#fff;border:1px dashed #cbd5e1;border-radius:8px;font-size:11px'>" +
+          "<b style='color:#0a2540'>⭐ Nilai Pemandu (" + (b.driverName || "Pemandu") + "):</b>" +
+          "<select id='rateStar_" + b.id + "' style='margin:4px 0;padding:6px;font-size:11px'>" +
+            "<option value='5'>⭐⭐⭐⭐⭐ (5 Bintang - Sangat Memuaskan)</option>" +
+            "<option value='4'>⭐⭐⭐⭐ (4 Bintang - Baik)</option>" +
+            "<option value='3'>⭐⭐⭐ (3 Bintang - Sederhana)</option>" +
+            "<option value='2'>⭐⭐ (2 Bintang - Kurang Memuaskan)</option>" +
+            "<option value='1'>⭐ (1 Bintang - Tidak Memuaskan)</option>" +
+          "</select>" +
+          "<input id='rateReason_" + b.id + "' placeholder='Kenapa memilih rating ini? (Contoh: Pemandu mesra & tepat masa)' style='margin:4px 0;padding:6px;font-size:11px'>" +
+          "<button class='btn btn-p' style='padding:6px;font-size:11px;margin-top:2px' onclick='submitDriverRating(\"" + b.id + "\")'>📩 Hantar Rating Pemandu</button>" +
+        "</div>";
+      }
+    }
+
     hBox.innerHTML += "<div style='border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;background:#f8fafc'>" +
       "<div style='display:flex;justify-content:space-between;font-weight:800'><span>" + b.id + " • " + b.date + " (" + b.time + ")</span><span style='color:" + col + "'>" + b.status + "</span></div>" +
       "<div style='color:#475569;margin:4px 0;font-size:11px'>" + (b.zone||"KK") + " • " + (b.vehicle||"Kereta") + " • Jarak: " + b.km + " km • <b>RM " + Number(b.fare).toFixed(2) + "</b> (" + (b.payMethod||"Tunai") + ")</div>" +
-      "<div class='grid2' style='margin-top:6px'><button class='btn btn-o' style='padding:6px 8px;font-size:11px' onclick='repeatBooking(\"" + b.id + "\")'>🔄 Ulang Tempahan</button>" + pdfBtn + "</div></div>";
+      "<div class='grid2' style='margin-top:6px'><button class='btn btn-o' style='padding:6px 8px;font-size:11px' onclick='repeatBooking(\"" + b.id + "\")'>🔄 Ulang Tempahan</button>" + pdfBtn + "</div>" + ratingHTML + "</div>";
   });
+}
+
+async function submitDriverRating(bid){
+  const starEl = document.getElementById("rateStar_" + bid);
+  const reasonEl = document.getElementById("rateReason_" + bid);
+  if(!starEl || !reasonEl) return;
+  const starVal = Number(starEl.value);
+  const reasonVal = reasonEl.value.trim();
+  if(!reasonVal) return alert("Sila nyatakan sebab kenapa anda memilih rating ini.");
+
+  await fbPatch("bookings/" + bid, {
+    driverRating: starVal,
+    ratingReason: reasonVal,
+    ratedAt: new Date().toISOString()
+  });
+  await syncAll();
+  alert("Terima kasih! Rating " + starVal + " bintang anda telah dihantar.");
 }
 
 function downloadCustomerReceiptPDF(bid){
@@ -1167,6 +1212,26 @@ function renderDriverDashboard(){
   const drvName = (b.driverName || "").trim();
   const refDateStr = document.getElementById("drvFilterDate").value || new Date().toISOString().slice(0,10);
   const refDate = new Date(refDateStr + "T00:00:00");
+  const ratedTrips = Object.values(allBookings).filter(item =>
+    item.status === "COMPLETED" &&
+    (item.driverName || "").trim() === drvName &&
+    Number(item.driverRating) > 0
+  );
+  const avgEl = document.getElementById("drvAvgRating");
+  const revEl = document.getElementById("drvRecentReviews");
+  if(avgEl && revEl){
+    if(!ratedTrips.length){
+      avgEl.innerText = "Belum ada rating daripada penumpang";
+      revEl.innerHTML = "";
+    } else {
+      const sumStars = ratedTrips.reduce((acc, t) => acc + Number(t.driverRating), 0);
+      const avgScore = (sumStars / ratedTrips.length).toFixed(1);
+      avgEl.innerText = avgScore + " / 5.0 (" + ratedTrips.length + " Ulasan)";
+      revEl.innerHTML = ratedTrips.slice().reverse().slice(0, 5).map(t =>
+        "<div style='border-top:1px dashed #fde68a;padding:4px 0'><b>" + "⭐".repeat(Number(t.driverRating)) + "</b> (" + t.date + "): \"" + (t.ratingReason || "-") + "\"</div>"
+      ).join("");
+    }
+  }
 
   const dayOfWeek = refDate.getDay() === 0 ? 7 : refDate.getDay();
   const weekStart = new Date(refDate);
