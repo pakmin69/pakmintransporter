@@ -606,7 +606,11 @@ async function syncAll(){
 
     if(!document.getElementById("viewPassenger").classList.contains("hide")){
       if(currentBookingId) renderActiveTrip();
+          const uActive = document.activeElement ? document.activeElement.tagName : "";
+    if(uActive !== "INPUT" && uActive !== "SELECT" && uActive !== "TEXTAREA"){
       renderUserHistory();
+    }
+
     }
   }catch(e){}
 }
@@ -700,7 +704,11 @@ async function checkUserStatus(){
     document.getElementById("profSub").innerText = "ID: " + currentUser.uid + " • " + currentUser.phone;
 
     initPickMap();
-    renderUserHistory();
+        const uActive = document.activeElement ? document.activeElement.tagName : "";
+    if(uActive !== "INPUT" && uActive !== "SELECT" && uActive !== "TEXTAREA"){
+      renderUserHistory();
+    }
+
     if(currentBookingId && allBookings[currentBookingId]) renderActiveTrip();
   } else {
     showPendingUserUI();
