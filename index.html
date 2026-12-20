@@ -270,6 +270,7 @@ input:checked+.slider:before{transform:translateX(20px)}
         <button class="btn btn-r" style="margin-top:8px" onclick="logoutPassenger()">🚪 Log Keluar</button>
   </div>
 </section>
+<section id="viewPassenger" class="hide">
 
    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-left:4px solid #0a2540">
     <div style="display:flex;align-items:center;gap:12px">
@@ -499,7 +500,12 @@ input:checked+.slider:before{transform:translateX(20px)}
 </section>
 
 <section id="viewAdmin" class="hide">
-  <div class="tabs">
+    <div class="tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center">
+          <div class="tab" onclick="switchAdminTab('monitor',this)">🖥️ Skrin Besar (4 Lajur)</div>
+  </div>
+  <div id="admTabMonitor" class="hide">
+    
+      
     <div class="tab active" onclick="switchAdminTab('bookings',this)">📋 Tempahan</div>
     <div class="tab" onclick="switchAdminTab('users',this)">👤 Pengguna & Pemandu</div>
     <div class="tab" onclick="switchAdminTab('finance',this)">💰 Pendapatan</div>
