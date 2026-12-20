@@ -431,6 +431,22 @@ input:checked+.slider:before{transform:translateX(20px)}
         <div style="font-size:10px;font-weight:800;letter-spacing:.5px;color:#bae6fd">💳 KREDIT E-WALLET PEMANDU (CAJ 9.5%)</div>
         <div id="drvWalletBal" style="font-size:24px;font-weight:900;line-height:1.15;margin:2px 0;color:#fde047">RM 0.00</div>
         <div id="drvWalletHint" style="font-size:10.5px;color:#e0f2fe">Isi kredit RM30 untuk ±31 trip!</div>
+                <div style="display:flex;gap:5px;margin-top:6px;align-items:center">
+          <select id="drvTopupAmt" style="margin:0;padding:4px 6px;font-size:11px;font-weight:800;border-radius:7px;background:#fff;color:#0a2540;width:auto">
+            <option value="7">RM 7.00 (±7 Trip)</option>
+            <option value="10" selected>RM 10.00 (±10 Trip)</option>
+            <option value="15">RM 15.00 (±15 Trip)</option>
+            <option value="20">RM 20.00 (±21 Trip)</option>
+            <option value="25">RM 25.00 (±26 Trip)</option>
+            <option value="30">RM 30.00 (±31 Trip)</option>
+            <option value="35">RM 35.00 (±36 Trip)</option>
+            <option value="40">RM 40.00 (±42 Trip)</option>
+            <option value="45">RM 45.00 (±47 Trip)</option>
+            <option value="50">RM 50.00 (±52 Trip)</option>
+          </select>
+          <button type="button" class="btn" style="margin:0;padding:5px 10px;font-size:11px;width:auto;background:#fde047;color:#0a2540;font-weight:900;border-radius:7px" onclick="requestDriverTopup()">➕ Top-Up</button>
+        </div>
+
       </div>
       <div style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 9px;text-align:right;min-width:132px">
         <div style="font-size:9.5px;font-weight:800;color:#fde047;margin-bottom:2px">🔥 POTENSI HARI INI</div>
@@ -1739,6 +1755,51 @@ function updateDriverWalletCard(balAmount){
       : "Simpan 90.5% tambang tunai/QR terus di tangan!";
   }
 }
+const VALID_TOPUP_AMOUNTS =;
+
+function requestDriverTopup(){
+  const sel = document.getElementById("drvTopupAmt");
+  const amount = sel ? Number(sel.value) : 10;
+
+  if(!VALID_TOPUP_AMOUNTS.includes(amount)){
+    return alert("⚠️ Sila pilih jumlah Top-Up yang sah (RM 7.00 hingga RM 50.00).");
+  }
+
+  const estTrips = Math.floor(amount / 0.95);
+  const estGross = amount / 0.095;
+  const estNet = Math.max(0, estGross - amount);
+
+  const b = window.activeDrvBooking || {};
+  const drvName = b.driverName || "Pemandu Penguin";
+  const drvPhone = b.driverPhone || "-";
+
+  const msg = "💳 *PERMOHONAN TOP-UP KREDIT E-WALLET PENGUIN*\n" +
+    "Pemandu: *" + drvName + "* (" + drvPhone + ")\n" +
+    "Pakej Top-Up: *RM " + amount.toFixed(2) + "*\n" +
+    "Potensi Tambahan: *± " + estTrips + " Trip* (Untung Bersih ± RM " + estNet.toFixed(2) + ")\n\n" +
+    "Sila sahkan bayaran DuitNow QR / Transfer saya untuk pengaktifan kredit.";
+
+  if(confirm("Hantar permohonan Top-Up RM " + amount.toFixed(2) + " (± " + estTrips + " trip | Potensi untung RM " + estNet.toFixed(2) + ") ke WhatsApp Admin sekarang?")){
+    const waNum = typeof ADMIN_WA !== "undefined" ? ADMIN_WA : "601176073820";
+    window.open("https://wa.me" + waNum + "?text=" + encodeURIComponent(msg), "_blank");
+  }
+}
+
+function adminCreditDriverWallet(drvKey, drvName){
+  const input = prompt("Pilih jumlah kredit untuk " + drvName + ":\n(7, 10, 15, 20, 25, 30, 35, 40, 45, atau 50)", "10");
+  if(input === null) return;
+  const amount = Number(input);
+
+  if(!VALID_TOPUP_AMOUNTS.includes(amount)){
+    return alert("⚠️ Tidak sah! Sila masukkan salah satu nilai pakej sahaja: 7, 10, 15, 20, 25, 30, 35, 40, 45, atau 50.");
+  }
+
+  const curWallet = Number(localStorage.getItem("pt_drv_wallet_" + drvKey) || 0);
+  const newWallet = +(curWallet + amount).toFixed(2);
+  localStorage.setItem("pt_drv_wallet_" + drvKey, newWallet.toFixed(2));
+  alert("✅ Kredit RM " + amount.toFixed(2) + " berjaya ditambah ke e-Wallet " + drvName + ".\nBaki baharu: RM " + newWallet.toFixed(2));
+  if(typeof renderMonitorWallboard === "function") renderMonitorWallboard();
+}
 
 async function completeTripByDriver(){
   const b = window.activeDrvBooking; if(!b) return;
@@ -1859,16 +1920,36 @@ function renderMonitorWallboard(){
   const slots = Object.entries(driverSlots || {});
   const activeDrv = slots.filter(([,s]) => s && s.active).length;
   document.getElementById("cntMonDriver").innerText = activeDrv + "/10 Aktif";
-  cDriver.innerHTML = slots.map(([slotNo, s]) => `
-    <div style="border:1px solid #ddd6fe;border-radius:8px;padding:7px 8px;margin-bottom:5px;background:${s && s.active ? '#f5f3ff' : '#f8fafc'};display:flex;justify-content:space-between;align-items:center">
+    cDriver.innerHTML = slots.map(([slotNo, s]) => {
+    const drvName = (s && s.name) || ("Slot #" + slotNo);
+    const wBal = Number((s && s.wallet) || 0).toFixed(2);
+    return `<div style="border:1px solid #ddd6fe;border-radius:8px;padding:7px 8px;margin-bottom:5px;background:${s && s.active ? '#f5f3ff' : '#f8fafc'};display:flex;justify-content:space-between;align-items:center;gap:6px">
       <div>
-        <div style="font-weight:800;font-size:11px">Slot #${slotNo}: ${(s && s.name) || "Kosong"}</div>
-        <div style="font-size:10px;color:#64748b">${(s && s.plate) || "-"} • ${(s && s.zone) || "KK"}</div>
+        <div style="font-weight:800;font-size:11px">Slot #${slotNo}: ${drvName}</div>
+        <div style="font-size:10px;color:#64748b">${(s && s.plate) || "-"} • Baki: <b style="color:#0369a1">RM ${wBal}</b></div>
       </div>
-      <span style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:${s && s.active ? '#d1fae5' : '#e2e8f0'};color:${s && s.active ? '#065f46' : '#475569'}">${s && s.active ? 'ON' : 'OFF'}</span>
-    </div>
-  `).join("");
+      <div style="display:flex;align-items:center;gap:4px">
+        <button type="button" class="btn btn-g" style="width:auto;padding:3px 7px;font-size:10px;margin:0" onclick="adminCreditDriverSlot('${slotNo}','${drvName.replace(/'/g,"")}')">➕ Kredit</button>
+        <span style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:${s && s.active ? '#d1fae5' : '#e2e8f0'};color:${s && s.active ? '#065f46' : '#475569'}">${s && s.active ? 'ON' : 'OFF'}</span>
+      </div>
+    </div>`;
+  }).join("");
 }
+
+async function adminCreditDriverSlot(slotNo, drvName){
+  const input = prompt("Masukkan pakej Top-Up untuk " + drvName + ":\n(7, 10, 15, 20, 25, 30, 35, 40, 45, atau 50)", "10");
+  if(input === null) return;
+  const amount = Number(input);
+  if(![7, 10, 15, 20, 25, 30, 35, 40, 45, 50].includes(amount)){
+    return alert("⚠️ Sila masukkan nilai pakej sah sahaja: 7, 10, 15, 20, 25, 30, 35, 40, 45, atau 50.");
+  }
+  const curSlot = (driverSlots && driverSlots[slotNo]) || {};
+  const newBal = +((Number(curSlot.wallet) || 0) + amount).toFixed(2);
+  await fbPatch("driverSlots/" + slotNo, { wallet: newBal });
+  await syncAll();
+  alert("✅ Berjaya! Kredit RM " + amount.toFixed(2) + " telah ditambah kepada " + drvName + ".\nBaki baharu: RM " + newBal.toFixed(2));
+}
+
 
 function renderAdmin(){
     renderMonitorWallboard();
@@ -1883,7 +1964,7 @@ function renderAdmin(){
   keys.forEach(k=>{
     const b = allBookings[k];
     const isMoto = b.vehicle === "Motosikal";
-    const rate = isMoto ? 0.05 : 0.08;
+    const rate = isMoto ? 0.065 : 0.095;
     if(b.status==="COMPLETED"){
       const f = Number(b.fare || 0);
       const c = +(f * rate).toFixed(2);
@@ -1892,7 +1973,7 @@ function renderAdmin(){
       if(b.date === todayStr){ todayDone += f; todayComm += c; todayCount++; }
     }
     const activeDrivers = [1,2,3,4,5,6,7,8,9,10].filter(i=>driverSlots[i] && driverSlots[i].active);
-    let drvOpts = "<option value=''>-- Pilih Slot Pemandu Aktif (1-10) --</option>";
+    let drvOpts = "<option value=''>-- Pilih Slot Pemandu Aktif (1-20) --</option>";
     activeDrivers.forEach(i=> drvOpts += "<option value='" + i + "'>#" + i + " " + driverSlots[i].name + " (" + driverSlots[i].plate + ")</option>");
 
     const vehBadge = isMoto
