@@ -356,11 +356,12 @@ input:checked+.slider:before{transform:translateX(20px)}
       <label>👥 Bilangan Penumpang</label>
       <select id="bkPax" onchange="calcFareAndCheck()">
         <option value="1">1 Penumpang (RM 1.30/km/org • >5km RM 1.10 • >10km RM 0.90)</option>
-        <option value="2">2 Penumpang (RM 1.20/km/org • >5km RM 1.00 • >10km RM 0.85)</option>
-        <option value="3">3 Penumpang (RM 1.10/km/org • >5km RM 0.95 • >10km RM 0.80)</option>
-        <option value="4">4 Penumpang (RM 1.00/km/org • >5km RM 0.90 • >10km RM 0.75)</option>
-        <option value="5">5 Penumpang (RM 0.99/km/org • >5km RM 0.80 • >10km RM 0.70)</option>
-        <option value="6">6 Penumpang (RM 0.85/km/org • >5km RM 0.75 • >10km RM 0.65)</option>
+        <option value="2">2 Penumpang (RM 1.15/km/org • >5km RM 0.95 • >10km RM 0.80)</option>
+        <option value="3">3 Penumpang (RM 1.15/km/org • >5km RM 0.95 • >10km RM 0.80)</option>
+        <option value="4">4 Penumpang (RM 1.10/km/org • >5km RM 0.90 • >10km RM 0.70)</option>
+        <option value="5">5 Penumpang (RM 0.10/km/org • >5km RM 0.90 • >10km RM 0.70)</option>
+        <option value="6">6 Penumpang (RM 0.95/km/org • >5km RM 0.75 • >10km RM 0.60)</option>
+        <option value="7">7 Penumpang (RM 0.95/km/org • >5km RM 0.75 • >10km RM 0.60)</option>
       </select>
     </div>
 
@@ -369,7 +370,7 @@ input:checked+.slider:before{transform:translateX(20px)}
     <div style="margin-top:8px">
       <label style="display:flex;align-items:center;gap:6px">
         <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc2626;flex-shrink:0"></span>
-        <span>Sila beritahu kedudukan untuk pick-up anda *</span>
+        <span>Sila beritahu kedudukan untuk pick-up / Ambil *</span>
       </label>
       <input id="addrPickInput" placeholder="cth: Depan Bangunan CIMB Bank Api-Api" style="margin:4px 0" oninput="autoSuggestAddr('pick', this.value)" autocomplete="off">
       <div id="pickSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:6px;box-shadow:0 4px 10px rgba(0,0,0,.08)"></div>
@@ -378,7 +379,7 @@ input:checked+.slider:before{transform:translateX(20px)}
     <div style="margin-top:6px">
       <label style="display:flex;align-items:center;gap:6px">
         <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#0284c7;flex-shrink:0"></span>
-        <span>Sila beritahu kedudukan untuk drop-off anda *</span>
+        <span>Sila beritahu kedudukan untuk drop-off / Hantar *</span>
       </label>
       <input id="addrDropInput" placeholder="cth: Depan Pintu Besar SICC" style="margin:4px 0 8px" oninput="autoSuggestAddr('drop', this.value)" autocomplete="off">
       <div id="dropSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:8px;box-shadow:0 4px 10px rgba(0,0,0,.08)"></div>
