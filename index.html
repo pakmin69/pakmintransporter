@@ -421,6 +421,20 @@ input:checked+.slider:before{transform:translateX(20px)}
 
 <section id="viewDriver" class="hide">
   <div class="card">
+        <div style="background:linear-gradient(135deg,#0a2540 0%,#0369a1 100%);color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 12px rgba(10,37,64,.18)">
+      <div>
+        <div style="font-size:10px;font-weight:800;letter-spacing:.5px;color:#bae6fd">💳 KREDIT E-WALLET PEMANDU (CAJ 9.5%)</div>
+        <div id="drvWalletBal" style="font-size:24px;font-weight:900;line-height:1.15;margin:2px 0;color:#fde047">RM 0.00</div>
+        <div id="drvWalletHint" style="font-size:10.5px;color:#e0f2fe">Isi kredit RM30 untuk ±31 trip!</div>
+      </div>
+      <div style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 9px;text-align:right;min-width:132px">
+        <div style="font-size:9.5px;font-weight:800;color:#fde047;margin-bottom:2px">🔥 POTENSI HARI INI</div>
+        <div id="drvEstTrips" style="font-size:11.5px;font-weight:800">± 0 Trip</div>
+        <div id="drvEstKm" style="font-size:10px;color:#e0f2fe">Jarak: ± 0 km</div>
+        <div id="drvEstEarn" style="font-size:10.5px;font-weight:800;color:#6ee7b7;margin-top:2px">Untung: RM 0.00</div>
+      </div>
+    </div>
+
     <h3 style="font-size:16px;color:var(--b)">🚘 Portal Tugasan &amp; Pendapatan Pemandu</h3>
     <p style="font-size:11px;color:#64748b;margin-bottom:10px">PAKMIN TRANSPORTER (Penguin Go) • Bayaran: QR / Transfer / Tunai</p>
     <div id="drvTaskInfo" style="font-size:13px;line-height:1.6;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0">Memuatkan tugasan...</div>
@@ -489,6 +503,42 @@ input:checked+.slider:before{transform:translateX(20px)}
     <div class="tab active" onclick="switchAdminTab('bookings',this)">📋 Tempahan</div>
     <div class="tab" onclick="switchAdminTab('users',this)">👤 Pengguna & Pemandu</div>
     <div class="tab" onclick="switchAdminTab('finance',this)">💰 Pendapatan</div>
+        <div class="tab" onclick="switchAdminTab('monitor',this)">🖥️ Skrin Besar (4 Lajur)</div>
+      <div id="admTabMonitor" class="hide">
+    <div style="background:#0a2540;color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>
+        <div style="font-size:15px;font-weight:900">🖥️ PUSAT KAWALAN OPERASI PENGUIN (4 KELULUSAN SERENTAK)</div>
+        <div style="font-size:11px;color:#bae6fd">Paparan Monitor Staf Bertugas • Auto-Kemaskini Masa Nyata</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span id="monClock" style="font-size:12px;font-weight:800;background:rgba(255,255,255,.15);padding:5px 10px;border-radius:8px">--:--</span>
+        <button class="btn btn-g" style="width:auto;padding:6px 12px;font-size:11px;margin:0" onclick="syncAll()">🔄 Segar Semula</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;align-items:start">
+      <div class="card" style="border-top:4px solid #0284c7;margin:0;padding:10px">
+        <h4 style="font-size:13px;color:#0284c7;margin-bottom:6px">1️⃣ KELULUSAN SIGN UP (<span id="cntMonSignup">0</span>)</h4>
+        <div id="monColSignup" style="max-height:72vh;overflow-y:auto;font-size:11.5px"></div>
+      </div>
+
+      <div class="card" style="border-top:4px solid #d97706;margin:0;padding:10px">
+        <h4 style="font-size:13px;color:#d97706;margin-bottom:6px">2️⃣ KELULUSAN PERJALANAN (<span id="cntMonTrip">0</span>)</h4>
+        <div id="monColTrip" style="max-height:72vh;overflow-y:auto;font-size:11.5px"></div>
+      </div>
+
+      <div class="card" style="border-top:4px solid #059669;margin:0;padding:10px">
+        <h4 style="font-size:13px;color:#059669;margin-bottom:6px">3️⃣ KELULUSAN RESIT BAYARAN (<span id="cntMonReceipt">0</span>)</h4>
+        <div id="monColReceipt" style="max-height:72vh;overflow-y:auto;font-size:11.5px"></div>
+      </div>
+
+      <div class="card" style="border-top:4px solid #7c3aed;margin:0;padding:10px">
+        <h4 style="font-size:13px;color:#7c3aed;margin-bottom:6px">4️⃣ KELULUSAN PEMANDU / PSV (<span id="cntMonDriver">0</span>)</h4>
+        <div id="monColDriver" style="max-height:72vh;overflow-y:auto;font-size:11.5px"></div>
+      </div>
+    </div>
+  </div>
+
   </div>
 
   <div id="admTabBookings">
@@ -1380,12 +1430,13 @@ async function openDriverView(id){
   const b = await fbGet("bookings/" + id);
   if(!b) return document.getElementById("drvTaskInfo").innerText = "Tugasan tidak dijumpai.";
   window.activeDrvBooking = b;
-
+  const drvKey = b.driverPhone || b.driverId || "default_drv";
+  updateDriverWalletCard(Number(localStorage.getItem("pt_drv_wallet_" + drvKey) || 30.00));
   const isMoto = b.vehicle === "Motosikal";
-  const commPct = isMoto ? "5%" : "8%";
-  const netPct = isMoto ? "95%" : "92%";
+  const commPct = isMoto ? "6.5%" : "9.5%";
+  const netPct = isMoto ? "94.5%" : "90.5%";
   const total = Number(b.fare || 0);
-  const tripComm = roundAdminCaj(total * (isMoto ? 0.05 : 0.08));
+  const tripComm = roundAdminCaj(total * (isMoto ? 0.065 : 0.095));
   const tripNet = +(total - tripComm).toFixed(2);
   const vehLabel = isMoto ? ("🏍️ Motosikal (" + (b.dir||"1") + " Hala)") : "🚗 Kereta (1 Hala)";
 
@@ -1661,12 +1712,42 @@ function startDriverLiveGPS(){
   }, 60000);
 }
 
+function updateDriverWalletCard(balAmount){
+  const bal = Math.max(0, Number(balAmount) || 0);
+  const estTrips = Math.floor(bal / 0.95);
+  const estGross = bal / 0.095;
+  const estNet = Math.max(0, estGross - bal);
+  const estKm = Math.round(estGross / 1.20);
+
+  if(document.getElementById("drvWalletBal")) document.getElementById("drvWalletBal").innerText = "RM " + bal.toFixed(2);
+  if(document.getElementById("drvEstTrips")) document.getElementById("drvEstTrips").innerText = "± " + estTrips + " Trip";
+  if(document.getElementById("drvEstKm")) document.getElementById("drvEstKm").innerText = "Jarak: ± " + estKm + " km";
+  if(document.getElementById("drvEstEarn")) document.getElementById("drvEstEarn").innerText = "Untung: RM " + estNet.toFixed(2);
+  if(document.getElementById("drvWalletHint")){
+    document.getElementById("drvWalletHint").innerText = bal < 3
+      ? "⚠️ Kredit rendah! Sila tambah nilai dengan Admin."
+      : "Simpan 90.5% tambang tunai/QR terus di tangan!";
+  }
+}
 
 async function completeTripByDriver(){
   const b = window.activeDrvBooking; if(!b) return;
   if(!confirm("Sahkan tugasan lengkap dan bayaran telah diterima?")) return;
-  await fbPatch("bookings/" + b.id, {status:"COMPLETED", completedAt:new Date().toISOString()});
+  const total = Number(b.fare) || 0;
+  const isMoto = b.vehicle === "Motosikal";
+  const rate = isMoto ? 0.065 : 0.095;
+  const comm = roundAdminCaj(total * rate);
+
+  await fbPatch("bookings/" + b.id, {status:"COMPLETED", completedAt:new Date().toISOString(), adminCommission:comm});
   b.status = "COMPLETED";
+
+  // Tolak komisen 9.5% daripada Kredit e-Wallet Pemandu secara automatik
+  const drvKey = b.driverPhone || b.driverId || "default_drv";
+  const curWallet = Number(localStorage.getItem("pt_drv_wallet_" + drvKey) || 30.00);
+  const newWallet = Math.max(0, +(curWallet - comm).toFixed(2));
+  localStorage.setItem("pt_drv_wallet_" + drvKey, newWallet.toFixed(2));
+  updateDriverWalletCard(newWallet);
+
   await syncAll();
   openDriverView(b.id);
 }
@@ -1674,9 +1755,9 @@ async function completeTripByDriver(){
 function showDriverCommission(b){
   const total = Number(b.fare);
   const isMoto = b.vehicle === "Motosikal";
-  const rate = isMoto ? 0.05 : 0.08;
-  const pct = isMoto ? "5%" : "8%";
-  const netPct = isMoto ? "95%" : "92%";
+  const rate = isMoto ? 0.065 : 0.095;
+  const pct = isMoto ? "6.5%" : "9.5%";
+  const netPct = isMoto ? "95%" : "90.5%";
   const adminComm = roundAdminCaj(total * rate);
   const drvNet = +(total - adminComm).toFixed(2);
   const box = document.getElementById("drvCommissionBox");
@@ -1700,12 +1781,88 @@ function sendCommissionWhatsApp(){
   
 function switchAdminTab(tab, el){
   document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
-  el.classList.add("active");
-  ["admTabBookings","admTabUsers","admTabFinance"].forEach(id=>document.getElementById(id).classList.add("hide"));
-  document.getElementById("admTab"+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.remove("hide");
+  if(el) el.classList.add("active");
+  ["admTabBookings","admTabUsers","admTabFinance","admTabMonitor"].forEach(id=>{
+    const elTab = document.getElementById(id);
+    if(elTab) elTab.classList.add("hide");
+  });
+  const target = document.getElementById("admTab"+tab.charAt(0).toUpperCase()+tab.slice(1));
+  if(target) target.classList.remove("hide");
+
+  const appWrap = document.querySelector(".app") || document.body;
+  if(tab === "monitor"){
+    appWrap.style.maxWidth = "100%";
+    renderMonitorWallboard();
+  } else {
+    appWrap.style.maxWidth = "";
+  }
+}
+function renderMonitorWallboard(){
+  const cSignup = document.getElementById("monColSignup");
+  const cTrip = document.getElementById("monColTrip");
+  const cReceipt = document.getElementById("monColReceipt");
+  const cDriver = document.getElementById("monColDriver");
+  if(!cSignup || !cTrip || !cReceipt || !cDriver) return;
+
+  const clk = document.getElementById("monClock");
+  if(clk) clk.innerText = new Date().toLocaleTimeString("ms-MY", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+
+  const pendingUsers = Object.values(allUsers || {}).filter(u => !u.approved && u.status !== "APPROVED");
+  document.getElementById("cntMonSignup").innerText = pendingUsers.length;
+  cSignup.innerHTML = pendingUsers.length ? pendingUsers.map(u => {
+    const uid = u.id || u.phone;
+    return `<div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:6px;background:#f8fafc">
+      <div style="font-weight:800;color:#0f172a">${u.name || "Pengguna"}</div>
+      <div style="color:#475569;font-size:10.5px">📞 ${u.phone || "-"} • IC Akhir: <b>${u.idLast6 || "-"}</b></div>
+      <button class="btn btn-g" style="padding:4px 8px;font-size:10.5px;margin-top:5px" onclick="approveUser('${uid}')">✅ Luluskan Sign Up</button>
+    </div>`;
+  }).join("") : "<div style='color:#94a3b8;padding:10px 0'>Tiada pendaftaran baharu menunggu.</div>";
+
+  const allB = Object.values(allBookings || {}).reverse();
+  const activeTrips = allB.filter(b => b.status === "PENDING" || b.status === "APPROVED" || b.status === "ONGOING");
+  document.getElementById("cntMonTrip").innerText = activeTrips.length;
+  cTrip.innerHTML = activeTrips.length ? activeTrips.map(b => `
+    <div style="border:1px solid #fde68a;border-radius:8px;padding:8px;margin-bottom:6px;background:#fffbeb">
+      <div style="display:flex;justify-content:space-between;font-weight:800">
+        <span>#${b.id} (${b.zone || "KK"})</span>
+        <span style="color:#b45309">RM ${Number(b.fare||0).toFixed(2)}</span>
+      </div>
+      <div style="font-size:10.5px;margin:2px 0">👤 ${b.userName || "-"} (${b.pax || 1} Org • ${b.vehicle || "Kereta"})</div>
+      <div style="font-size:10px;color:#475569">🔴 ${b.pickAddr || "Pin Peta"} → 🔵 ${b.dropAddr || "Pin Peta"}</div>
+      <div style="margin-top:4px;font-size:10px;font-weight:800;color:#0369a1">Status: ${b.status}</div>
+    </div>
+  `).join("") : "<div style='color:#94a3b8;padding:10px 0'>Tiada perjalanan aktif sekarang.</div>";
+
+  const receiptTrips = allB.filter(b => b.status === "COMPLETED" && !b.receiptApproved);
+  document.getElementById("cntMonReceipt").innerText = receiptTrips.length;
+  cReceipt.innerHTML = receiptTrips.length ? receiptTrips.map(b => `
+    <div style="border:1px solid #a7f3d0;border-radius:8px;padding:8px;margin-bottom:6px;background:#ecfdf5">
+      <div style="display:flex;justify-content:space-between;font-weight:800">
+        <span>#${b.id} • ${b.payMethod || "Tunai"}</span>
+        <span style="color:#065f46">RM ${Number(b.fare||0).toFixed(2)}</span>
+      </div>
+      <div style="font-size:10.5px;color:#334155">Pemandu: ${b.driverName || "-"} • Penumpang: ${b.userName || "-"}</div>
+      <button class="btn btn-g" style="padding:4px 8px;font-size:10.5px;margin-top:5px" onclick="fbPatch('bookings/${b.id}',{receiptApproved:true}).then(()=>syncAll())">🧾 Sahkan Resit Rasmi</button>
+    </div>
+  `).join("") : "<div style='color:#94a3b8;padding:10px 0'>Semua resit bayaran telah disahkan.</div>";
+
+  const slots = Object.entries(driverSlots || {});
+  const activeDrv = slots.filter(([,s]) => s && s.active).length;
+  document.getElementById("cntMonDriver").innerText = activeDrv + "/10 Aktif";
+  cDriver.innerHTML = slots.map(([slotNo, s]) => `
+    <div style="border:1px solid #ddd6fe;border-radius:8px;padding:7px 8px;margin-bottom:5px;background:${s && s.active ? '#f5f3ff' : '#f8fafc'};display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-weight:800;font-size:11px">Slot #${slotNo}: ${(s && s.name) || "Kosong"}</div>
+        <div style="font-size:10px;color:#64748b">${(s && s.plate) || "-"} • ${(s && s.zone) || "KK"}</div>
+      </div>
+      <span style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:${s && s.active ? '#d1fae5' : '#e2e8f0'};color:${s && s.active ? '#065f46' : '#475569'}">${s && s.active ? 'ON' : 'OFF'}</span>
+    </div>
+  `).join("");
 }
 
 function renderAdmin(){
+    renderMonitorWallboard();
+
   const bList = document.getElementById("admBookingsList");
   const keys = Object.keys(allBookings).reverse();
   const todayStr = new Date().toISOString().slice(0,10);
