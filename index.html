@@ -1781,7 +1781,7 @@ function requestDriverTopup(){
 
   if(confirm("Hantar permohonan Top-Up RM " + amount.toFixed(2) + " (± " + estTrips + " trip | Potensi untung RM " + estNet.toFixed(2) + ") ke WhatsApp Admin sekarang?")){
     const waNum = typeof ADMIN_WA !== "undefined" ? ADMIN_WA : "601176073820";
-    window.open("https://wa.me" + waNum + "?text=" + encodeURIComponent(msg), "_blank");
+        window.location.href = "https://wa.me" + waNum + "?text=" + encodeURIComponent(msg);
   }
 }
 
