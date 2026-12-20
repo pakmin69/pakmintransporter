@@ -329,6 +329,7 @@ input:checked+.slider:before{transform:translateX(20px)}
         <label>Jenis Kenderaan *</label>
         <select id="bkVehicle" onchange="handleVehicleChange()">
           <option value="Kereta">🚗 Kereta (1–4 Org)</option>
+          <option value="kereta">🚗 kereta (1-7 org)</option> 
           <option value="Motosikal">🏍️ Motosikal (1 Org)</option>
         </select>
       </div>
@@ -342,22 +343,24 @@ input:checked+.slider:before{transform:translateX(20px)}
 
     <label style="margin-top:6px">Pilih Zon Kawasan (Pantai Barat) *</label>
     <select id="bkZone" onchange="handleZoneChange()">
-      <option value="KK">1. Kota Kinabalu ( KK, Likas, Luyang)</option>
-      <option value="PEN">2. Penampang (Donggongon, Bundusan)</option>
-      <option value="PUT">3. Putatan (Pekan Putatan, Petagas, Lok Kawi)</option>
-      <option value="PAP">4. Papar (Kinarut)</option>
+      <option value="KK">1. Kota Kinabalu, Area:( KK, Likas, Luyang)</option>
+      <option value="PEN">2. Penampang, Area: (Donggongon, Bundusan)</option>
+      <option value="PUT">3. Putatan , Area:(Pekan Putatan, Petagas, Lok Kawi)</option>
+      <option value="PAP">4. Papar, Area:(Kinarut)</option>
       <option value="TUA">5. Tuaran (Pekan Tuaran, Tamparuli, Tenghilan, Kiulu)</option>
       <option value="KB" disabled>6. Kota Belud (Pekan Kota Belud, Nabalu, Taginambur) - Akan Datang</option>
       <option value="RN" disabled>7. Ranau (Pekan Ranau, Kundasang, Lohan) - Akan Datang</option>
     </select>
 
     <div id="paxCountBox" style="margin-top:6px">
-      <label>👥 Bilangan Penumpang (Lagi Ramai, Lagi Jimat/Orang!)</label>
+      <label>👥 Bilangan Penumpang</label>
       <select id="bkPax" onchange="calcFareAndCheck()">
-        <option value="1">1 Penumpang (RM 1.30/km • >5km RM 1.10 • >10km RM 0.90)</option>
-        <option value="2">2 Penumpang (RM 1.20/km/org • >5km RM 1.00 • >10km RM 0.80)</option>
-        <option value="3">3 Penumpang (RM 1.00/km/org • >5km RM 0.80 • >10km RM 0.60)</option>
-        <option value="4">4 Penumpang (RM 1.00/km/org • >5km RM 0.80 • >10km RM 0.60)</option>
+        <option value="1">1 Penumpang (RM 1.30/km/org • >5km RM 1.10 • >10km RM 0.90)</option>
+        <option value="2">2 Penumpang (RM 1.20/km/org • >5km RM 1.00 • >10km RM 0.85)</option>
+        <option value="3">3 Penumpang (RM 1.10/km/org • >5km RM 0.95 • >10km RM 0.80)</option>
+        <option value="4">4 Penumpang (RM 1.00/km/org • >5km RM 0.90 • >10km RM 0.75)</option>
+        <option value="5">5 Penumpang (RM 0.99/km/org • >5km RM 0.80 • >10km RM 0.70)</option>
+        <option value="6">6 Penumpang (RM 0.85/km/org • >5km RM 0.75 • >10km RM 0.65)</option>
       </select>
     </div>
 
@@ -1763,7 +1766,7 @@ function showDriverCommission(b){
   const isMoto = b.vehicle === "Motosikal";
   const rate = isMoto ? 0.065 : 0.095;
   const pct = isMoto ? "6.5%" : "9.5%";
-  const netPct = isMoto ? "95%" : "90.5%";
+  const netPct = isMoto ? "93.5%" : "90.5%";
   const adminComm = roundAdminCaj(total * rate);
   const drvNet = +(total - adminComm).toFixed(2);
   const box = document.getElementById("drvCommissionBox");
@@ -1776,9 +1779,9 @@ function sendCommissionWhatsApp(){
   const b = window.activeDrvBooking;
   const total = Number(b.fare);
   const isMoto = b.vehicle === "Motosikal";
-  const rate = isMoto ? 0.05 : 0.08;
-  const pct = isMoto ? "5%" : "8%";
-  const netPct = isMoto ? "95%" : "92%";
+  const rate = isMoto ? 0.065 : 0.095;
+  const pct = isMoto ? "6.5%" : "9.5%";
+  const netPct = isMoto ? "95%" : "9.05%";
   const adminComm = roundAdminCaj(total * rate);
   const drvNet = +(total - adminComm).toFixed(2);
   const msg = "*LAPORAN TUGASAN LENGKAP - PAKMIN TRANSPORTER*\nNo. Rujukan: *" + b.id + "*\nKenderaan: " + (b.vehicle||"Kereta") + "\nPemandu: " + (b.driverName || "-") + "\nBayaran (" + (b.payMethod||"Tunai") + "): *RM " + total.toFixed(2) + "*\nPendapatan Pemandu (" + netPct + "): *RM " + drvNet.toFixed(2) + "*\nCaj Admin (" + pct + "): *RM " + adminComm.toFixed(2) + "*\n\n_(Bayaran caj dijelaskan sebelum jam 12:00 malam setiap hari)_";
