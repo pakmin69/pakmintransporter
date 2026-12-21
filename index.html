@@ -1856,12 +1856,7 @@ function requestDriverTopup(){
     "Potensi Tambahan: *± " + estTrips + " Trip* (Untung Bersih ± RM " + estNet.toFixed(2) + ")\n\n" +
     "Sila sahkan bayaran DuitNow QR / Transfer saya untuk pengaktifan kredit.";
 
-    if(confirm("Hantar permohonan Top-Up RM " + amount.toFixed(2) + " (± " + estTrips + " trip | Potensi untung RM " + estNet.toFixed(2) + ") ke WhatsApp Admin sekarang?")){
-    const rawWa = typeof ADMIN_WA !== "undefined" ? String(ADMIN_WA) : "601176073820";
-    const cleanWa = rawWa.replace(/[^0-9]/g, "");
-    const finalWa = cleanWa.startsWith("0") ? ("6" + cleanWa) : cleanWa;
-    window.location.href = "https://whatsapp.com" + finalWa + "&text=" + encodeURIComponent(msg);
-  }
+    window.open(waUrl(ADMIN_WA, msg), "_blank");  
 }
 
 function adminCreditDriverWallet(drvKey, drvName){
