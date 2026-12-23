@@ -2764,7 +2764,137 @@ function downloadDriverDossierPDF(specificAppId){
 }
 
 init();
+  function togglePenguinAI(){
+  const box = document.getElementById("pgAiBox");
+  if(box) box.classList.toggle("hide");
+}
+
+function askPenguinQuick(q){
+  const inp = document.getElementById("pgAiInput");
+  if(inp) inp.value = q;
+  sendPenguinAI();
+}
+
+function getPenguinAIReply(rawQ){
+  const q = rawQ.toLowerCase();
+
+  // Kawalan Privasi & Keselamatan (PDPA): Sekat maklumat peribadi & dokumen sulit
+  if(q.includes("bocorkan") || q.includes("nombor ic") || q.includes("mykad") || q.includes("alamat") || q.includes("password") || q.includes("kata laluan") || q.includes("senarai pemandu") || q.includes("senarai penumpang") || q.includes("dokumen") || q.includes("data peribadi") || q.includes("database") || q.includes("firebase") || q.includes("admin")){
+    return "🛡️ <b>Perlindungan Privasi &amp; Keselamatan PENGUIN:</b><br>" +
+      "Maaf, atas dasar keselamatan dan perlindungan data peribadi, Dania tidak mempunyai akses dan <b>tidak dibenarkan mendedahkan</b> sebarang maklumat sulit Admin, butiran peribadi penumpang, ataupun dokumen rakan pemandu.";
+  }
+
+  // Struktur Tambang Jimat & Telus
+  if(q.includes("tambang") || q.includes("harga") || q.includes("rate") || q.includes("berapa") || q.includes("murah") || q.includes("jimat") || q.includes("km") || q.includes("bayar") || q.includes("cash") || q.includes("qr")){
+    return "💰 <b>Tambang PENGUIN Lebih Jimat &amp; Telus (Ikut Bilangan Penumpang):</b><br>" +
+      "• <b>1 Penumpang (Solo):</b> RM 1.20/km (Min RM 5.00)<br>" +
+      "• <b>2 Penumpang:</b> RM 1.40/km (Hanya RM 0.70/km seorang!)<br>" +
+      "• <b>3 Penumpang:</b> RM 1.80/km (Hanya RM 0.60/km seorang!)<br>" +
+      "• <b>4 Penumpang:</b> RM 2.40/km (Hanya RM 0.60/km seorang!)<br>" +
+      "• <b>Motosikal (Solo):</b> RM 1.00/km (Min RM 4.00)<br>" +
+      "• <b>Trafik / Menunggu:</b> RM 0.30/minit jika berhenti/sesak.<br>" +
+      "💳 <b>Bayaran Mudah:</b> Boleh bayar terus menggunakan <b>Tunai (Cash)</b> atau <b>DuitNow QR</b>.";
+  }
+
+  // Syarat Kelayakan Pemandu (18 Tahun ke Atas, Medical Check-Up, Bebas Dadah, PSV & PUSPAKOM)
+  if(q.includes("pemandu") || q.includes("driver") || q.includes("syarat") || q.includes("layak") || q.includes("umur") || q.includes("18") || q.includes("medical") || q.includes("kesihatan") || q.includes("dadah") || q.includes("psv") || q.includes("puspakom") || q.includes("komisen") || q.includes("insurans")){
+    return "🚘 <b>Kelayakan &amp; Kelebihan Menjadi Rakan Pemandu PENGUIN:</b><br>" +
+      "✅ <b>Umur &amp; Identiti:</b> Warganegara berumur <b>18 tahun ke atas</b> dengan lesen memandu sah (CDL) &amp; Lesen Vokasional <b>PSV</b>.<br>" +
+      "✅ <b>Kesihatan &amp; Integriti:</b> Wajib lulus pemeriksaan kesihatan (<b>Medical Check-Up</b>) serta disahkan <b>bebas daripada penyalahgunaan dadah</b> demi keselamatan penumpang.<br>" +
+      "✅ <b>Kenderaan &amp; Perlindungan:</b> Lulus pemeriksaan <b>PUSPAKOM (VR1)</b> bagi kenderaan berusia 3 tahun ke atas serta memiliki perlindungan <b>Insurans E-Hailing</b> (Harian ±RM7/hari atau Tahunan).<br>" +
+      "🔥 <b>Kenapa Pemandu Pilih PENGUIN?</b> Komisen paling rendah di Sabah—hanya <b>9.5%</b> (pemandu simpan <b>90.5%</b> hasil tambang terus di tangan) dan boleh bekerja secara <b>Separuh Masa</b> atau <b>Sepenuh Masa</b>!";
+  }
+
+  // Cara Mendaftar & ID Register yang Sah
+  if(q.includes("daftar") || q.includes("register") || q.includes("penumpang") || q.includes("id") || q.includes("kad pengenalan") || q.includes("imm13") || q.includes("pasport") || q.includes("log") || q.includes("login")){
+    return "📝 <b>Cara Mendaftar &amp; Dokumen ID yang Sah:</b><br>" +
+      "1. Tekan butang <b>📝 Daftar Penumpang</b> di muka depan aplikasi PENGUIN.<br>" +
+      "2. <b>Jenis ID Pendaftaran yang Sah:</b> Kami menerima <b>MyKad</b>, <b>MyKas</b>, <b>IMM13</b>, atau <b>Pasport</b> yang sah.<br>" +
+      "3. Masukkan Nama Penuh, No. Telefon aktif, Alamat, 6 digit terakhir ID, serta muat naik foto profil yang jelas.<br>" +
+      "4. Setelah disahkan, log masuk dengan pantas menggunakan <b>No. Telefon + 4 Digit Akhir ID</b> anda.";
+  }
+
+  // Zon Liputan & Charter Harian
+  if(q.includes("zon") || q.includes("kawasan") || q.includes("liput") || q.includes("mana") || q.includes("kk") || q.includes("penampang") || q.includes("charter") || q.includes("sewa") || q.includes("kundasang")){
+    return "📍 <b>Zon Liputan Pantai Barat Sabah &amp; Perkhidmatan Charter:</b><br>" +
+      "• <b>7 Zon Utama:</b> Kota Kinabalu, Penampang (Donggongon/Kepayan), Putatan, Papar, Tuaran, Kota Belud, dan Ranau/Kundasang.<br>" +
+      "• <b>Charter Harian (10 Jam):</b> Tersedia sewaan khas kereta Sedan (4 pax) atau Innova/Van (8–10 pax) untuk urusan rasmi, pelancongan Kundasang, atau penghantaran lapangan terbang KKIA.";
+  }
+
+  // Tarikan Orang Awam
+  if(q.includes("kenapa") || q.includes("kelebihan") || q.includes("bagus") || q.includes("selamat") || q.includes("apa itu penguin")){
+    return "🐧 <b>Kenapa Rakyat Sabah Memilih PENGUIN?</b><br>" +
+      "1. <b>Jimat Kongsi Perjalanan:</b> Naik 3–4 orang hanya <b>RM 0.60/km seorang</b>—jauh lebih murah untuk pelajar, pekerja, dan keluarga.<br>" +
+      "2. <b>100% Pemandu Ditapis Ketat:</b> Semua pemandu wajib berumur <b>18 tahun ke atas</b>, lulus <b>Medical Check-Up</b>, <b>bebas dadah</b>, berlesen <b>PSV</b>, dan kenderaan diperiksa <b>PUSPAKOM</b>.<br>" +
+      "3. <b>Sokong Ekonomi Tempatan Sabah:</b> Komisen adil 9.5% membantu pemandu tempatan membawa pulang pendapatan bersih yang lebih bermaruah.";
+  }
+
+  return "👋 <b>Saya Dania, Pembantu Pintar PENGUIN!</b><br>" +
+    "Anda boleh tanya Dania tentang:<br>" +
+    "• 💰 <b>Kadar tambang</b> (Solo atau berkumpulan 1–4 penumpang)<br>" +
+    "• 📝 <b>Cara mendaftar penumpang</b> &amp; jenis ID yang sah (MyKad, MyKas, IMM13, Pasport)<br>" +
+    "• 🚘 <b>Syarat kelayakan pemandu</b> (18 tahun ke atas, Medical Check-Up, bebas dadah, PSV &amp; PUSPAKOM)<br>" +
+    "• 📍 <b>Zon liputan</b> sekitar Pantai Barat Sabah &amp; kelebihan platform PENGUIN.";
+}
+
+function sendPenguinAI(){
+  const inp = document.getElementById("pgAiInput");
+  const log = document.getElementById("pgAiChatLog");
+  if(!inp || !log) return;
+  const text = inp.value.trim();
+  if(!text) return;
+
+  const uDiv = document.createElement("div");
+  uDiv.style.cssText = "align-self:flex-end;background:#f59e0b;color:#0f172a;font-weight:700;padding:8px 11px;border-radius:12px 12px 2px 12px;max-width:82%";
+  uDiv.innerText = text;
+  log.appendChild(uDiv);
+  inp.value = "";
+
+  const aiDiv = document.createElement("div");
+  aiDiv.style.cssText = "align-self:flex-start;background:rgba(2,132,199,.25);border:1px solid rgba(56,189,248,.35);color:#fff;padding:9px 11px;border-radius:12px 12px 12px 2px;max-width:90%";
+  aiDiv.innerHTML = getPenguinAIReply(text);
+  log.appendChild(aiDiv);
+  log.scrollTop = log.scrollHeight;
+}
+
 </script>
+ <!-- === CHATBOT AI DANIA - PEMBANTU PINTAR PENGUIN === -->
+<button id="pgAiFab" type="button" onclick="togglePenguinAI()" style="position:fixed;bottom:16px;right:16px;z-index:9990;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;border:2px solid #fde047;border-radius:50px;padding:6px 15px 6px 7px;font-weight:900;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;display:flex;align-items:center;gap:8px">
+  <img src="dania.png" alt="Dania AI" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid #0a2540;background:#fff">
+  <span>Tanya Dania AI</span>
+</button>
+
+<div id="pgAiBox" class="hide" style="position:fixed;bottom:72px;right:14px;left:14px;max-width:380px;margin-left:auto;z-index:9995;background:#081c34;border:2px solid #38bdf8;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.65);overflow:hidden;color:#fff;font-family:sans-serif">
+  <div style="background:linear-gradient(135deg,#06182c,#0369a1);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(56,189,248,.35)">
+    <div style="display:flex;align-items:center;gap:9px">
+      <img src="dania.png" alt="Dania" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fde047;background:#fff">
+      <div>
+        <div style="font-weight:900;font-size:14px;color:#fde047">Dania • Pembantu Pintar PENGUIN</div>
+        <div style="font-size:10.5px;color:#bae6fd">🟢 Sedia membantu tentang tambang, daftar &amp; syarat</div>
+      </div>
+    </div>
+    <button type="button" onclick="togglePenguinAI()" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:4px 9px;font-weight:800;cursor:pointer">✕</button>
+  </div>
+
+  <div id="pgAiChatLog" style="height:240px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;background:rgba(6,24,44,.95)">
+    <div style="background:rgba(2,132,199,.25);border:1px solid rgba(56,189,248,.35);padding:9px 11px;border-radius:12px;color:#fff">
+      👋 Hai! Saya <b>Dania</b>, Pembantu Pintar rasmi <b>PENGUIN (Pakmin Transport KK)</b>.<br>Ada apa-apa yang Dania boleh bantu terangkan tentang tambang, cara daftar, atau syarat pemandu?
+    </div>
+  </div>
+
+  <div style="padding:7px 9px;background:#0a2540;border-top:1px solid rgba(56,189,248,.25);display:flex;gap:5px;overflow-x:auto">
+    <button type="button" onclick="askPenguinQuick('Berapa kadar tambang ikut bilangan penumpang?')" style="white-space:nowrap;background:rgba(255,255,255,.12);color:#fde047;border:1px solid rgba(253,224,71,.4);border-radius:20px;padding:4px 9px;font-size:10.5px;font-weight:700;cursor:pointer">💰 Kadar Tambang</button>
+    <button type="button" onclick="askPenguinQuick('Apa syarat kelayakan menjadi pemandu PENGUIN?')" style="white-space:nowrap;background:rgba(255,255,255,.12);color:#6ee7b7;border:1px solid rgba(110,231,183,.4);border-radius:20px;padding:4px 9px;font-size:10.5px;font-weight:700;cursor:pointer">🚘 Syarat Pemandu</button>
+    <button type="button" onclick="askPenguinQuick('Bagaimana cara daftar penumpang & ID apa yang sah?')" style="white-space:nowrap;background:rgba(255,255,255,.12);color:#bae6fd;border:1px solid rgba(56,189,248,.4);border-radius:20px;padding:4px 9px;font-size:10.5px;font-weight:700;cursor:pointer">📝 Daftar &amp; ID Sah</button>
+    <button type="button" onclick="askPenguinQuick('Kenapa orang awam perlu pilih PENGUIN?')" style="white-space:nowrap;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:4px 9px;font-size:10.5px;font-weight:700;cursor:pointer">🐧 Kelebihan PENGUIN</button>
+  </div>
+
+  <div style="padding:8px;background:#06182c;display:flex;gap:6px;align-items:center">
+    <input id="pgAiInput" type="text" placeholder="Tanya Dania di sini..." onkeypress="if(event.key==='Enter') sendPenguinAI()" style="margin:0;padding:8px 10px;font-size:12.5px;border-radius:10px;flex:1">
+    <button type="button" onclick="sendPenguinAI()" style="background:#f59e0b;color:#0f172a;border:none;border-radius:10px;padding:8px 12px;font-weight:900;font-size:12.5px;cursor:pointer">Hantar</button>
+  </div>
+</div>
+
 </body>
 </html>
 
