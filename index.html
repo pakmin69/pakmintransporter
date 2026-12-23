@@ -1287,19 +1287,19 @@ function initPickMap(){
     return;
   }
   document.getElementById("bkDate").valueAsDate = new Date();
-  if(!isInsideActiveZones(pickCoords)) pickCoords = [5.9485, 116.0475];
+    if(!pickCoords || !pickCoords[0]) pickCoords = [5.9485, 116.0475];
   dropCoords = [+(pickCoords[0] + 0.0022).toFixed(6), +(pickCoords[1] + 0.0022).toFixed(6)];
 
-  const bounds = L.latLngBounds([5.65, 115.88], [6.26, 116.33]);
   pickMap = L.map("pickMap", {
-    maxBounds: bounds,
-    maxBoundsViscosity: 1.0,
-    minZoom: 10
+    minZoom: 6
   }).fitBounds([pickCoords, dropCoords], {maxZoom: 16});
 
-  const osmLyr = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "OSM"}).addTo(pickMap);
-  const satLyr = L.tileLayer(["https://server.arcgisonline", "com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"].join("."), {maxZoom: 18, attribution: "Esri"});
-  L.control.layers({"🗺️ Peta Jalan": osmLyr, "🛰️ Satelit": satLyr}).addTo(pickMap);
+  const gTrafficHost = ["https://mt1", "google.com"].join(".");
+  const trafficLyr = L.tileLayer(gTrafficHost + "/vt/lyrs=m,traffic&x={x}&y={y}&z={z}", {maxZoom: 20, attribution: "Live Traffic"}).addTo(pickMap);
+  const osmLyr = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "OSM"});
+  const satLyr = L.tileLayer(["https://server.arcgisonline", "com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"].join("."), {maxZoom: 19, attribution: "Satelit"});
+  L.control.layers({"🚦 Trafik Langsung": trafficLyr, "🗺️ Peta Biasa": osmLyr, "🛰️ Satelit": satLyr}).addTo(pickMap);
+
 
   const blueIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔵</div>',className:''});
   const redIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔴</div>',className:''});
@@ -1488,13 +1488,14 @@ function calcFareAndCheck(){
     }).catch(()=>{});
   }
 
-  const outOfZone = !isInsideActiveZones(pickCoords) || !isInsideActiveZones(dropCoords);
+    const outOfZone = false;
   const zAlert = document.getElementById("zoneLockAlert");
-  if(zAlert) zAlert.classList.toggle("hide", !outOfZone);
+  if(zAlert) zAlert.classList.add("hide");
 
-  const overLimit = km > 15;
+  const overLimit = false;
   const dAlert = document.getElementById("distLimitAlert");
-  if(dAlert) dAlert.classList.toggle("hide", !overLimit);
+  if(dAlert) dAlert.classList.add("hide");
+
 
   const dateVal = document.getElementById("bkDate").value;
   const timeVal = document.getElementById("bkTime").value;
