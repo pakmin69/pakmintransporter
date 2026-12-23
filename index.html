@@ -2200,17 +2200,16 @@ function openAuthPage(mode){
   showView("viewCover");
   const regBox = document.getElementById("cardRegisterOnly");
   const logBox = document.getElementById("cardLoginOnly");
+  const drvBox = document.getElementById("cardDriverRegOnly");
   if(regBox) regBox.classList.toggle("hide", mode !== "register");
   if(logBox) logBox.classList.toggle("hide", mode !== "login");
+  if(drvBox) drvBox.classList.toggle("hide", mode !== "driverReg");
 }
 
 function openDriverPortalFromHeader(){
-  const lastDrvId = localStorage.getItem("pt_last_driver_booking");
-  if(lastDrvId && typeof openDriverView === "function"){
-    openDriverView(lastDrvId);
-  } else {
-    showView("viewDriver");
-  }
+  openAuthPage("driverReg");
+  const el = document.getElementById("drvResumePhone");
+  if(el) el.focus();
 }
 
 function renderAdmin(){
