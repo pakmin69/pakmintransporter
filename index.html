@@ -272,7 +272,7 @@ input, select, textarea {
 
   <div style="background:rgba(255,255,255,.08);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px 14px;font-size:12px;color:#e0f2fe">
     Zon Tempatan Sabah • Kereta, MPV &amp; Van<br>
-    <span style="color:#fde047;font-weight:700">Operasi: 8:00 Pagi – 10:00 Malam</span>
+    <span style="color:#fde047;font-weight:700">Operasi: 6:00 Pagi – 10:00 Malam</span>
   </div>
 
       <div class="grid2" style="gap:8px;margin-top:4px">
@@ -286,7 +286,7 @@ input, select, textarea {
 <section id="viewCover" class="cover hide">
   <div>
     <h2 style="font-size:21px;font-weight:900;letter-spacing:.5px">PENGUIN</h2>
-    <p style="font-size:12px;color:#bae6fd;margin-top:4px">PERKHIDMATAN ANGKUT SEMASA (1 HALA) • 8:00 PAGI – 10:00 MALAM</p>
+    <p style="font-size:12px;color:#bae6fd;margin-top:4px">PERKHIDMATAN ANGKUT SEMASA • 6:00 PAGI – 10:00 MALAM</p>
     <div class="pill-pay">💳 BAYARAN: QR • TRANSFER • TUNAI</div>
     <div style="background:rgba(255,255,255,.1);padding:8px;border-radius:10px;margin:6px 0;font-size:12px">
       Kenderaan Beroperasi: <b id="coverCarCount" style="color:#fde047">Memuatkan...</b>
@@ -526,24 +526,28 @@ input, select, textarea {
     </div>
   </div>
 
-   <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-left:4px solid #0a2540">
+     <div class="card" style="padding:12px 14px;border-left:4px solid #38bdf8">
     <div style="display:flex;align-items:center;gap:12px">
-      <img id="profPhoto" class="avatar" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2.5px solid #0a2540;box-shadow:0 3px 8px rgba(10,37,64,.18);flex-shrink:0">
-      <div>
-        <div style="font-size:16px;font-weight:900;color:#0a2540;letter-spacing:.2px;line-height:1.2" id="profName"></div>
-        <div style="font-size:12.5px;font-weight:700;color:#334155;margin:3px 0 5px" id="profSub"></div>
-        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px">
-          <span style="font-size:10.5px;background:#d1fae5;color:#065f46;padding:3px 8px;border-radius:6px;font-weight:800">✅ Akaun Disahkan</span>
+      <img id="profPhoto" class="avatar" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;flex-shrink:0">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:15.5px;font-weight:900;color:#ffffff;line-height:1.25;word-break:break-word" id="profName"></div>
+        <div style="font-size:12px;font-weight:700;color:#bae6fd;margin:3px 0 6px" id="profSub"></div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">
+          <span style="font-size:10.5px;background:#dbeafe;color:#0a2540 !important;border:1px solid #38bdf8;padding:3px 8px;border-radius:6px;font-weight:900">✅ Akaun Disahkan</span>
           <button class="btn btn-r" style="padding:3px 9px;font-size:10.5px;width:auto;margin:0" onclick="logoutPassenger()">🚪 Log Keluar</button>
         </div>
       </div>
     </div>
-    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px;text-align:right;min-width:112px;flex-shrink:0">
-      <div style="font-size:9.5px;font-weight:800;color:#0a2540;margin-bottom:2px">⏱️ ON-THE-SPOT</div>
-      <input type="date" id="bkDate" readonly style="margin:0;padding:1px 2px;border:none;background:transparent;font-size:10.5px;font-weight:700;color:#334155;text-align:right;width:100%">
-      <input type="time" id="bkTime" readonly style="margin:0;padding:1px 2px;border:none;background:transparent;font-size:12px;font-weight:900;color:#0284c7;text-align:right;width:100%">
+
+    <div style="margin-top:10px;background:#ffffff;border:1.5px solid #0284c7;border-radius:10px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+      <div style="font-size:10.5px;font-weight:900;color:#0a2540 !important;white-space:nowrap">⏱️ ON-THE-SPOT</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <input type="date" id="bkDate" readonly style="margin:0;padding:2px 4px;border:none;background:transparent !important;font-size:11.5px;font-weight:900;color:#0a2540 !important;-webkit-text-fill-color:#0a2540 !important;width:auto">
+        <input type="time" id="bkTime" readonly style="margin:0;padding:2px 4px;border:none;background:transparent !important;font-size:12px;font-weight:900;color:#0284c7 !important;-webkit-text-fill-color:#0284c7 !important;width:auto">
+      </div>
     </div>
   </div>
+
 
   <div id="activeTripCard" class="card hide">
     <div id="tripStatusBanner" class="alert alert-y">Menunggu Kelulusan Pengurusan...</div>
@@ -588,12 +592,8 @@ input, select, textarea {
 
         </select>
       </div>
-      <div>
-        <label>Perjalanan *</label>
-        <select id="bkDir" onchange="calcFareAndCheck()">
-          <option value="1">1 Hala</option>
-        </select>
-      </div>
+            <input type="hidden" id="bkDir" value="1">
+
     </div>
 
     <label style="margin-top:6px">Pilih Zon Kawasan (Pantai Barat) *</label>
