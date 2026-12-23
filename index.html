@@ -271,13 +271,10 @@ input, select, textarea {
   </div>
 
   <div style="background:rgba(255,255,255,.08);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px 14px;font-size:12px;color:#e0f2fe">
-    Zon Tempatan Sabah • Kereta &amp; Motosikal<br>
+    Zon Tempatan Sabah • Kereta, MPV &amp; Van<br>
     <span style="color:#fde047;font-weight:700">Operasi: 8:00 Pagi – 10:00 Malam</span>
   </div>
 
-  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#eab308);color:#0f172a;font-size:16px;font-weight:900;padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(245,158,11,.4)" onclick="enterPortal()">
-    🚀 TERUSKAN
-  </button>
       <div class="grid2" style="gap:8px;margin-top:4px">
     <button class="btn" style="background:#0284c7;color:#fff;border:1.5px solid #38bdf8;font-size:13.5px;font-weight:800;padding:12px 8px;border-radius:12px;margin:0" onclick="openAuthPage('register')">📝 Daftar Penumpang</button>
     <button class="btn" style="background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);font-size:13.5px;font-weight:800;padding:12px 8px;border-radius:12px;margin:0" onclick="openAuthPage('login')">🔑 Log Masuk</button>
@@ -294,11 +291,12 @@ input, select, textarea {
     <div style="background:rgba(255,255,255,.1);padding:8px;border-radius:10px;margin:6px 0;font-size:12px">
       Kenderaan Beroperasi: <b id="coverCarCount" style="color:#fde047">Memuatkan...</b>
     </div>
-    <div class="highlight-box" style="background:rgba(255,255,255,.95);color:#0f172a">
-      <b>📢 Perlukan Charter Mingguan atau Bulanan?</b><br>
-      <span style="font-size:11px;color:#334155">Untuk tempahan kontrak mingguan atau bulanan, sila berurusan terus dengan pengurusan:</span>
-      <a href="#" onclick="contactAdminCharter(); return false;" class="btn btn-w" style="margin-top:6px;padding:8px;font-size:12px;text-decoration:none">📞 Hubungi 011-76073820 (WhatsApp)</a>
+        <div class="highlight-box" style="background:#ffffff !important;color:#0a2540 !important;border:2px solid #0284c7;border-radius:12px;padding:12px;margin-top:8px">
+      <b style="color:#0a2540 !important;font-size:13.5px">📢 Perlukan Charter Mingguan atau Bulanan?</b><br>
+      <span style="font-size:11.5px;color:#1e3a8a !important;font-weight:700;display:block;margin-top:3px">Untuk tempahan kontrak mingguan atau bulanan, sila berurusan terus dengan pengurusan:</span>
+      <a href="#" onclick="contactAdminCharter(); return false;" class="btn btn-w" style="margin-top:8px;padding:9px;font-size:12.5px;font-weight:900;text-decoration:none">📞 Hubungi Pengurusan PENGUIN (Charter)</a>
     </div>
+
   </div>
 
    <div id="cardRegisterOnly" class="card" style="text-align:left;margin:6px 0 0">
@@ -381,7 +379,7 @@ input, select, textarea {
     <label>1️⃣ Pilih Mod Masa Memandu *</label>
     <select id="drvWorkMode" onchange="updateDriverRegAdvice();checkDriverFormCompleteness();" style="margin-bottom:8px">
       <option value="parttime">Separuh Masa (Part-Time: 3–4 Jam/Hari • Sambil Kerja/Belajar)</option>
-      <option value="fulltime">Sepenuh Masa (Full-Time: 8–10 Jam/Hari • Kerjaya Utama)</option>
+      <option value="fulltime">Sepenuh Masa (Full-Time: 6–10 Jam/Hari • Kerjaya Utama)</option>
     </select>
 
     <div id="drvAdviceBox" style="background:rgba(2,132,199,.25);border:1px solid #38bdf8;border-radius:10px;padding:10px;margin-bottom:12px;font-size:12px;line-height:1.45">
