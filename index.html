@@ -665,7 +665,9 @@ input, select, textarea {
   <div id="trafficEvidenceBox" style="background:rgba(15,23,42,.85);border:1.5px solid #38bdf8;border-radius:10px;padding:9px 11px;margin:8px 0;font-size:11.5px;line-height:1.45">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
       <span id="trafficBadgeStatus" style="font-weight:900;color:#6ee7b7">🟢 STATUS LALUAN: TRAFIK LANCAR</span>
-           <a id="btnVerifyTrafficMap" href="https://google.com" target="_blank" rel="noopener noreferrer" style="background:#0284c7;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;text-decoration:none">🗺️ Semak Trafik ↗</a>
+         <a id="btnVerifyTrafficMap" href="https://google.com" target="_blank" rel="noopener noreferrer" style="background:#0284c7;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;text-decoration:none">🗺️ Semak Trafik ↗</a>
+          
+    
     </div>
     <div id="trafficEvidenceDetail" style="color:#e0f2fe;font-size:11px">
       • Jarak: <b>0.0 km</b> | Masa Biasa: <b>0 min</b> → Masa Semasa: <b>0 min</b> (Kelajuan: <b>-- km/j</b>)
@@ -1478,11 +1480,10 @@ function calcFareAndCheck(){
       if(bDet){
         bDet.innerHTML = "• Jarak Sebenar: <b>" + roadKm.toFixed(1) + " km</b> | Masa Biasa: <b>" + normalMins + " min</b> → Masa Semasa: <b>" + liveMins + " min</b> (Kelajuan: <b>" + avgSpeed + " km/j</b>)";
       }
-              if(bMap){
-        const gHost = ["https://maps", "google.com"].join(".");
-        bMap.href = gHost + "/maps?saddr=" + pickCoords[0] + "," + pickCoords[1] + "&daddr=" + dropCoords[0] + "," + dropCoords[1] + "&layer=t";
+            if(bMap){
+        const baseDir = ["https://www.google.com", "maps", "dir", ""].join("/");
+        bMap.href = baseDir + "?api=1&origin=" + pickCoords[0] + "," + pickCoords[1] + "&destination=" + dropCoords[0] + "," + dropCoords[1] + "&travelmode=driving";
       }
-
 
     }).catch(()=>{});
   }
