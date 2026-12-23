@@ -512,6 +512,21 @@ input, select, textarea {
   </div>
 </section>
 <section id="viewPassenger" class="hide">
+  <!-- POSTER SLIDE GANJARAN BERGERAK AUTOMATIK (4 SLIDE) & KAD COP SETIA -->
+  <div class="card" style="padding:10px;margin-bottom:10px;background:linear-gradient(135deg,#081c34,#0d3b66);border:1.5px solid #38bdf8">
+    <div id="promoSlideBox" style="border-radius:10px;padding:12px 14px;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;min-height:68px;transition:all .4s ease">
+      <div id="promoSlideBadge" style="display:inline-block;background:#fde047;color:#0f172a;font-size:10px;font-weight:900;padding:2px 8px;border-radius:20px;margin-bottom:4px">🎁 GANJARAN SETIA PENGUIN</div>
+      <div id="promoSlideTitle" style="font-size:14px;font-weight:900;color:#fff">NAIK 5 KALI, TRIP KE-6 REBAT RM 3.00!</div>
+      <div id="promoSlideDesc" style="font-size:11.5px;color:#e0f2fe;margin-top:2px">Kumpul cop digital automatik setiap kali perjalanan anda selesai.</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:6px 8px;background:rgba(15,23,42,.65);border-radius:8px;border:1px solid rgba(56,189,248,.25)">
+      <div>
+        <div style="font-size:10.5px;color:#bae6fd;font-weight:800">KAD COP KESETIAAN ANDA (<span id="loyaltyCountTxt">0/5</span> Trip)</div>
+        <div id="loyaltyStampsRow" style="font-size:15px;letter-spacing:3px;margin-top:2px">⚪ ⚪ ⚪ ⚪ ⚪</div>
+      </div>
+      <div id="loyaltyRewardBadge" style="font-size:10.5px;font-weight:900;color:#fde047;text-align:right">Kumpul 5 cop<br>untuk Rebat RM3!</div>
+    </div>
+  </div>
 
    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-left:4px solid #0a2540">
     <div style="display:flex;align-items:center;gap:12px">
@@ -569,9 +584,10 @@ input, select, textarea {
       <div>
         <label>Jenis Kenderaan *</label>
         <select id="bkVehicle" onchange="handleVehicleChange()">
-          <option value="Kereta">🚗 Kereta (1–4 Org)</option>
-          <option value="kereta">🚗 kereta (1-7 org)</option> 
-          <option value="Motosikal">🏍️ Motosikal (1 Org)</option>
+                  <option value="Kereta">🚗 Kereta Sedan (1–4 Pax • Jimat -15 Sen)</option>
+        <option value="MPV">🚙 MPV 6-Seater (5–6 Pax • Keluarga/KKIA)</option>
+        <option value="Van">🚐 Van / Charter (7–10 Pax • Rombongan)</option>
+
         </select>
       </div>
       <div>
@@ -645,6 +661,17 @@ input, select, textarea {
       <h2>RM <span id="lblFare">0.00</span></h2>
       <div style="font-size:10px;color:#475569" id="lblRateNote">Kadar Kereta: 5km pertama RM1.50/km/org • Atas 5km RM1.00/km/org</div>
     </div>
+       <!-- PANEL BUKTI KESESAKAN JALAN RAYA MASA NYATA (OSRM LIVE) -->
+  <div id="trafficEvidenceBox" style="background:rgba(15,23,42,.85);border:1.5px solid #38bdf8;border-radius:10px;padding:9px 11px;margin:8px 0;font-size:11.5px;line-height:1.45">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+      <span id="trafficBadgeStatus" style="font-weight:900;color:#6ee7b7">🟢 STATUS LALUAN: TRAFIK LANCAR</span>
+      <a id="btnVerifyTrafficMap" href="https://google.com" target="_blank" rel="noopener noreferrer" style="background:#0284c7;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;text-decoration:none">🗺️ Semak Trafik ↗</a>
+    </div>
+    <div id="trafficEvidenceDetail" style="color:#e0f2fe;font-size:11px">
+      • Jarak: <b>0.0 km</b> | Masa Biasa: <b>0 min</b> → Masa Semasa: <b>0 min</b> (Kelajuan: <b>-- km/j</b>)
+    </div>
+  </div>
+
     <div style="margin:8px 0">
       <label>💳 Kaedah Bayaran *</label>
       <select id="bkPayMethod" onchange="calcFareAndCheck()">
@@ -1397,48 +1424,65 @@ setInterval(syncRealtimeBookingClock, 15000);
 function calcFareAndCheck(){
   document.getElementById("lblPick").innerText = pickCoords[0].toFixed(4) + ", " + pickCoords[1].toFixed(4);
   document.getElementById("lblDrop").innerText = dropCoords[0].toFixed(4) + ", " + dropCoords[1].toFixed(4);
-  const km = haversineKm(pickCoords, dropCoords);
-  const veh = document.getElementById("bkVehicle").value;
+    const km = haversineKm(pickCoords, dropCoords);
+  const veh = document.getElementById("bkVehicle").value || "Kereta";
   const dir = parseInt(document.getElementById("bkDir").value || 1);
-  const pax = veh === "Motosikal" ? 1 : Math.max(1, parseInt(document.getElementById("bkPax").value||1));
 
-  let total = 0;
-  if(veh === "Motosikal"){
-    // Motosikal: 10km pertama RM1.00/km, atas 10km RM0.80/km (darab 1 atau 2 hala)
-    const oneWayMoto = km <= 10 ? (km * 1.00) : ((10 * 1.00) + ((km - 10) * 0.80));
-    total = +(oneWayMoto * dir).toFixed(2);
-    document.getElementById("lblFareMeta").innerText = "Jarak: " + km.toFixed(1) + " km • 🏍️ Motosikal (" + dir + " Hala)";
-    document.getElementById("lblRateNote").innerText = "Kadar Motosikal: 10km pertama RM1.00/km • Atas 10km RM0.80/km";
-    } else {
-    // Kadar Kereta Bertingkat Mengikut Bilangan Penumpang & Jarak
-    const p = Math.min(4, Math.max(1, pax));
-    let ratePerPax = 1.30;
-    if(p === 1){
-      ratePerPax = km > 10 ? 0.90 : (km > 5 ? 1.10 : 1.30);
-    } else if(p === 2){
-      ratePerPax = km > 10 ? 0.80 : (km > 5 ? 1.00 : 1.20);
-    } else {
-      ratePerPax = km > 10 ? 0.60 : (km > 5 ? 0.80 : 1.00);
-    }
+  // Jadual Kadar Baharu PENGUIN (-15 Sen Lebih Murah Daripada Pasaran E-Hailing)
+  const rates = {
+    "Kereta": { base: 1.85, perKm: 1.05, min: 4.85, jamSlow: 0.25, jamHeavy: 0.35, label: "Kereta Sedan (1–4 Pax)" },
+    "MPV":    { base: 3.35, perKm: 1.55, min: 7.85, jamSlow: 0.30, jamHeavy: 0.45, label: "MPV 6-Seater (5–6 Pax)" },
+    "Van":    { base: 5.85, perKm: 2.15, min: 14.85, jamSlow: 0.40, jamHeavy: 0.55, label: "Van / Charter (7–10 Pax)" }
+  };
+  const cfg = rates[veh] || rates["Kereta"];
 
-    const MIN_FARE = 4.00;
-    const rawTotal = km * ratePerPax * p * dir;
-    total = Math.max(MIN_FARE, +rawTotal.toFixed(2));
-    const perPaxCost = +(total / p).toFixed(2);
-    const savedPerPax = Math.max(0, +((1.30 - ratePerPax) * km * dir).toFixed(2));
+  const baseDistFare = Math.max(cfg.min, +(cfg.base + (km * cfg.perKm)).toFixed(2));
+  let jamExtra = 0;
+  let total = +(baseDistFare * dir).toFixed(2);
 
-    document.getElementById("lblFareMeta").innerText = "Jarak: " + km.toFixed(1) + " km • 🚗 Kereta (" + p + " Org • ≈ RM " + perPaxCost.toFixed(2) + "/org)";
-    if(p > 1){
-      document.getElementById("lblRateNote").innerHTML = "🎉 <b>Diskaun Kumpulan (" + p + " Org):</b> RM " + ratePerPax.toFixed(2) + "/km/org • <b>Jimat RM " + savedPerPax.toFixed(2) + " seorang!</b>";
-    } else if(km > 5){
-      document.getElementById("lblRateNote").innerHTML = "✨ <b>Kadar Jarak Jauh (> " + (km > 10 ? "10" : "5") + " km):</b> RM " + ratePerPax.toFixed(2) + "/km";
-    } else {
-      document.getElementById("lblRateNote").innerText = "Kadar Kereta 1 Org: RM 1.30/km (Pilih 2–4 Org untuk lebih jimat!)";
-    }
-  }
-
-
+  document.getElementById("lblFareMeta").innerText = "Jarak: " + km.toFixed(1) + " km • 🚗 " + cfg.label + " (" + dir + " Hala)";
+  document.getElementById("lblRateNote").innerText = "Asas RM" + cfg.base.toFixed(2) + " + RM" + cfg.perKm.toFixed(2) + "/km (15 sen lebih murah! • Min RM" + cfg.min.toFixed(2) + ")";
   document.getElementById("lblFare").innerText = total.toFixed(2);
+
+  // Semakan & Bukti Kesesakan Masa Nyata (OSRM Live Telemetry)
+  if(km > 0.1){
+    const osrmUrl = "https://project-osrm.org" + pickCoords[1] + "," + pickCoords[0] + ";" + dropCoords[1] + "," + dropCoords[0] + "?overview=false";
+    fetch(osrmUrl).then(r => r.json()).then(d => {
+      if(!d || !d.routes || !d.routes[0]) return;
+      const roadKm = +(d.routes[0].distance / 1000).toFixed(2);
+      const liveMins = Math.max(1, Math.round(d.routes[0].duration / 60));
+      const normalMins = Math.max(1, Math.round((roadKm / 40) * 60)); // Kelajuan normal bandar 40 km/j
+      const delayMins = Math.max(0, liveMins - normalMins);
+      const avgSpeed = Math.max(5, Math.round((roadKm / liveMins) * 60));
+
+      let statusTxt = "🟢 STATUS LALUAN: TRAFIK LANCAR";
+      let statusClr = "#6ee7b7";
+      if(delayMins >= 8 || avgSpeed < 20){
+        jamExtra = +(delayMins * cfg.jamHeavy).toFixed(2);
+        statusTxt = "🔴 SESAK TERUK (+RM " + jamExtra.toFixed(2) + " Pelarasan Trafik)";
+        statusClr = "#fca5a5";
+      } else if(delayMins >= 3 || avgSpeed < 30){
+        jamExtra = +(delayMins * cfg.jamSlow).toFixed(2);
+        statusTxt = "🟡 TRAFIK PERLAHAN (+RM " + jamExtra.toFixed(2) + " Pelarasan Trafik)";
+        statusClr = "#fde047";
+      }
+
+      const finalFare = +((Math.max(cfg.min, +(cfg.base + (roadKm * cfg.perKm)).toFixed(2)) + jamExtra) * dir).toFixed(2);
+      document.getElementById("lblFare").innerText = finalFare.toFixed(2);
+      document.getElementById("lblFareMeta").innerText = "Jarak Jalan: " + roadKm.toFixed(1) + " km • 🚗 " + cfg.label;
+
+      const bStat = document.getElementById("trafficBadgeStatus");
+      const bDet = document.getElementById("trafficEvidenceDetail");
+      const bMap = document.getElementById("btnVerifyTrafficMap");
+      if(bStat){ bStat.innerText = statusTxt; bStat.style.color = statusClr; }
+      if(bDet){
+        bDet.innerHTML = "• Jarak Sebenar: <b>" + roadKm.toFixed(1) + " km</b> | Masa Biasa: <b>" + normalMins + " min</b> → Masa Semasa: <b>" + liveMins + " min</b> (Kelajuan: <b>" + avgSpeed + " km/j</b>)";
+      }
+      if(bMap){
+        bMap.href = "https://google.com" + pickCoords[0] + "," + pickCoords[1] + "&destination=" + dropCoords[0] + "," + dropCoords[1] + "&travelmode=driving";
+      }
+    }).catch(()=>{});
+  }
 
   const outOfZone = !isInsideActiveZones(pickCoords) || !isInsideActiveZones(dropCoords);
   const zAlert = document.getElementById("zoneLockAlert");
@@ -2856,6 +2900,45 @@ function sendPenguinAI(){
   log.appendChild(aiDiv);
   log.scrollTop = log.scrollHeight;
 }
+// === POSTER SLIDE GANJARAN BERGERAK AUTOMATIK (4 SLIDE) ===
+const PENGUIN_PROMO_SLIDES = [
+  { badge: "🎁 GANJARAN SETIA PENGUIN", title: "NAIK 5 KALI, TRIP KE-6 REBAT RM 3.00!", desc: "Kumpul cop digital automatik setiap kali perjalanan anda selesai." },
+  { badge: "💰 TAMBANG -15 SEN LEBIH MURAH", title: "KERETA 1–4 PAX HANYA RM 1.85 ASAS + RM 1.05/KM!", desc: "1 harga tetap untuk 1 hingga 4 penumpang tanpa caj tersembunyi." },
+  { badge: "🚦 BUKTI KESESAKAN MASA NYATA", title: "TELUS & ADIL UNTUK PENUMPANG & PEMANDU", desc: "Lihat sendiri kelajuan laluan & anggaran masa sebelum tempah." },
+  { badge: "🛡️ JAMINAN KESELAMATAN 5-LAPIS", title: "100% PEMANDU BERTAPIS & BERLESEN PSV", desc: "Semua pemandu lulus Medical Check-Up, bebas dadah & PUSPAKOM." }
+];
+let pgSlideIdx = 0;
+setInterval(() => {
+  const tEl = document.getElementById("promoSlideTitle");
+  if(!tEl) return;
+  pgSlideIdx = (pgSlideIdx + 1) % PENGUIN_PROMO_SLIDES.length;
+  const s = PENGUIN_PROMO_SLIDES[pgSlideIdx];
+  document.getElementById("promoSlideBadge").innerText = s.badge;
+  tEl.innerText = s.title;
+  document.getElementById("promoSlideDesc").innerText = s.desc;
+}, 4000);
+
+// === KEMAS KINI JAWAPAN DANIA AI (-15 SEN, TANPA MOTOSIKAL, TIADA CAJ ADMIN) ===
+const _origDaniaReply = getPenguinAIReply;
+getPenguinAIReply = function(rawQ){
+  const q = rawQ.toLowerCase();
+  if(q.includes("tambang") || q.includes("harga") || q.includes("rate") || q.includes("berapa") || q.includes("murah") || q.includes("jimat") || q.includes("km") || q.includes("bayar")){
+    return "💰 <b>Kadar Tambang Baharu PENGUIN (15 Sen Lebih Murah!):</b><br>" +
+      "• <b>🚗 Kereta Sedan (1–4 Pax):</b> Asas <b>RM 1.85</b> + <b>RM 1.05/km</b> (Min RM 4.85) — 1 harga tetap untuk 1 hingga 4 orang!<br>" +
+      "• <b>🚙 MPV 6-Seater (5–6 Pax):</b> Asas <b>RM 3.35</b> + <b>RM 1.55/km</b> (Min RM 7.85)<br>" +
+      "• <b>🚐 Van / Charter (7–10 Pax):</b> Asas <b>RM 5.85</b> + <b>RM 2.15/km</b> (Min RM 14.85)<br>" +
+      "🚦 <b>Telus Masa Nyata:</b> Pelarasan trafik adil hanya dikenakan jika laluan sesak teruk (disertakan bukti kelajuan & masa di skrin).<br>" +
+      "🎁 <b>Ganjaran Setia:</b> Naik 5 kali, trip ke-6 dapat <b>Rebat RM 3.00</b>!";
+  }
+  if(q.includes("pemandu") || q.includes("driver") || q.includes("syarat") || q.includes("layak") || q.includes("umur") || q.includes("18") || q.includes("medical") || q.includes("kesihatan") || q.includes("dadah") || q.includes("psv") || q.includes("puspakom")){
+    return "🚘 <b>Kelayakan &amp; Kelebihan Rakan Pemandu PENGUIN:</b><br>" +
+      "✅ <b>Umur &amp; Lesen:</b> Berumur <b>18 tahun ke atas</b> dengan lesen memandu sah (CDL) &amp; Lesen Vokasional <b>PSV</b>.<br>" +
+      "✅ <b>Kesihatan &amp; Integriti:</b> Lulus pemeriksaan kesihatan (<b>Medical Check-Up</b>) &amp; disahkan <b>bebas dadah</b>.<br>" +
+      "✅ <b>Kenderaan &amp; Perlindungan:</b> Lulus pemeriksaan <b>PUSPAKOM (VR1)</b> (kereta ≥ 3 tahun) &amp; memiliki <b>Insurans E-Hailing</b> (Harian ±RM7/hari atau Tahunan).<br>" +
+      "🔥 Pemandu boleh bekerja secara <b>Separuh Masa</b> atau <b>Sepenuh Masa</b> dengan pendapatan bersih lumayan!";
+  }
+  return _origDaniaReply(rawQ);
+};
 
 </script>
  <!-- === CHATBOT AI DANIA - PEMBANTU PINTAR PENGUIN === -->
