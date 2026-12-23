@@ -1294,11 +1294,9 @@ function initPickMap(){
     minZoom: 6
   }).fitBounds([pickCoords, dropCoords], {maxZoom: 16});
 
-  const gTrafficHost = ["https://mt1", "google.com"].join(".");
-  const trafficLyr = L.tileLayer(gTrafficHost + "/vt/lyrs=m,traffic&x={x}&y={y}&z={z}", {maxZoom: 20, attribution: "Live Traffic"}).addTo(pickMap);
-  const osmLyr = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "OSM"});
+    const osmLyr = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "OSM"}).addTo(pickMap);
   const satLyr = L.tileLayer(["https://server.arcgisonline", "com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"].join("."), {maxZoom: 19, attribution: "Satelit"});
-  L.control.layers({"🚦 Trafik Langsung": trafficLyr, "🗺️ Peta Biasa": osmLyr, "🛰️ Satelit": satLyr}).addTo(pickMap);
+  L.control.layers({"🗺️ Peta Jalan & Mercu Tanda": osmLyr, "🛰️ Satelit": satLyr}).addTo(pickMap);
 
 
   const blueIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔵</div>',className:''});
@@ -1348,8 +1346,7 @@ function addSatelliteHybridLayer(mapObj){
 function initPickMap(){
   if(pickMap || typeof L === "undefined") return;
   document.getElementById("bkDate").valueAsDate = new Date();
-  const bounds = L.latLngBounds([5.65, 115.88], [6.26, 116.33]);
-  pickMap = L.map("pickMap", {maxBounds: bounds, maxBoundsViscosity: 0.9}).setView(pickCoords, 15);
+  pickMap = L.map("pickMap").setView(pickCoords, 15); 
   addSatelliteHybridLayer(pickMap);
   const blueIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔵</div>',className:''});
   const redIcon = L.divIcon({html:'<div style="font-size:26px;filter:drop-shadow(0 2px 3px #000)">🔴</div>',className:''});
@@ -1363,7 +1360,6 @@ function initPickMap(){
 function useMyGPS(){
   navigator.geolocation.getCurrentPosition(pos=>{
     const c = [pos.coords.latitude,pos.coords.longitude];
-    if(!isInsideActiveZones(c)) return alert("Lokasi GPS semasa anda berada di luar 5 Zon Aktif.");
     pickCoords = c;
     pickMarker.setLatLng(pickCoords); pickMap.setView(pickCoords,16); calcFareAndCheck();
   },()=>alert("Sila benarkan akses GPS pada pelayar."));
