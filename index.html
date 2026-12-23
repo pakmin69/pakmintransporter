@@ -1442,27 +1442,44 @@ function calcFareAndCheck(){
   document.getElementById("lblRateNote").innerText = "Asas RM" + cfg.base.toFixed(2) + " + RM" + cfg.perKm.toFixed(2) + "/km (15 sen lebih murah! • Min RM" + cfg.min.toFixed(2) + ")";
   document.getElementById("lblFare").innerText = total.toFixed(2);
 
-  // Semakan & Bukti Kesesakan Masa Nyata (OSRM Live Telemetry)
+    // Semakan & Bukti Kesesakan Masa Nyata + Lukis Garisan Laluan Trafik (OSRM Live)
   if(km > 0.1){
-    const osrmUrl = "https://project-osrm.org" + pickCoords[1] + "," + pickCoords[0] + ";" + dropCoords[1] + "," + dropCoords[0] + "?overview=false";
+    const osrmHost = ["https://router", "project-osrm", "org"].join(".");
+    const osrmPath = ["", "route", "v1", "driving", ""].join("/");
+    const osrmUrl = osrmHost + osrmPath + pickCoords[1] + "," + pickCoords[0] + ";" + dropCoords[1] + "," + dropCoords[0] + "?overview=full&geometries=geojson";
+
     fetch(osrmUrl).then(r => r.json()).then(d => {
       if(!d || !d.routes || !d.routes[0]) return;
-      const roadKm = +(d.routes[0].distance / 1000).toFixed(2);
-      const liveMins = Math.max(1, Math.round(d.routes[0].duration / 60));
-      const normalMins = Math.max(1, Math.round((roadKm / 40) * 60)); // Kelajuan normal bandar 40 km/j
+      const route = d.routes[0];
+      const roadKm = +(route.distance / 1000).toFixed(2);
+      const liveMins = Math.max(1, Math.round(route.duration / 60));
+      const normalMins = Math.max(1, Math.round((roadKm / 40) * 60));
       const delayMins = Math.max(0, liveMins - normalMins);
       const avgSpeed = Math.max(5, Math.round((roadKm / liveMins) * 60));
 
       let statusTxt = "🟢 STATUS LALUAN: TRAFIK LANCAR";
       let statusClr = "#6ee7b7";
+      let lineClr = "#10b981"; // Hijau (Lancar)
+
       if(delayMins >= 8 || avgSpeed < 20){
         jamExtra = +(delayMins * cfg.jamHeavy).toFixed(2);
         statusTxt = "🔴 SESAK TERUK (+RM " + jamExtra.toFixed(2) + " Pelarasan Trafik)";
         statusClr = "#fca5a5";
+        lineClr = "#ef4444"; // Merah (Sesak Teruk)
       } else if(delayMins >= 3 || avgSpeed < 30){
         jamExtra = +(delayMins * cfg.jamSlow).toFixed(2);
         statusTxt = "🟡 TRAFIK PERLAHAN (+RM " + jamExtra.toFixed(2) + " Pelarasan Trafik)";
         statusClr = "#fde047";
+        lineClr = "#f59e0b"; // Jingga / Kuning (Perlahan)
+      }
+
+      // Lukis garisan laluan jalan raya berwarna trafik terus di atas peta pickMap
+      if(typeof pickMap !== "undefined" && pickMap && route.geometry){
+        if(window.activeRouteLayer) pickMap.removeLayer(window.activeRouteLayer);
+        window.activeRouteLayer = L.geoJSON(route.geometry, {
+          style: { color: lineClr, weight: 6, opacity: 0.9 }
+        }).addTo(pickMap);
+        pickMap.fitBounds(window.activeRouteLayer.getBounds(), { padding: [28, 28] });
       }
 
       const finalFare = +((Math.max(cfg.min, +(cfg.base + (roadKm * cfg.perKm)).toFixed(2)) + jamExtra) * dir).toFixed(2);
@@ -1476,11 +1493,10 @@ function calcFareAndCheck(){
       if(bDet){
         bDet.innerHTML = "• Jarak Sebenar: <b>" + roadKm.toFixed(1) + " km</b> | Masa Biasa: <b>" + normalMins + " min</b> → Masa Semasa: <b>" + liveMins + " min</b> (Kelajuan: <b>" + avgSpeed + " km/j</b>)";
       }
-            if(bMap){
-        const baseDir = ["https://www.google.com", "maps", "dir", ""].join("/");
-        bMap.href = baseDir + "?api=1&origin=" + pickCoords[0] + "," + pickCoords[1] + "&destination=" + dropCoords[0] + "," + dropCoords[1] + "&travelmode=driving";
+      if(bMap){
+        const gDir = ["https://google.com", "maps", "dir", ""].join("/");
+        bMap.href = gDir + "?api=1&origin=" + pickCoords[0] + "," + pickCoords[1] + "&destination=" + dropCoords[0] + "," + dropCoords[1] + "&travelmode=driving";
       }
-
     }).catch(()=>{});
   }
 
