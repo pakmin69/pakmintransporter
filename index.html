@@ -238,7 +238,7 @@ input, select, textarea {
 
 <section id="viewSplash" class="cover" style="justify-content:center;gap:18px;padding:30px 20px">
   <div>
-    <div style="font-size:11px;letter-spacing:2px;color:#38bdf8;font-weight:800;margin-bottom:6px">PRIVATE &amp; RUNNER &amp; CHATER</div>
+    <div style="font-size:11px;letter-spacing:2px;color:#38bdf8;font-weight:800;margin-bottom:6px">e-Hailing &amp; Runner &amp; Chater</div>
     <h1 style="font-size:28px;font-weight:900;letter-spacing:1px;color:#fff;text-shadow:0 4px 12px rgba(0,0,0,.4)">PENGUIN</h1>
     <p style="font-size:12px;color:#bae6fd;margin-top:4px">Bersedia • Selamat • Mesra Pelanggan</p>
   </div>
@@ -379,7 +379,7 @@ input, select, textarea {
     <label>1️⃣ Pilih Mod Masa Memandu *</label>
     <select id="drvWorkMode" onchange="updateDriverRegAdvice();checkDriverFormCompleteness();" style="margin-bottom:8px">
       <option value="parttime">Separuh Masa (Part-Time: 3–4 Jam/Hari • Sambil Kerja/Belajar)</option>
-      <option value="fulltime">Sepenuh Masa (Full-Time: 6–10 Jam/Hari • Kerjaya Utama)</option>
+      <option value="fulltime">Sepenuh Masa (Full-Time: 5–11 Jam/Hari • Kerjaya Utama)</option>
     </select>
 
     <div id="drvAdviceBox" style="background:rgba(2,132,199,.25);border:1px solid #38bdf8;border-radius:10px;padding:10px;margin-bottom:12px;font-size:12px;line-height:1.45">
@@ -407,16 +407,9 @@ input, select, textarea {
         <input id="drvRegPass" type="text" placeholder="Contoh: 123456 / Razif90" oninput="checkDriverFormCompleteness()">
       </div>
       <div>
-        <label>Zon Operasi Utama *</label>
-        <select id="drvRegZone" onchange="checkDriverFormCompleteness()">
-          <option value="Kota Kinabalu">Kota Kinabalu</option>
-          <option value="Penampang">Penampang (Donggongon)</option>
-          <option value="Putatan">Putatan</option>
-          <option value="Papar">Papar</option>
-          <option value="Tuaran">Tuaran</option>
-          <option value="Kota Belud">Kota Belud</option>
-          <option value="Ranau">Ranau / Kundasang</option>
-        </select>
+                <label>Bandar &amp; Negeri Operasi *</label>
+        <input id="drvRegZone" placeholder="Contoh: Penampang, Sabah / Shah Alam, Selangor" oninput="checkDriverFormCompleteness()">
+
       </div>
     </div>
 
@@ -504,7 +497,31 @@ input, select, textarea {
       ⏳ <b>Menunggu Kelulusan Pengurusan (Dalam Masa 24 Jam)</b><br>
       <span style="font-weight:400;font-size:11px">Akaun anda sedang disemak oleh Admin. Akses tempahan akan dibuka sebaik sahaja disahkan.</span>
     </div>
-    <button class="btn btn-w" onclick="notifyAdminSignupWhatsApp()">📲 Hantar Semula Info Pendaftaran ke WhatsApp Admin</button>
+      <!-- KAD 4: PERTANYAAN DARIPADA AWAM & TEMPAHAN CHARTER (DALAM PORTAL) -->
+  <div id="cardCharterInquiryOnly" class="card hide" style="text-align:left;margin:6px 0 0;padding:16px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="font-size:16px;margin:0;color:#fde047">📩 Pertanyaan Awam &amp; Charter</h3>
+      <button type="button" class="btn-switch" onclick="goSplash()">← Utama</button>
+    </div>
+    <p style="font-size:12px;color:#bae6fd;margin-bottom:10px">Hantar pertanyaan umum atau permohonan Charter (Mingguan / Bulanan / Pelancongan) terus kepada pengurusan PENGUIN di dalam portal.</p>
+
+    <label>Nama Penuh / Syarikat *</label>
+    <input id="inqName" placeholder="Contoh: Cikgu Faridah / Syarikat Maju Sdn Bhd">
+    <label>No. Telefon untuk Dihubungi *</label>
+    <input id="inqPhone" type="tel" placeholder="Contoh: 0123456789">
+    <label>Kategori Urusan *</label>
+    <select id="inqType">
+      <option value="Charter Mingguan / Bulanan">🚐 Tempahan Charter Mingguan / Bulanan</option>
+      <option value="Charter Harian / Pelancongan">🏔️ Charter Harian / Pelancongan</option>
+      <option value="Pertanyaan Umum Orang Awam">💬 Pertanyaan Umum Orang Awam</option>
+      <option value="Cadangan / Kerjasama Korporat">🤝 Cadangan / Kerjasama Korporat</option>
+    </select>
+    <label>Butiran Pertanyaan / Tarikh &amp; Laluan *</label>
+    <textarea id="inqMsg" rows="3" placeholder="Nyatakan tarikh, lokasi, jumlah penumpang, atau soalan anda di sini..."></textarea>
+
+    <button type="button" class="btn btn-g" style="margin-top:8px;padding:12px;font-size:14px;font-weight:900" onclick="submitPublicInquiry()">📨 Hantar ke Portal Pengurusan PENGUIN</button>
+  </div>
+
     <button class="btn btn-o" style="margin-top:8px" onclick="checkUserStatus()">🔄 Semak Status Kelulusan</button>
         <button class="btn btn-r" style="margin-top:8px" onclick="logoutPassenger()">🚪 Log Keluar</button>
   </div>
@@ -574,12 +591,12 @@ input, select, textarea {
 
    <div id="bookingFormCard" class="card">
     <h3 style="font-size:15px;margin-bottom:4px">Tempahan Angkut Semasa</h3>
-    <p style="font-size:11px;color:#64748b;margin-bottom:8px">Waktu Operasi: <b>8:00 Pagi – 10:00 Malam</b> • Had Jarak: <b>Maksimum 15 km</b></p>
+    <p style="font-size:11px;color:#64748b;margin-bottom:8px">Waktu Operasi: <b>6:00 Pagi – 10:00 Malam</b> • Had Jarak: <b>Maksimum 15 km</b></p>
 
-    <div class="highlight-box">
-      <b>📢 Perlukan Charter Mingguan / Bulanan?</b><br>
-      <span style="font-size:11px">Sila berurusan terus melalui talian pengurusan untuk pakej khas:</span>
-      <a href="#" onclick="contactAdminCharter(); return false;" class="btn btn-w" style="margin-top:6px;padding:7px;font-size:11px;text-decoration:none">📞 Klik Hubungi 011-76073820</a>
+        <div class="highlight-box" style="background:#ffffff !important;color:#0a2540 !important;border:2px solid #0284c7;border-radius:12px;padding:12px;margin:8px 0 12px">
+      <b style="color:#0a2540 !important;font-size:13.5px">📢 Perlukan Charter Mingguan / Bulanan?</b><br>
+      <span style="font-size:11.5px;color:#1e3a8a !important;font-weight:700;display:block;margin-top:3px">Sila berurusan terus melalui talian pengurusan untuk pakej khas:</span>
+      <a href="#" onclick="contactAdminCharter(); return false;" class="btn btn-g" style="margin-top:8px;padding:9px;font-size:12.5px;font-weight:900;text-decoration:none">📞 Klik Hubungi 011-76073820</a>
     </div>
 
        <div class="grid2">
@@ -596,16 +613,7 @@ input, select, textarea {
 
     </div>
 
-    <label style="margin-top:6px">Pilih Zon Kawasan (Pantai Barat) *</label>
-    <select id="bkZone" onchange="handleZoneChange()">
-      <option value="KK">1. Kota Kinabalu, Area:( KK, Likas, Luyang)</option>
-      <option value="PEN">2. Penampang, Area: (Donggongon, Bundusan)</option>
-      <option value="PUT">3. Putatan , Area:(Pekan Putatan, Petagas, Lok Kawi)</option>
-      <option value="PAP">4. Papar, Area:(Kinarut)</option>
-      <option value="TUA">5. Tuaran (Pekan Tuaran, Tamparuli, Tenghilan, Kiulu)</option>
-      <option value="KB" disabled>6. Kota Belud (Pekan Kota Belud, Nabalu, Taginambur) - Akan Datang</option>
-      <option value="RN" disabled>7. Ranau (Pekan Ranau, Kundasang, Lohan) - Akan Datang</option>
-    </select>
+        <input type="hidden" id="bkZone" value="MY">
 
     <div id="paxCountBox" style="margin-top:6px">
       <label>👥 Bilangan Penumpang</label>
@@ -788,10 +796,26 @@ input, select, textarea {
 </section>
 
 <section id="viewAdmin" class="hide">  
+      <div id="adminAlarmBanner" class="hide" style="background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:2px solid #fde047;border-radius:12px;padding:10px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 8px 20px rgba(220,38,38,.45)">
+    <div id="adminAlarmText" style="font-size:12.5px;font-weight:900">🔔 NOTIFIKASI BAHARU MASUK KE PORTAL ADMIN!</div>
+    <button type="button" class="btn-switch" style="background:#fde047;color:#0f172a;font-weight:900;border:none" onclick="document.getElementById('adminAlarmBanner').classList.add('hide')">✓ Faham</button>
+  </div>
+
+  <div class="tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center">
     <div class="tab active" onclick="switchAdminTab('bookings',this)">📋 Tempahan</div>
-    <div class="tab" onclick="switchAdminTab('users',this)">👤 Pengguna & Pemandu</div>
+    <div class="tab" onclick="switchAdminTab('users',this)">👥 Pengguna &amp; Pemandu</div>
     <div class="tab" onclick="switchAdminTab('finance',this)">💰 Pendapatan</div>
-        <div class="tab" onclick="switchAdminTab('monitor',this)">🖥️ Skrin Besar (4 Lajur)</div>
+    <div class="tab" onclick="switchAdminTab('monitor',this)">🖥️ Skrin Besar (4 Lajur)</div>
+    <div class="tab" onclick="switchAdminTab('inquiries',this)">📩 Pertanyaan Awam <span id="cntInqBadge" style="background:#ef4444;color:#fff;padding:1px 6px;border-radius:10px;font-size:10px">0</span></div>
+  </div>
+
+  <div id="admTabInquiries" class="hide">
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:8px;color:#fde047">📩 Pertanyaan daripada Awam &amp; Tempahan Charter</h3>
+      <div id="adminInquiriesList" style="font-size:12px">Tiada pertanyaan baharu daripada orang awam.</div>
+    </div>
+  </div>
+
       <div id="admTabMonitor" class="hide">
     <div style="background:#0a2540;color:#fff;padding:10px 14px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <div>
@@ -2954,6 +2978,175 @@ getPenguinAIReply = function(rawQ){
   }
   return _origDaniaReply(rawQ);
 };
+let allPublicInquiries = {};
+let _prevPendingUsers = null;
+let _prevPendingDrvs = null;
+let _prevPendingInqs = null;
+
+function contactAdminCharter(){
+  openAuthPage("charterInq");
+  const el = document.getElementById("inqName");
+  if(el) el.focus();
+}
+
+const _prevOpenAuthPage = openAuthPage;
+openAuthPage = function(mode){
+  _prevOpenAuthPage(mode);
+  const inqBox = document.getElementById("cardCharterInquiryOnly");
+  if(inqBox) inqBox.classList.toggle("hide", mode !== "charterInq");
+};
+
+async function submitPublicInquiry(){
+  const name = (document.getElementById("inqName")?.value || "").trim();
+  const phone = (document.getElementById("inqPhone")?.value || "").replace(/[^0-9]/g, "");
+  const type = document.getElementById("inqType")?.value || "Charter / Pertanyaan";
+  const msg = (document.getElementById("inqMsg")?.value || "").trim();
+
+  if(!name || phone.length < 9 || !msg){
+    return alert("⚠️ Sila lengkapkan Nama Penuh, No. Telefon aktif, dan Butiran Pertanyaan / Charter anda.");
+  }
+
+  const inqId = "INQ_" + Date.now();
+  const payload = {
+    id: inqId,
+    name, phone, type, msg,
+    status: "NEW",
+    createdAt: new Date().toISOString()
+  };
+
+  await fbPut("publicInquiries/" + inqId, payload);
+  allPublicInquiries[inqId] = payload;
+
+  document.getElementById("inqName").value = "";
+  document.getElementById("inqPhone").value = "";
+  document.getElementById("inqMsg").value = "";
+
+  alert("✅ Terima kasih! Pertanyaan / Permohonan Charter anda telah berjaya dihantar terus ke Portal Pengurusan PENGUIN.");
+  goSplash();
+}
+
+function playAdminAlertChime(){
+  try{
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [880, 1174.66, 1567.98, 1760];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+      gain.gain.setValueAtTime(0.45, ctx.currentTime + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.14);
+      osc.stop(ctx.currentTime + idx * 0.14 + 0.46);
+    });
+  }catch(e){}
+}
+
+function triggerAdminPortalNotification(msgText){
+  playAdminAlertChime();
+  const banner = document.getElementById("adminAlarmBanner");
+  const txt = document.getElementById("adminAlarmText");
+  if(banner && txt){
+    txt.innerText = "🔔 " + msgText;
+    banner.classList.remove("hide");
+  }
+}
+
+const _origSwitchAdminTab = typeof switchAdminTab === "function" ? switchAdminTab : null;
+if(_origSwitchAdminTab){
+  switchAdminTab = function(tabName, el){
+    const inqTab = document.getElementById("admTabInquiries");
+    if(inqTab) inqTab.classList.add("hide");
+    if(tabName === "inquiries"){
+      document.querySelectorAll("#viewAdmin .tab").forEach(t => t.classList.remove("active"));
+      if(el) el.classList.add("active");
+      ["admTabBookings","admTabUsers","admTabFinance","admTabMonitor"].forEach(id => {
+        const d = document.getElementById(id);
+        if(d) d.classList.add("hide");
+      });
+      if(inqTab) inqTab.classList.remove("hide");
+      renderPublicInquiriesAdmin();
+      return;
+    }
+    _origSwitchAdminTab(tabName, el);
+  };
+}
+
+function renderPublicInquiriesAdmin(){
+  const list = Object.values(allPublicInquiries || {}).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+  const newCnt = list.filter(x => x.status === "NEW").length;
+  const badge = document.getElementById("cntInqBadge");
+  if(badge) badge.innerText = newCnt;
+
+  const box = document.getElementById("adminInquiriesList");
+  if(!box) return;
+  if(!list.length){
+    box.innerHTML = "<div style='color:#bae6fd'>Tiada pertanyaan atau tempahan charter daripada orang awam buat masa ini.</div>";
+    return;
+  }
+  box.innerHTML = list.map(q => `
+    <div style="border:1.5px solid ${q.status==='NEW' ? '#fde047' : '#38bdf8'};border-radius:10px;padding:10px;margin-bottom:8px;background:rgba(15,23,42,.75)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:#fde047;font-size:13px">${q.type}</b>
+        <span style="background:${q.status==='NEW' ? '#ef4444' : '#10b981'};color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px">${q.status==='NEW' ? 'BAHARU' : 'SELESAI'}</span>
+      </div>
+      <div style="margin:4px 0;color:#fff">👤 <b>${q.name}</b> • 📞 <b>${q.phone}</b></div>
+      <div style="background:rgba(255,255,255,.08);padding:7px 9px;border-radius:8px;color:#e0f2fe;margin:5px 0">${q.msg}</div>
+      ${q.status==='NEW' ? `<button type="button" class="btn btn-g" style="padding:6px 10px;font-size:11.5px;width:auto;margin-top:4px" onclick="markInquiryDone('${q.id}')">✅ Tandakan Selesai Diurus</button>` : ""}
+    </div>
+  `).join("");
+}
+
+async function markInquiryDone(inqId){
+  await fbPatch("publicInquiries/" + inqId, { status: "DONE", doneAt: new Date().toISOString() });
+  if(allPublicInquiries[inqId]) allPublicInquiries[inqId].status = "DONE";
+  renderPublicInquiriesAdmin();
+}
+
+const _origSyncAllAlarm = typeof syncAll === "function" ? syncAll : null;
+if(_origSyncAllAlarm){
+  syncAll = async function(){
+    await _origSyncAllAlarm();
+    try{
+      const rInq = await fetch(DB_URL + "/publicInquiries.json");
+      const dInq = await rInq.json();
+      allPublicInquiries = dInq || {};
+      renderPublicInquiriesAdmin();
+    }catch(e){}
+
+    const pendUsers = Object.values(allUsers || {}).filter(u => u && u.status === "PENDING").length;
+    const pendDrvs = Object.values(allDriverApps || {}).filter(a => a && a.status === "PENDING").length;
+    const newInqs = Object.values(allPublicInquiries || {}).filter(q => q && q.status === "NEW").length;
+
+    if(_prevPendingUsers !== null){
+      if(pendUsers > _prevPendingUsers) triggerAdminPortalNotification("PENDAFTARAN PENUMPANG BAHARU MENUNGGU KELULUSAN!");
+      else if(pendDrvs > _prevPendingDrvs) triggerAdminPortalNotification("PERMOHONAN PEMANDU BAHARU (5/5 DOKUMEN) MASUK!");
+      else if(newInqs > _prevPendingInqs) triggerAdminPortalNotification("PERTANYAAN AWAM / CHARTER BAHARU DITERIMA!");
+    }
+    _prevPendingUsers = pendUsers;
+    _prevPendingDrvs = pendDrvs;
+    _prevPendingInqs = newInqs;
+  };
+}
+
+if(typeof notifyAdminSignupWhatsapp === "function"){
+  notifyAdminSignupWhatsapp = function(){
+    alert("✅ Info pendaftaran anda telah pun berada di dalam Portal Pengurusan Admin untuk semakan.");
+  };
+}
+const _origSubmitDrvFinal = typeof submitDriverApplicationFinal === "function" ? submitDriverApplicationFinal : null;
+if(_origSubmitDrvFinal){
+  submitDriverApplicationFinal = async function(){
+    const origOpen = window.open;
+    window.open = function(){ return null; };
+    try{ await _origSubmitDrvFinal(); } finally { window.open = origOpen; }
+    goSplash();
+  };
+}
 
 </script>
  <!-- === CHATBOT AI DANIA - PEMBANTU PINTAR PENGUIN === -->
