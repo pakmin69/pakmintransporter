@@ -631,33 +631,33 @@ input, select, textarea {
 
     <div id="lockAlert" style="display:none"></div>
 
-    <div style="margin-top:8px">
+        <label style="margin-top:8px">Zoom (-/+) seret pin 🔴🔵 lokasi  &amp; Hantar *</label>
+    <div class="grid2" style="margin:6px 0">
+      <button type="button" class="btn btn-o" style="padding:7px;font-size:11px" onclick="useMyGPS()">📍 GPS Pick-Up Saya</button>
+      <button type="button" class="btn btn-o" style="padding:7px;font-size:11px" onclick="handleZoneChange()">🔄 Reset Pin Lokasi</button>
+    </div>
+    <div id="pickMap" class="map-box"></div>
+    <div style="font-size:11px;color:#bae6fd;margin:4px 0 8px">
+      🔵 Pick-Up: <span id="lblPick">5.9485, 116.0475</span> &nbsp;|&nbsp;
+      🔴 Drop-Off: <span id="lblDrop">5.9788, 116.0753</span>
+    </div>
+
+    <div style="margin-top:6px">
       <label style="display:flex;align-items:center;gap:6px">
         <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc2626;flex-shrink:0"></span>
-        <span>Sila beritahu kedudukan untuk pick-up / Ambil *</span>
+        <span>Lokasi Pick-Up / Ambil (Auto-Isi dari Pin Peta) *</span>
       </label>
-      <input id="addrPickInput" placeholder="cth: Depan Bangunan CIMB Bank Api-Api" style="margin:4px 0" oninput="autoSuggestAddr('pick', this.value)" autocomplete="off">
-      <div id="pickSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:6px;box-shadow:0 4px 10px rgba(0,0,0,.08)"></div>
+      <input id="addrPickInput" placeholder="Seret pin merah di peta untuk auto-isi nama tempat / koordinat..." style="margin:4px 0" oninput="autoSuggestAddr('pick', this.value)" autocomplete="off">
+      <div id="pickSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:6px"></div>
     </div>
 
     <div style="margin-top:6px">
       <label style="display:flex;align-items:center;gap:6px">
         <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#0284c7;flex-shrink:0"></span>
-        <span>Sila beritahu kedudukan untuk drop-off / Hantar *</span>
+        <span>Lokasi Drop-Off / Hantar (Auto-Isi dari Pin Peta) *</span>
       </label>
-      <input id="addrDropInput" placeholder="cth: Depan Pintu Besar SICC" style="margin:4px 0 8px" oninput="autoSuggestAddr('drop', this.value)" autocomplete="off">
-      <div id="dropSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:8px;box-shadow:0 4px 10px rgba(0,0,0,.08)"></div>
-    </div>
-
-    <label>Zoom (-/+) untuk Seret Pin di Peta Satelit (Kawasan Zon Dikunci) *</label>
-    <div class="grid2" style="margin:6px 0">
-      <button type="button" class="btn btn-o" style="padding:7px;font-size:11px" onclick="useMyGPS()">📍 GPS Pick-Up Saya</button>
-      <button type="button" class="btn btn-o" style="padding:7px;font-size:11px" onclick="handleZoneChange()">🔄 Reset Pin Zon</button>
-    </div>
-    <div id="pickMap" class="map-box"></div>
-    <div style="font-size:11px;color:#334155;margin-bottom:6px">
-      🔵 Pick-Up: <span id="lblPick">5.9485, 116.0475</span><br>
-      🔴 Drop-Off: <span id="lblDrop">5.9788, 116.0753</span>
+      <input id="addrDropInput" placeholder="Seret pin biru di peta untuk auto-isi nama tempat / koordinat..." style="margin:4px 0 8px" oninput="autoSuggestAddr('drop', this.value)" autocomplete="off">
+      <div id="dropSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:8px"></div>
     </div>
 
     <div id="zoneLockAlert" class="alert alert-r hide">⚠️ Pin lokasi berada di luar kawasan 5 Zon Aktif (KK, Penampang, Putatan, Papar, Tuaran). Sila letak pin di dalam zon aktif sahaja.</div>
@@ -1448,6 +1448,8 @@ function isTimeLocked(dateStr, timeStr){
 function calcFareAndCheck(){
   if(document.getElementById("lblPick")) document.getElementById("lblPick").innerText = pickCoords[0].toFixed(4) + ", " + pickCoords[1].toFixed(4);
   if(document.getElementById("lblDrop")) document.getElementById("lblDrop").innerText = dropCoords[0].toFixed(4) + ", " + dropCoords[1].toFixed(4);
+    autoFillPinPlaceName("pick", pickCoords);
+  autoFillPinPlaceName("drop", dropCoords);
   const km = haversineKm(pickCoords, dropCoords);
   const veh = document.getElementById("bkVehicle").value || "Kereta";
   const dir = parseInt(document.getElementById("bkDir")?.value || 1);
