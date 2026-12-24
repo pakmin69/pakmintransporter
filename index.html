@@ -577,24 +577,9 @@ input, select, textarea {
     </div>
     <div id="trackMap" class="map-box"></div>
     <div id="tripReceiptBox" style="font-size:12.5px;line-height:1.65;background:#f8fafc;color:#0a2540 !important;font-weight:700;border:1.5px solid #cbd5e1;padding:10px;border-radius:8px;margin-top:8px"></div>
+    
+    <style>#tripStatusBanner,#tripReceiptBox,#tripReceiptBox *,#payProofBox label,.alert-y{color:#0a2540 !important;}</style>
 
-      <div>
-        <div style="font-size:11px;color:#64748b">Pemandu Ditugaskan:</div>
-        <div style="font-size:14px;font-weight:800" id="drvCardName"></div>
-        <div style="font-size:12px;font-weight:700;color:var(--b2)" id="drvCardPlate"></div>
-      </div>
-    </div>
-    <div id="trackMap" class="map-box"></div>
-    <div id="tripReceiptBox" style="font-size:12px;line-height:1.6;background:#f8fafc;padding:10px;border-radius:8px;margin-top:8px"></div>
-
-    <div id="payProofBox" style="background:#f0fdf4;border:1px solid #86efac;border-radius:9px;padding:10px;margin-top:8px">
-      <label style="font-size:11px;color:#166534">📸 Muat Naik Foto Resit / Bukti Bayaran (Pilihan):</label>
-      <input type="file" accept="image/*" onchange="compressImg(this,'payProofData')" style="font-size:11px;margin:4px 0">
-      <input type="hidden" id="payProofData">
-      <button id="btnShareReceipt" class="btn btn-w" style="margin-top:4px;font-size:12px" onclick="sharePassengerReceipt()">📲 Hantar Resit / Bukti Bayaran ke Admin</button>
-    </div>
-
-    <button id="btnNewBooking" class="btn btn-o hide" style="margin-top:8px" onclick="resetBookingUI()">➕ Buat Tempahan Baharu</button>
   </div>
 
    <div id="bookingFormCard" class="card">
