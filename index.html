@@ -1630,10 +1630,7 @@ async function submitBooking(){
   localStorage.setItem("pt_booking_id", id);
   allBookings[id] = booking;
   renderActiveTrip();
-
-    const adminUrl = location.origin + location.pathname + "?admin=1";
   const vehIcon = info.veh === "Motosikal" ? "🏍️ Motosikal" : "🚗 Kereta";
-  const msg = "*PERMOHONAN TEMPAHAN BAHARU (" + id + ")*\nZon: *" + zoneName + "*\nKenderaan: *" + vehIcon + " (" + info.dir + " Hala)* | " + booking.pax + " Org\nPenumpang: " + booking.userName + " (" + booking.userPhone + ")\nTarikh/Masa: " + booking.date + " @ " + booking.time + "\nJarak: " + booking.km + " km\nBayaran (" + booking.payMethod + "): *RM " + booking.fare.toFixed(2) + "*\n\nLuluskan di Panel Admin:\n" + adminUrl;
   window.open(waUrl(TRIP_WA, msg), "_blank");
 }
 
