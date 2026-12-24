@@ -3076,13 +3076,19 @@ async function submitPublicInquiry(){
     createdAt: new Date().toISOString()
   };
 
-  try{
-    const res = await fetch(DB_URL + "/publicInquiries/" + inqId + ".json", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    if(!res.ok) throw new Error("Gagal simpan");
+    try{
+    if(typeof fbPut === "function"){
+      await fbPut("publicInquiries/" + inqId, payload);
+    } else {
+      const baseDb = (typeof DB_URL !== "undefined" ? DB_URL : (typeof FIREBASE_URL !== "undefined" ? FIREBASE_URL : ""));
+      if(!baseDb) throw new Error("Alamat Firebase tidak ditemui.");
+      const res = await fetch(baseDb + "/publicInquiries/" + inqId + ".json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error("Sekatan akses Firebase (" + res.status + ")");
+    }
 
     if(typeof allPublicInquiries === "object") allPublicInquiries[inqId] = payload;
     document.getElementById("inqName").value = "";
@@ -3092,10 +3098,9 @@ async function submitPublicInquiry(){
     alert("✅ Terima kasih! Pertanyaan / Permohonan Charter anda (" + inqId + ") telah berjaya dihantar terus ke Portal Pengurusan PENGUIN.");
     if(typeof goSplash === "function") goSplash();
   }catch(e){
-    alert("⚠️ Gangguan sambungan internet. Sila cuba tekan Hantar sekali lagi.");
+    alert("⚠️ Gagal menghantar: " + e.message);
   }
 }
-
 
 function playAdminAlertChime(){
   try{
