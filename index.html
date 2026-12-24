@@ -565,11 +565,19 @@ input, select, textarea {
     </div>
   </div>
 
-
   <div id="activeTripCard" class="card hide">
-    <div id="tripStatusBanner" class="alert alert-y">Menunggu Kelulusan Pengurusan...</div>
-    <div id="driverAssignedBox" class="hide" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+    <div id="tripStatusBanner" class="alert alert-y" style="color:#0a2540 !important;font-weight:900">Menunggu Kelulusan Pengurusan...</div>
+    <div id="driverAssignedBox" class="hide" style="background:#f8fafc;color:#0a2540 !important;border:1.5px solid #0284c7;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
       <img id="drvCardPhoto" class="avatar">
+      <div>
+        <div style="font-size:11px;color:#475569;font-weight:700">Pemandu Ditugaskan:</div>
+        <div style="font-size:14px;font-weight:900;color:#0a2540 !important" id="drvCardName"></div>
+        <div style="font-size:12px;font-weight:800;color:#0284c7 !important" id="drvCardPlate"></div>
+      </div>
+    </div>
+    <div id="trackMap" class="map-box"></div>
+    <div id="tripReceiptBox" style="font-size:12.5px;line-height:1.65;background:#f8fafc;color:#0a2540 !important;font-weight:700;border:1.5px solid #cbd5e1;padding:10px;border-radius:8px;margin-top:8px"></div>
+
       <div>
         <div style="font-size:11px;color:#64748b">Pemandu Ditugaskan:</div>
         <div style="font-size:14px;font-weight:800" id="drvCardName"></div>
