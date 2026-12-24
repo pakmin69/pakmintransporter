@@ -3386,6 +3386,45 @@ if(_origSyncFav){
   };
 }
 setTimeout(renderPassengerFavoritePlaces, 1500);
+// === 1. TUTUP KOTAK CADANGAN ALAMAT SECARA AUTOMATIK ===
+document.addEventListener("click", function(e){
+  const pBox = document.getElementById("pickSuggest");
+  const dBox = document.getElementById("dropSuggest");
+  const pInp = document.getElementById("addrPickInput");
+  const dInp = document.getElementById("addrDropInput");
+  if(pBox && e.target !== pInp && !pBox.contains(e.target)) pBox.style.display = "none";
+  if(dBox && e.target !== dInp && !dBox.contains(e.target)) dBox.style.display = "none";
+});
+
+const _origAutoFillClose = typeof autoFillPinPlaceName === "function" ? autoFillPinPlaceName : null;
+if(_origAutoFillClose){
+  autoFillPinPlaceName = function(type, coords){
+    const box = document.getElementById(type === "pick" ? "pickSuggest" : "dropSuggest");
+    if(box){ box.style.display = "none"; box.innerHTML = ""; }
+    _origAutoFillClose(type, coords);
+  };
+}
+
+// === 2. ON-THE-SPOT BOOKING (AUTO-ISI TARIKH & MASA SEMASA TANPA AMARAN) ===
+function getNowSpotDateTime(){
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  const hh = String(now.getHours()).padStart(2, "0");
+  const min = String(now.getMinutes()).padStart(2, "0");
+  return { dateStr: `${yyyy}-${mm}-${dd}`, timeStr: `${hh}:${min}` };
+}
+
+const _origSubmitSpot = submitBooking;
+submitBooking = async function(){
+  const spot = getNowSpotDateTime();
+  const dEl = document.getElementById("bkDate");
+  const tEl = document.getElementById("bkTime");
+  if(dEl && !dEl.value) dEl.value = spot.dateStr;
+  if(tEl && !tEl.value) tEl.value = spot.timeStr;
+  return _origSubmitSpot();
+};
 
 </script>
  <!-- === CHATBOT AI DANIA - PEMBANTU PINTAR PENGUIN === -->
