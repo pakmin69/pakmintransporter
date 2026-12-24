@@ -3417,6 +3417,21 @@ submitBooking = async function(){
   if(tEl && !tEl.value) tEl.value = spot.timeStr;
   return _origSubmitSpot();
 };
+// === SEKATAN MENYELURUH WHATSAPP: 100% URUSAN DI DALAM PORTAL SAHAJA ===
+(function(){
+  const _rawOpen = window.open;
+  window.open = function(url, target, features){
+    const u = String(url || "").toLowerCase();
+    if(u.includes("whatsapp.com") || u.includes("wa.me")){
+      console.log("Pautan WhatsApp disekat (Mod 100% Portal):", url);
+      return null;
+    }
+    return _rawOpen ? _rawOpen.apply(this, arguments) : null;
+  };
+  if(typeof waUrl === "function"){
+    waUrl = function(){ return "#"; };
+  }
+})();
 
 </script>
  <!-- === CHATBOT AI DANIA - PEMBANTU PINTAR PENGUIN === -->
