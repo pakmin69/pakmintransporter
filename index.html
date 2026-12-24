@@ -3200,6 +3200,112 @@ if(_origSubmitDrvFinal){
     goSplash();
   };
 }
+const _lastGeoCache = { pick: "", drop: "" };
+function autoFillPinPlaceName(type, coords){
+  if(!coords || !coords[0]) return;
+  const key = coords[0].toFixed(5) + "," + coords[1].toFixed(5);
+  if(_lastGeoCache[type] === key) return;
+  _lastGeoCache[type] = key;
+
+  const inp = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput");
+  if(!inp) return;
+  inp.value = "Koordinat: " + coords[0].toFixed(5) + ", " + coords[1].toFixed(5);
+
+  const nomHost = ["https://nominatim", "openstreetmap", "org"].join(".");
+  fetch(nomHost + "/reverse?format=jsonv2&lat=" + coords[0] + "&lon=" + coords[1] + "&zoom=18")
+    .then(r => r.json())
+    .then(d => {
+      if(d && d.display_name){
+        const shortPlace = d.display_name.split(",").map(s => s.trim()).filter(Boolean).slice(0, 3).join(", ");
+        if(shortPlace) inp.value = shortPlace;
+      }
+    }).catch(()=>{});
+}
+
+let _suggestTimer = null;
+function autoSuggestAddr(type, val){
+  const box = document.getElementById(type === "pick" ? "pickSuggest" : "dropSuggest");
+  if(!box) return;
+  const q = (val || "").trim();
+  if(q.length < 3 || q.startsWith("Koordinat:")){
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+  clearTimeout(_suggestTimer);
+  _suggestTimer = setTimeout(async () => {
+    box.style.display = "block";
+    box.innerHTML = "<div style='padding:8px 10px;font-size:12px;color:#475569'>⏳ Mencari cadangan tempat...</div>";
+    try{
+      const pHost = ["https://photon", "komoot", "io"].join(".");
+      const res = await fetch(pHost + "/api/?q=" + encodeURIComponent(q) + "&lat=5.9485&lon=116.0475&limit=6");
+      const data = await res.json();
+      const feats = (data && data.features) || [];
+      if(!feats.length){
+        box.innerHTML = "<div style='padding:8px 10px;font-size:12px;color:#dc2626'>Tiada padanan ditemui. Cuba taip nama jalan/bandar berhampiran.</div>";
+        return;
+      }
+      box.innerHTML = feats.map(f => {
+        const p = f.properties || {};
+        const lat = +f.geometry.coordinates[1].toFixed(6);
+        const lon = +f.geometry.coordinates[0].toFixed(6);
+        const title = p.name || p.street || p.city || q;
+        const sub = [p.street, p.district, p.city, p.state].filter(Boolean).join(", ");
+        const fullLabel = sub && sub !== title ? (title + ", " + sub) : title;
+        const safeText = fullLabel.replace(/'/g, "").replace(/"/g, "");
+        return `<div onclick="selectSuggestedPlace('${type}', ${lat}, ${lon}, '${safeText}')" style="padding:9px 11px;border-bottom:1px solid #e2e8f0;cursor:pointer;background:#ffffff;color:#0f172a;text-align:left">
+          <div style="font-weight:800;font-size:12.5px;color:#0a2540">📍 ${title}</div>
+          <div style="font-size:11px;color:#475569">${sub || (lat + ", " + lon)}</div>
+        </div>`;
+      }).join("");
+    }catch(e){
+      box.style.display = "none";
+    }
+  }, 350);
+}
+
+function selectSuggestedPlace(type, lat, lon, label){
+  const inp = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput");
+  const box = document.getElementById(type === "pick" ? "pickSuggest" : "dropSuggest");
+  if(inp) inp.value = label;
+  if(box){ box.style.display = "none"; box.innerHTML = ""; }
+
+  if(type === "pick"){
+    pickCoords = [lat, lon];
+    _lastGeoCache.pick = lat.toFixed(5) + "," + lon.toFixed(5);
+    if(typeof pickMarker !== "undefined" && pickMarker) pickMarker.setLatLng(pickCoords);
+  } else {
+    dropCoords = [lat, lon];
+    _lastGeoCache.drop = lat.toFixed(5) + "," + lon.toFixed(5);
+    if(typeof dropMarker !== "undefined" && dropMarker) dropMarker.setLatLng(dropCoords);
+  }
+  if(typeof pickMap !== "undefined" && pickMap) pickMap.setView([lat, lon], 16);
+  if(typeof calcFareAndCheck === "function") calcFareAndCheck();
+}
+
+async function searchMapByAddress(type){
+  const inp = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput");
+  if(!inp) return;
+  const q = inp.value.trim();
+  if(!q || q.startsWith("Koordinat:")) return alert("⚠️ Sila taip nama tempat atau mercu tanda terlebih dahulu.");
+  try{
+    const pHost = ["https://photon", "komoot", "io"].join(".");
+    const res = await fetch(pHost + "/api/?q=" + encodeURIComponent(q) + "&lat=5.9485&lon=116.0475&limit=1");
+    const data = await res.json();
+    const f = data && data.features && data.features[0];
+    if(f){
+      const p = f.properties || {};
+      const lat = +f.geometry.coordinates[1].toFixed(6);
+      const lon = +f.geometry.coordinates[0].toFixed(6);
+      const label = [p.name, p.street, p.city, p.state].filter(Boolean).join(", ") || q;
+      selectSuggestedPlace(type, lat, lon, label);
+    } else {
+      alert("❌ Lokasi tidak ditemui. Cuba taip nama tempat yang lebih umum atau seret pin di peta.");
+    }
+  }catch(e){
+    alert("⚠️ Gangguan rangkaian carian peta. Sila seret pin terus pada peta.");
+  }
+}
 
 </script>
  <!-- === CHATBOT AI DANIA - PEMBANTU PINTAR PENGUIN === -->
