@@ -3062,27 +3062,40 @@ async function submitPublicInquiry(){
   const msg = (document.getElementById("inqMsg")?.value || "").trim();
 
   if(!name || phone.length < 9 || !msg){
-    return alert("⚠️ Sila lengkapkan Nama Penuh, No. Telefon aktif, dan Butiran Pertanyaan / Charter anda.");
+    return alert("⚠️ Sila lengkapkan Nama Penuh, No. Telefon aktif (sekurang-kurangnya 9 digit), dan Butiran Pertanyaan / Charter anda.");
   }
 
   const inqId = "INQ_" + Date.now();
   const payload = {
     id: inqId,
-    name, phone, type, msg,
+    name: name,
+    phone: phone,
+    type: type,
+    msg: msg,
     status: "NEW",
     createdAt: new Date().toISOString()
   };
 
-  await fbPut("publicInquiries/" + inqId, payload);
-  allPublicInquiries[inqId] = payload;
+  try{
+    const res = await fetch(DB_URL + "/publicInquiries/" + inqId + ".json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error("Gagal simpan");
 
-  document.getElementById("inqName").value = "";
-  document.getElementById("inqPhone").value = "";
-  document.getElementById("inqMsg").value = "";
+    if(typeof allPublicInquiries === "object") allPublicInquiries[inqId] = payload;
+    document.getElementById("inqName").value = "";
+    document.getElementById("inqPhone").value = "";
+    document.getElementById("inqMsg").value = "";
 
-  alert("✅ Terima kasih! Pertanyaan / Permohonan Charter anda telah berjaya dihantar terus ke Portal Pengurusan PENGUIN.");
-  goSplash();
+    alert("✅ Terima kasih! Pertanyaan / Permohonan Charter anda (" + inqId + ") telah berjaya dihantar terus ke Portal Pengurusan PENGUIN.");
+    if(typeof goSplash === "function") goSplash();
+  }catch(e){
+    alert("⚠️ Gangguan sambungan internet. Sila cuba tekan Hantar sekali lagi.");
+  }
 }
+
 
 function playAdminAlertChime(){
   try{
