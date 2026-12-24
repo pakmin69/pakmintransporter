@@ -1443,6 +1443,11 @@ function isTimeLocked(dateStr, timeStr){
     }
   }
   return false;
+  }
+
+function calcFareAndCheck(){
+  if(document.getElementById("lblPick")) document.getElementById("lblPick").innerText = pickCoords[0].toFixed(4) + ", " + pickCoords[1].toFixed(4);
+  if(document.getElementById("lblDrop")) document.getElementById("lblDrop").innerText = dropCoords[0].toFixed(4) + ", " + dropCoords[1].toFixed(4);
   const km = haversineKm(pickCoords, dropCoords);
   const veh = document.getElementById("bkVehicle").value || "Kereta";
   const dir = parseInt(document.getElementById("bkDir")?.value || 1);
