@@ -647,7 +647,11 @@ input, select, textarea {
         <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc2626;flex-shrink:0"></span>
         <span>Lokasi Pick-Up / Ambil (Auto-Isi dari Pin Peta) *</span>
       </label>
-      <input id="addrPickInput" placeholder="Seret pin merah di peta untuk auto-isi nama tempat / koordinat..." style="margin:4px 0" oninput="autoSuggestAddr('pick', this.value)" autocomplete="off">
+            <div style="display:flex;gap:6px;align-items:center;margin:4px 0">
+        <input id="addrPickInput" placeholder="Taip tempat atau seret pin merah..." style="margin:0;flex:1" onkeypress="if(event.key==='Enter'){event.preventDefault();searchMapByAddress('pick');}" oninput="autoSuggestAddr('pick', this.value)" autocomplete="off">
+        <button type="button" class="btn btn-p" style="width:auto;margin:0;padding:10px 12px;font-size:12px;font-weight:900;white-space:nowrap" onclick="searchMapByAddress('pick')">🔍 Cari</button>
+      </div>
+
       <div id="pickSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:6px"></div>
     </div>
 
@@ -656,8 +660,11 @@ input, select, textarea {
         <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#0284c7;flex-shrink:0"></span>
         <span>Lokasi Drop-Off / Hantar (Auto-Isi dari Pin Peta) *</span>
       </label>
-      <input id="addrDropInput" placeholder="Seret pin biru di peta untuk auto-isi nama tempat / koordinat..." style="margin:4px 0 8px" oninput="autoSuggestAddr('drop', this.value)" autocomplete="off">
-      <div id="dropSuggest" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;max-height:150px;overflow-y:auto;display:none;margin-bottom:8px"></div>
+           <div style="display:flex;gap:6px;align-items:center;margin:4px 0 8px">
+        <input id="addrDropInput" placeholder="Taip destinasi atau seret pin biru..." style="margin:0;flex:1" onkeypress="if(event.key==='Enter'){event.preventDefault();searchMapByAddress('drop');}" oninput="autoSuggestAddr('drop', this.value)" autocomplete="off">
+        <button type="button" class="btn btn-p" style="width:auto;margin:0;padding:10px 12px;font-size:12px;font-weight:900;white-space:nowrap" onclick="searchMapByAddress('drop')">🔍 Cari</button>
+      </div>
+
     </div>
 
     <div id="zoneLockAlert" class="alert alert-r hide">⚠️ Pin lokasi berada di luar kawasan 5 Zon Aktif (KK, Penampang, Putatan, Papar, Tuaran). Sila letak pin di dalam zon aktif sahaja.</div>
@@ -692,7 +699,6 @@ input, select, textarea {
 
     <button id="btnSubmitBooking" class="btn btn-p" onclick="submitBooking()">📲 Hantar Permohonan Tempahan</button>
   </div>
-
 
     <div id="userHistoryCard" class="card">
     <h3 style="font-size:14px;margin-bottom:6px">📜 Sejarah Perjalanan Anda</h3>
