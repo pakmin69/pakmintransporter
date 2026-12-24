@@ -668,7 +668,21 @@ input, select, textarea {
     </div>
 
     <div id="zoneLockAlert" class="alert alert-r hide">⚠️ Pin lokasi berada di luar kawasan 5 Zon Aktif (KK, Penampang, Putatan, Papar, Tuaran). Sila letak pin di dalam zon aktif sahaja.</div>
-    <div id="distLimitAlert" class="alert alert-r hide">⚠️ Jarak melebihi had maksimum 20 km. Sila pilih destinasi dalam lingkungan 20 km sahaja.</div>
+        <!-- LOKASI KEGEMARAN & SEJARAH PERJALANAN PENUMPANG (100% PERCUMA) -->
+    <div style="background:rgba(15,23,42,.75);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:8px 10px;margin:6px 0 8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+        <span style="font-size:11px;font-weight:800;color:#fde047">⭐ Lokasi Kegemaran &amp; Sejarah</span>
+        <div style="display:flex;gap:4px">
+          <button type="button" class="btn-switch" style="font-size:10px;padding:3px 7px;background:#0284c7;color:#fff;border:none" onclick="saveCurrentFavoritePlace('pick')">+ Simpan Ambil</button>
+          <button type="button" class="btn-switch" style="font-size:10px;padding:3px 7px;background:#0369a1;color:#fff;border:none" onclick="saveCurrentFavoritePlace('drop')">+ Simpan Hantar</button>
+        </div>
+      </div>
+      <div id="savedFavPlacesList" style="display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;font-size:11px;color:#bae6fd">
+        <span>Belum ada lokasi disimpan. Tekan "+ Simpan" di atas selepas letak pin.</span>
+      </div>
+    </div>
+
+     <div id="distLimitAlert" class="alert alert-r hide">⚠️ Jarak melebihi had maksimum 20 km. Sila pilih destinasi dalam lingkungan 20 km sahaja.</div>
 
     <div class="fare-box">
       <div style="font-size:11px;color:#1e40af;font-weight:700" id="lblFareMeta">Jarak: 0.0 km • Kereta (1 Hala)</div>
@@ -3306,6 +3320,72 @@ async function searchMapByAddress(type){
     alert("⚠️ Gangguan rangkaian carian peta. Sila seret pin terus pada peta.");
   }
 }
+// === SIMPAN LOKASI KEGEMARAN & SEJARAH PERJALANAN PENUMPANG ===
+async function saveCurrentFavoritePlace(type){
+  if(!currentUser || !currentUser.uid) return alert("⚠️ Sila log masuk dahulu.");
+  const coords = (type === "pick") ? pickCoords : dropCoords;
+  const inp = document.getElementById(type === "pick" ? "addrPickInput" : "addrDropInput");
+  const defaultLabel = (inp && inp.value.trim()) ? inp.value.trim() : ("Lokasi " + coords[0].toFixed(4) + ", " + coords[1].toFixed(4));
+
+  const customName = prompt("Namakan lokasi kegemaran ini (cth: Rumah, Pejabat, Sekolah):", defaultLabel);
+  if(!customName || !customName.trim()) return;
+
+  const favId = "FAV_" + Date.now();
+  const item = {
+    id: favId,
+    label: customName.trim(),
+    lat: +coords[0].toFixed(6),
+    lon: +coords[1].toFixed(6),
+    createdAt: new Date().toISOString()
+  };
+
+  if(!currentUser.savedPlaces) currentUser.savedPlaces = {};
+  currentUser.savedPlaces[favId] = item;
+  await fbPut("users/" + currentUser.uid + "/savedPlaces/" + favId, item);
+  renderPassengerFavoritePlaces();
+  alert("✅ Lokasi '" + item.label + "' berjaya disimpan ke dalam Kegemaran anda!");
+}
+
+function applyFavoritePlacePrompt(lat, lon, label){
+  const choice = confirm("Tetapkan '" + label + "' sebagai:\n\n• Tekan OK = Lokasi DROP-OFF (Hantar)\n• Tekan Cancel = Lokasi PICK-UP (Ambil)");
+  selectSuggestedPlace(choice ? "drop" : "pick", lat, lon, label);
+}
+
+function renderPassengerFavoritePlaces(){
+  const box = document.getElementById("savedFavPlacesList");
+  if(!box || !currentUser) return;
+
+  const favs = Object.values(currentUser.savedPlaces || {});
+  // Ambil juga 5 destinasi terakhir daripada sejarah perjalanan penumpang ini
+  const pastTrips = Object.values(allBookings || {})
+    .filter(b => b && b.uid === currentUser.uid && b.drop && b.drop[0])
+    .sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""))
+    .slice(0, 5);
+
+  let chips = favs.map(f => {
+    const safe = (f.label || "Kegemaran").replace(/'/g, "");
+    return `<button type="button" onclick="applyFavoritePlacePrompt(${f.lat}, ${f.lon}, '${safe}')" style="white-space:nowrap;background:#fef08a;color:#0a2540;border:none;border-radius:16px;padding:4px 10px;font-size:11px;font-weight:900;cursor:pointer">⭐ ${safe}</button>`;
+  });
+
+  pastTrips.forEach(t => {
+    const dLat = +Number(t.drop[0]).toFixed(5);
+    const dLon = +Number(t.drop[1]).toFixed(5);
+    const lbl = "Sejarah (" + dLat + ", " + dLon + ")";
+    chips.push(`<button type="button" onclick="applyFavoritePlacePrompt(${dLat}, ${dLon}, '${lbl}')" style="white-space:nowrap;background:rgba(56,189,248,.25);color:#fff;border:1px solid #38bdf8;border-radius:16px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer">🕒 ${t.id} (${dLat},${dLon})</button>`);
+  });
+
+  box.innerHTML = chips.length ? chips.join("") : "<span>Belum ada lokasi disimpan. Tekan '+ Simpan Ambil/Hantar' selepas letak pin.</span>";
+}
+
+// Papar senarai kegemaran & sejarah setiap kali data disegerakkan
+const _origSyncFav = typeof syncAll === "function" ? syncAll : null;
+if(_origSyncFav){
+  syncAll = async function(){
+    await _origSyncFav();
+    renderPassengerFavoritePlaces();
+  };
+}
+setTimeout(renderPassengerFavoritePlaces, 1500);
 
 </script>
  <!-- === CHATBOT AI DANIA - PEMBANTU PINTAR PENGUIN === -->
