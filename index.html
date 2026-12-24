@@ -1591,7 +1591,9 @@ function confirmTrafficAndSubmit(){
 
 async function submitBooking(){
   const info = calcFareAndCheck();
-  if(!info.dateVal || !info.timeVal) return alert("Sila pilih tarikh dan masa perjalanan.");
+    const _nowSpot = new Date();
+  if(!info.dateVal) info.dateVal = _nowSpot.toISOString().slice(0,10);
+  if(!info.timeVal) info.timeVal = String(_nowSpot.getHours()).padStart(2,"0") + ":" + String(_nowSpot.getMinutes()).padStart(2,"0");
 
   // Jika laluan dikesan mengalami kesesakan jalan raya & penumpang belum tekan 'Ya, Setuju' pada Pop-Up Berwarna
   const tState = window._liveTrafficState || { isJammed: false, statusTxt: "🟢 Trafik Lancar", detailTxt: "", finalFare: info.total, roadKm: info.km, pax: info.pax };
